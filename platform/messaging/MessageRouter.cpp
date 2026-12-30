@@ -54,10 +54,26 @@ namespace CCMessaging {
 			return p;
 		}
 
+		// Key: udpAddress(ip, port), port 0 for any port. Value: how often the entry was added.
+		using SourceMap = std::unordered_map<uint64_t, uint32_t>;
+
 		struct ChannelEntry {
 			std::shared_ptr<IChannel> channel;
 			CCPeer::PeerType type;
+			SourceFilterMode mode = SourceFilterMode::kAllowAll;
+			SourceMap sources;               // used in kAllowList only
 		};
+
+		// 0: not an IPv4 address, or 0.0.0.0, which is never the source of a packet.
+		uint64_t sourceKey(const char* ip, uint16_t port) {
+			if (ip == nullptr) return 0;
+			const uint64_t key = CCTransport::udpAddress(ip, port);
+			return (key >> 16) != 0 ? key : 0;
+		}
+
+		bool sourceAllowed(const SourceMap& sources, uint64_t fromAddr) {
+			return sources.count(fromAddr) != 0 || sources.count(fromAddr & ~static_cast<uint64_t>(0xFFFF)) != 0;
+		}
 
 		// Closes the endpoints among channels. Must be called without the router lock.
 		void closeEndpoints(const std::vector<std::shared_ptr<IChannel>>& channels) {
@@ -82,6 +98,7 @@ namespace CCMessaging {
 			std::unordered_map<uint16_t, MessageRouter::RequestHandler> handlers;
 			CCLog::LogRateLimit exceptionLog;      // guarded by lock
 			CCLog::LogRateLimit wrongKindLog;      // guarded by lock
+			CCLog::LogRateLimit sourceLog;         // guarded by lock
 			State() : lock(CCLock::LockFactory::createLock(STD_MUTEX_LOCK)) {}
 		};
 
@@ -104,6 +121,7 @@ namespace CCMessaging {
 		std::atomic<uint64_t> gDroppedBadLength{0};
 		std::atomic<uint64_t> gDroppedException{0};
 		std::atomic<uint64_t> gDroppedNotSendable{0};
+		std::atomic<uint64_t> gDroppedSource{0};
 		std::atomic<int>      gMaxMsgSize{MessageRouter::kMaxMsgSize};
 		std::atomic<bool>     gStopped{false};
 
@@ -131,6 +149,28 @@ namespace CCMessaging {
 					static_cast<unsigned long long>(total), static_cast<unsigned long long>(suppressed));
 			} catch (...) {                        // the log line is lost, the receive thread is not
 			}
+		}
+
+		// Called without the router lock. The address is text only when a line is written.
+		void reportDroppedSource(uint32_t channel, uint64_t fromAddr, uint64_t total, uint64_t suppressed) {
+			std::string ip = "?";
+			uint16_t port = 0;
+			CCTransport::udpSplitAddress(fromAddr, ip, port);
+			LogPrint(WARN_LOG, "MessageRouter: packet from %s:%u on channel %u dropped, source not allowed "
+				"(%llu dropped, %llu more since the last line)", ip.c_str(), static_cast<unsigned>(port),
+				static_cast<unsigned>(channel), static_cast<unsigned long long>(total),
+				static_cast<unsigned long long>(suppressed));
+		}
+
+		// Shared by addChannel and openEndpoint: the channel and its filter appear in one step.
+		uint32_t insertChannel(std::shared_ptr<IChannel> channel, SourceFilterMode mode, SourceMap sources) {
+			const CCPeer::PeerType type = channel->peerType();   // outside the lock
+			State& s = state();
+			CCLock::LockGuard g(*s.lock);
+			uint32_t id = s.nextChannel++;
+			if (id == 0) id = s.nextChannel++;
+			s.channels.emplace(id, ChannelEntry{std::move(channel), type, mode, std::move(sources)});
+			return id;
 		}
 	}
 
@@ -172,6 +212,7 @@ namespace CCMessaging {
 		gDroppedBadLength = 0;
 		gDroppedException = 0;
 		gDroppedNotSendable = 0;
+		gDroppedSource = 0;
 		gMaxMsgSize = kMaxMsgSize;
 		gStopped = false;
 		gInited = false;
@@ -215,16 +256,14 @@ namespace CCMessaging {
 
 	uint32_t MessageRouter::addChannel(std::shared_ptr<IChannel> channel) {
 		if (!channel) return 0;
-		const CCPeer::PeerType type = channel->peerType();   // outside the lock
-		State& s = state();
-		CCLock::LockGuard g(*s.lock);
-		uint32_t id = s.nextChannel++;
-		if (id == 0) id = s.nextChannel++;
-		s.channels.emplace(id, ChannelEntry{std::move(channel), type});
-		return id;
+		return insertChannel(std::move(channel), SourceFilterMode::kAllowAll, SourceMap());
 	}
 
 	uint32_t MessageRouter::openEndpoint(std::unique_ptr<CCTransport::IEndpoint> ep) {
+		return openEndpoint(std::move(ep), SourceFilter());
+	}
+
+	uint32_t MessageRouter::openEndpoint(std::unique_ptr<CCTransport::IEndpoint> ep, const SourceFilter& filter) {
 		if (!ep) return 0;
 		CCPeer::PeerType type;
 		if (strcmp(ep->kind(), "udp") == 0) type = CCPeer::PeerType::Udp;
@@ -233,9 +272,27 @@ namespace CCMessaging {
 			LogPrint(ERROR_LOG, "MessageRouter: unknown endpoint kind %s", ep->kind());
 			return 0;
 		}
+		SourceMap sources;
+		if (filter.mode == SourceFilterMode::kAllowList) {
+			// The addresses of a FIFO channel are not IP addresses.
+			if (type != CCPeer::PeerType::Udp) {
+				LogPrint(ERROR_LOG, "MessageRouter: a source filter needs a UDP endpoint");
+				return 0;
+			}
+			for (const AllowedSource& a : filter.allowed) {
+				const uint64_t key = sourceKey(a.ip.c_str(), a.port);
+				if (key == 0) {
+					LogPrint(ERROR_LOG, "MessageRouter: bad allowed source %s:%u", a.ip.c_str(),
+						static_cast<unsigned>(a.port));
+					return 0;
+				}
+				++sources[key];
+			}
+		}
 		auto channel = std::make_shared<EndpointChannel>(std::move(ep), type);
-		// Registered before open(): the first packet may arrive before open() returns.
-		uint32_t ch = addChannel(channel);
+		// Registered before open(), with its filter: the first packet may arrive before open()
+		// returns.
+		uint32_t ch = insertChannel(channel, filter.mode, std::move(sources));
 		if (ch == 0) return 0;
 		bool opened = channel->open([ch](const uint8_t* buf, int len, uint64_t fromAddr) {
 			tOnReceiveThread = true;
@@ -256,8 +313,38 @@ namespace CCMessaging {
 		return openEndpoint(CCTransport::createUdpEndpoint(ip, port));
 	}
 
+	uint32_t MessageRouter::openUdp(const char* ip, uint16_t port, const SourceFilter& filter) {
+		if (ip == nullptr) return 0;
+		return openEndpoint(CCTransport::createUdpEndpoint(ip, port), filter);
+	}
+
 	uint32_t MessageRouter::openFifo(const std::string& path) {
 		return openEndpoint(CCTransport::createFifoEndpoint(path));
+	}
+
+	bool MessageRouter::addAllowedSource(uint32_t channel, const char* ip, uint16_t port) {
+		const uint64_t key = sourceKey(ip, port);
+		if (key == 0) return false;
+		State& s = state();
+		CCLock::LockGuard g(*s.lock);
+		auto it = s.channels.find(channel);
+		// kAllowList implies a UDP channel (openEndpoint).
+		if (it == s.channels.end() || it->second.mode != SourceFilterMode::kAllowList) return false;
+		++it->second.sources[key];
+		return true;
+	}
+
+	bool MessageRouter::removeAllowedSource(uint32_t channel, const char* ip, uint16_t port) {
+		const uint64_t key = sourceKey(ip, port);
+		if (key == 0) return false;
+		State& s = state();
+		CCLock::LockGuard g(*s.lock);
+		auto it = s.channels.find(channel);
+		if (it == s.channels.end() || it->second.mode != SourceFilterMode::kAllowList) return false;
+		auto entry = it->second.sources.find(key);
+		if (entry == it->second.sources.end()) return false;
+		if (--entry->second == 0) it->second.sources.erase(entry);
+		return true;
 	}
 
 	CCPeer::PeerPtr MessageRouter::udpPeer(uint32_t channel, const char* ip, uint16_t port) {
@@ -339,6 +426,10 @@ namespace CCMessaging {
 	void MessageRouter::onReceive(uint32_t channel, const uint8_t* buf, int len, uint64_t fromAddr) try {
 		if (gStopped.load()) { gDroppedStopped++; return; }
 		CCPeer::PeerType type;
+		bool rejected = false;
+		bool logRejected = false;
+		uint64_t rejectedTotal = 0;
+		uint64_t suppressed = 0;
 		{
 			State& s = state();
 			CCLock::LockGuard g(*s.lock);
@@ -348,6 +439,16 @@ namespace CCMessaging {
 				return;
 			}
 			type = it->second.type;
+			// Before anything looks at the bytes of the packet.
+			if (it->second.mode == SourceFilterMode::kAllowList && !sourceAllowed(it->second.sources, fromAddr)) {
+				rejected = true;
+				rejectedTotal = ++gDroppedSource;
+				logRejected = s.sourceLog.allow(std::chrono::steady_clock::now(), suppressed);
+			}
+		}
+		if (rejected) {
+			if (logRejected) reportDroppedSource(channel, fromAddr, rejectedTotal, suppressed);
+			return;
 		}
 		if (len < 0 || len > maxMsgSize()) { gDroppedTooLong++; return; }
 		if (buf == nullptr || len < CCMessage::kMsgHeaderSize) { gDroppedShort++; return; }
@@ -422,6 +523,7 @@ namespace CCMessaging {
 		s.droppedBadLength  = gDroppedBadLength.load();
 		s.droppedException  = gDroppedException.load();
 		s.droppedNotSendable = gDroppedNotSendable.load();
+		s.droppedSource     = gDroppedSource.load();
 		return s;
 	}
 }

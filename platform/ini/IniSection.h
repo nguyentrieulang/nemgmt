@@ -33,8 +33,10 @@ namespace CCIni {
 	// Calls onKey(key, value) for every key of [name]; onKey returns false for an invalid value.
 	// true also when there is no such section. false (reason logged): the file cannot be read or a
 	// value is invalid. who starts every log line. Never throws.
+	// present (optional): set to true when the file has the section, also an empty one; else untouched.
 	template <class OnKey>
-	bool readSection(const std::string& path, const char* who, const char* name, OnKey onKey) {
+	bool readSection(const std::string& path, const char* who, const char* name, OnKey onKey,
+	                 bool* present = nullptr) {
 		try {
 			// A directory opens as a stream and then reads as an empty file.
 			struct stat st;
@@ -55,6 +57,7 @@ namespace CCIni {
 			}
 			auto section = file.find(name);
 			if (section == file.end()) return true;
+			if (present != nullptr) *present = true;
 			for (const auto& field : section->second) {
 				const std::string& key = field.first;
 				if (!onKey(key, field.second.template as<std::string>())) {

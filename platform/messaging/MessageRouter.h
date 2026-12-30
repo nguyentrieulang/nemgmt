@@ -5,6 +5,7 @@
 #include <memory>
 #include <string>
 #include <type_traits>
+#include <vector>
 #include "../command/CommandTypes.h"
 #include "../message/IMessage.h"
 #include "../transport/IEndpoint.h"
@@ -35,6 +36,19 @@ namespace CCMessaging {
 		uint64_t droppedBadLength  = 0;   // len != kMsgHeaderSize + Length
 		uint64_t droppedException  = 0;   // an exception on a receive path, packet dropped
 		uint64_t droppedNotSendable = 0;  // send(): peer without an address, or not of the channel's kind
+		uint64_t droppedSource     = 0;   // source address not in the filter of the channel
+	};
+
+	// Which sources a channel accepts. Set when the endpoint is opened. This is an address filter,
+	// not authentication: a UDP source address can be forged.
+	enum class SourceFilterMode : uint8_t { kAllowAll, kAllowList };
+	struct AllowedSource {
+		std::string ip;          // IPv4, not 0.0.0.0
+		uint16_t    port = 0;    // 0: any port
+	};
+	struct SourceFilter {
+		SourceFilterMode mode = SourceFilterMode::kAllowAll;
+		std::vector<AllowedSource> allowed;       // kAllowList with no entry drops everything
 	};
 
 	// The only layer that includes worker, command, message and transport together.
@@ -105,6 +119,19 @@ namespace CCMessaging {
 			static uint32_t openUdp(const char* ip, uint16_t port);
 			// = openEndpoint(createFifoEndpoint(path)). 0 on failure.
 			static uint32_t openFifo(const std::string& path);
+
+			// As openEndpoint/openUdp, with the filter in force before open(), so that no packet gets
+			// past it. 0 also for a bad entry, or kAllowList on an endpoint that is not UDP. The
+			// forms without a filter accept every source.
+			static uint32_t openEndpoint(std::unique_ptr<CCTransport::IEndpoint> ep, const SourceFilter& filter);
+			static uint32_t openUdp(const char* ip, uint16_t port, const SourceFilter& filter);
+
+			// Entries are counted: an entry added twice stays until removed twice. Any thread; a
+			// packet already past the filter is still delivered after removeAllowedSource().
+			// false: unknown channel, not a UDP channel, a channel without kAllowList, a bad
+			// address, or (remove) no such entry.
+			static bool addAllowedSource(uint32_t channel, const char* ip, uint16_t port);
+			static bool removeAllowedSource(uint32_t channel, const char* ip, uint16_t port);
 
 			// Peer objects for a destination on `channel` (peerId() is 0). udpPeer: null if ip is null
 			// or not an IPv4 address; not sendable() with port 0. fifoPeer: null if path is empty.
