@@ -35,7 +35,7 @@ endif
 B := $(BUILD:/=)
 $(info tests: BUILD=$(B))
 
-PLATFORM_DIRS := thread lock utils log worker command message transport messaging performancemgmt peermgmt firmwaremgmt
+PLATFORM_DIRS := thread lock utils log worker command message transport messaging performancemgmt peermgmt firmwaremgmt api
 SRCS := $(foreach d,$(PLATFORM_DIRS),$(wildcard ../platform/$(d)/*.cpp)) \
         $(wildcard *_test.cpp) test_main.cpp
 
@@ -128,13 +128,13 @@ APP_BINS_plain := $(B)/demo_server $(B)/demo_client
 APP_BINS_asan  := $(B)/demo_server_asan $(B)/demo_client_asan
 APP_BINS_tsan  := $(B)/demo_server_tsan $(B)/demo_client_tsan
 
-.PHONY: plain asan-bin tsan-bin test asan tsan run apps-check api-header-check demo app-run clean
+.PHONY: plain asan-bin tsan-bin test asan tsan run apps-check api-header-check api-c-check demo app-run clean
 
 plain: $(B)/run_tests_plain
 asan-bin: $(B)/run_tests_asan
 tsan-bin: $(B)/run_tests_tsan
 
-test: api-header-check $(B)/run_tests_plain $(B)/run_ledger_oom
+test: api-header-check api-c-check $(B)/run_tests_plain $(B)/run_ledger_oom
 	@rc=0; $(ENV_plain) $(B)/run_tests_plain || rc=1; $(B)/run_ledger_oom || rc=1; exit $$rc
 
 asan: $(B)/run_tests_asan
@@ -167,6 +167,16 @@ api-header-check:
 	$(CC) -std=c99 -Wall -Wextra -Werror -fsyntax-only api_header_c.c
 	$(CXX) -std=c++17 -Wall -Wextra -Werror -fsyntax-only -x c++ api_header_c.c
 
+# api_header_c.c as a C program, linked with the library (C++ runtime) and run.
+$(B)/oom/api_header_c.o: api_header_c.c | $(B)/oom
+	$(CC) -std=c99 -Wall -Wextra -Werror -MMD -MP -c $< -o $@
+
+$(B)/run_api_c: $(B)/oom/api_header_c.o $(filter $(B)/plain/platform_%,$(OBJS_plain))
+	$(CXX) $(BASE) $^ -o $@
+
+api-c-check: $(B)/run_api_c
+	$(B)/run_api_c
+
 apps-check:
 	@rc=0; for f in ../server/server.cpp ../client/client.cpp; do \
 		echo "syntax check $$f"; \
@@ -176,7 +186,7 @@ apps-check:
 # Removes only what this Makefile creates, so a BUILD that holds other files is safe.
 clean:
 	$(RM) -r $(B)/plain $(B)/asan $(B)/tsan $(B)/oom $(B)/demo $(B)/demo-asan $(B)/demo-tsan build
-	$(RM) $(B)/run_tests_plain $(B)/run_tests_asan $(B)/run_tests_tsan $(B)/run_ledger_oom $(B)/demo_server $(B)/demo_client \
+	$(RM) $(B)/run_tests_plain $(B)/run_tests_asan $(B)/run_tests_tsan $(B)/run_ledger_oom $(B)/run_api_c $(B)/demo_server $(B)/demo_client \
 		$(APP_BINS_asan) $(APP_BINS_tsan)
 
 -include $(wildcard $(B)/*/*.d)

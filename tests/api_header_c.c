@@ -1,7 +1,7 @@
 /*
  * The public headers are C: this file is checked as C99 and as C++17 (make api-header-check).
  * The headers come first and are named one by one, so that each has to stand on its own
- * includes. Syntax only for now: there is no library behind the functions yet.
+ * includes. make api-c-check also links it with the library and runs it (part of test).
  */
 #include "../include/nemgmt_version.h"
 #include "../include/nemgmt_define.h"
@@ -28,4 +28,13 @@ int apiHeaderUse(void) {
 	addr.struct_size = sizeof addr;
 	timing.struct_size = sizeof timing;
 	return init != NULL && peer == 0 && NEMGMT_VERSION[0] != '\0';
+}
+
+/* A C program over the library: it links, and the calls that need no init answer. */
+int main(void) {
+	if (!apiHeaderUse()) return 1;
+	if (strcmp(NEMGMT_API_getVersion(), NEMGMT_VERSION) != 0) return 2;
+	if (strcmp(NEMGMT_API_resultName(NEMGMT_OK), "ok") != 0) return 3;
+	if (NEMGMT_API_init(NULL) != NEMGMT_ERR_ARG) return 4;
+	return 0;
 }
