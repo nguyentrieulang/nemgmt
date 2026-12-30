@@ -627,4 +627,4 @@ Quay lui: `git revert` từ bước 4 về bước 1. `server` và `client` ch�
 
 ## 10. Quyết định của Lang (PO)
 
-_(Lang điền, hoặc Quân ghi lại từ `/po-chot`.)_
+**Duyệt, 30/12/2026 (QĐ-102, Q-101).** Lang: "duyệt, chọn khuyến nghị cả sáu câu, mạng riêng, IP cố định". Phương án A; sáu câu ở §8 đều chọn (a). Mạng giữa hai board: mạng riêng, IP cố định, nên câu 6 chọn (a) với điều kiện (ii): phải có xác thực trước khi nối phần cứng thật hoặc dùng kho firmware thật. Hạn chờ của lệnh thiết bị phía FPGA: Lang chưa trả lời, giữ giá trị hiện có.
