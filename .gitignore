@@ -56,3 +56,6 @@ docs/web/
 
 # Local tool state
 .superpowers/
+# symlinks made by the Yocto externalsrc class
+/oe-workdir
+/oe-logs
