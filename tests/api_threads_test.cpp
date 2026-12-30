@@ -25,6 +25,8 @@ namespace {
 
 	// Runs deinit on another thread while the gate holds the only worker, then opens the gate once
 	// the platform is shutting the workers down.
+	// Cases 36 (second part) and 62 also pass if the worker still runs a queued command instead of
+	// dropping it: both paths say "cancelled". ~Ticket alone is checked by case 19.
 	int deinitThroughGate(Gate& gate) {
 		std::atomic<int> rc{-1};
 		std::thread closer([&] { rc = NEMGMT_API_deinit(); });
@@ -335,4 +337,41 @@ TEST(api_openclose_vs_commands) {
 	CHECK(waitUntil([&] { return c.callbacks == c.ok; }, 8000));
 	std::this_thread::sleep_for(std::chrono::milliseconds(100));
 	CHECK(c.callbacks == c.ok);
+}
+
+// Added after the review of 2b: a full queue refuses the call, and nothing is lost.
+TEST(api_queue_full_busy) {
+	Gate gate;
+	Results r;
+	const std::string ini = writeFile("api_small.ini", "[worker]\ncount = 1\nqueue_limit = 8\n");
+	const nemgmt_config_t cfg = config(ini.c_str());
+	ApiSession session(cfg);
+	REQUIRE(session.rc == NEMGMT_OK);
+	Sim sim;
+	nemgmt_peer_t p = 0;
+	REQUIRE(NEMGMT_API_openPeer(nullptr, 0, &p) == NEMGMT_OK);
+	REQUIRE(NEMGMT_API_saveGpio(p, onGate, &gate) == NEMGMT_OK);
+	REQUIRE(waitUntil([&] { return gate.entered.load(); }, 3000));
+	size_t accepted = 0;
+	int rc = NEMGMT_OK;
+	for (int i = 0; i < 1000 && rc == NEMGMT_OK; ++i) {
+		rc = readRdac(p, r);
+		if (rc == NEMGMT_OK) ++accepted;
+	}
+	CHECK(rc == NEMGMT_ERR_BUSY);
+	CHECK(accepted > 0);
+	// The heartbeat cannot be stopped either: the peer stays open.
+	CHECK(NEMGMT_API_closePeer(p) == NEMGMT_ERR_BUSY);
+	nemgmt_address_t a;
+	memset(&a, 0, sizeof(a));
+	a.struct_size = sizeof(a);
+	CHECK(NEMGMT_API_getPeerAddress(p, &a) == NEMGMT_OK);
+	CHECK(r.count() == 0);
+	gate.open();
+	CHECK(r.wait(accepted));
+	CHECK(gate.results.wait(1));
+	std::this_thread::sleep_for(std::chrono::milliseconds(100));
+	CHECK(r.count() == accepted);          // none for the refused call
+	CHECK(r.countOf(NEMGMT_OK) == accepted);
+	CHECK(NEMGMT_API_closePeer(p) == NEMGMT_OK);
 }

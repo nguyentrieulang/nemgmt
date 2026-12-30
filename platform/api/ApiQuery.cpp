@@ -123,12 +123,7 @@ extern "C" int NEMGMT_API_updateFirmware(nemgmt_peer_t peer, const char* image_p
 	});
 	const bool created = CCCommand::FwUpdateCommand::create(std::move(to), image_path, target, s.fwOptions,
 		[ticket = std::move(ticket), cb, user](const CCCommand::FwReport& r) {
-			const bool stopping = apiState().stopping.load();
-			int code = toResult(r.outcome, stopping);
-			// A command that starts while the workers shut down cannot queue its image read and
-			// says "image error": for the application it is cancelled.
-			if (stopping && r.outcome == CCCommand::FwOutcome::ImageError && r.step == CCCommand::FwStep::Load)
-				code = NEMGMT_ERR_CANCELLED;
+			const int code = toResult(r.outcome, apiState().stopping.load());
 			nemgmt_fw_report_t out{};
 			out.struct_size = sizeof(out);
 			out.step = static_cast<int>(r.step);

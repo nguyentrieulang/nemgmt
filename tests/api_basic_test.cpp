@@ -39,9 +39,26 @@ TEST(api_before_init) {
 	CHECK(NEMGMT_API_getLocalAddress(&a) == NEMGMT_ERR_NOT_INIT);
 	CHECK(NEMGMT_API_deinit() == NEMGMT_ERR_NOT_INIT);
 	CHECK(strcmp(NEMGMT_API_getVersion(), "") != 0);
-	CHECK(strcmp(NEMGMT_API_resultName(NEMGMT_OK), "ok") == 0);
-	CHECK(strcmp(NEMGMT_API_resultName(NEMGMT_ERR_DEVICE_FAIL), "device fail") == 0);
-	CHECK(strcmp(NEMGMT_API_resultName(12345), "unknown") == 0);
+	// The names of LLD 4.9: the command line prints them and its test compares them.
+	const std::pair<int, const char*> names[] = {
+		{NEMGMT_OK, "ok"}, {NEMGMT_ERR_NOT_INIT, "not initialised"},
+		{NEMGMT_ERR_ALREADY_INIT, "already initialised"}, {NEMGMT_ERR_STOPPING, "stopping"},
+		{NEMGMT_ERR_ARG, "invalid argument"}, {NEMGMT_ERR_BAD_PEER, "unknown peer"},
+		{NEMGMT_ERR_BIND, "cannot open port"}, {NEMGMT_ERR_CONFIG, "configuration error"},
+		{NEMGMT_ERR_WRONG_THREAD, "wrong thread"}, {NEMGMT_ERR_NO_MEMORY, "out of memory"},
+		{NEMGMT_ERR_NOT_ALLOWED, "not allowed"}, {NEMGMT_ERR_NO_BLOCKING_POOL, "no blocking pool"},
+		{NEMGMT_ERR_BUSY, "busy"}, {NEMGMT_ERR_TOO_MANY_PEERS, "too many peers"},
+		{NEMGMT_ERR_INTERNAL, "internal error"}, {NEMGMT_ERR_TIMEOUT, "timeout"},
+		{NEMGMT_ERR_SEND, "send failed"}, {NEMGMT_ERR_BAD_REPLY, "bad reply"},
+		{NEMGMT_ERR_DEVICE_FAIL, "device fail"}, {NEMGMT_ERR_DEVICE_FORMAT, "device bad format"},
+		{NEMGMT_ERR_CANCELLED, "cancelled"}, {NEMGMT_ERR_FW_IMAGE, "image error"},
+		{NEMGMT_ERR_FW_VERSION_REFUSED, "version refused"}, {NEMGMT_ERR_FW_REJECTED, "rejected"},
+		{NEMGMT_ERR_FW_SERVER_BUSY, "server busy"}, {NEMGMT_ERR_FW_UNVERIFIED, "unverified"},
+		{NEMGMT_ERR_FW_TRANSFER, "transfer failed"}, {NEMGMT_ERR_FW_APPLY, "apply failed"},
+		{NEMGMT_ERR_FW_VERSION_MISMATCH, "version mismatch"}, {NEMGMT_ERR_FW_NO_REPLY, "no reply"},
+		{NEMGMT_ERR_FW_RESULT_TIMEOUT, "result timeout"}, {12345, "unknown"},
+	};
+	for (const auto& name : names) CHECK(strcmp(NEMGMT_API_resultName(name.first), name.second) == 0);
 	CHECK(r.count() == 0);
 }
 

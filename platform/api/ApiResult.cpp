@@ -84,15 +84,15 @@ namespace CCApi {
 extern "C" const char* NEMGMT_API_resultName(int result) {
 	switch (result) {
 		case NEMGMT_OK:                      return "ok";
-		case NEMGMT_ERR_NOT_INIT:            return "not init";
-		case NEMGMT_ERR_ALREADY_INIT:        return "already init";
+		case NEMGMT_ERR_NOT_INIT:            return "not initialised";
+		case NEMGMT_ERR_ALREADY_INIT:        return "already initialised";
 		case NEMGMT_ERR_STOPPING:            return "stopping";
-		case NEMGMT_ERR_ARG:                 return "bad argument";
-		case NEMGMT_ERR_BAD_PEER:            return "bad peer";
+		case NEMGMT_ERR_ARG:                 return "invalid argument";
+		case NEMGMT_ERR_BAD_PEER:            return "unknown peer";
 		case NEMGMT_ERR_BIND:                return "cannot open port";
-		case NEMGMT_ERR_CONFIG:              return "config error";
+		case NEMGMT_ERR_CONFIG:              return "configuration error";
 		case NEMGMT_ERR_WRONG_THREAD:        return "wrong thread";
-		case NEMGMT_ERR_NO_MEMORY:           return "no memory";
+		case NEMGMT_ERR_NO_MEMORY:           return "out of memory";
 		case NEMGMT_ERR_NOT_ALLOWED:         return "not allowed";
 		case NEMGMT_ERR_NO_BLOCKING_POOL:    return "no blocking pool";
 		case NEMGMT_ERR_BUSY:                return "busy";
@@ -105,7 +105,7 @@ extern "C" const char* NEMGMT_API_resultName(int result) {
 		case NEMGMT_ERR_DEVICE_FORMAT:       return "device bad format";
 		case NEMGMT_ERR_CANCELLED:           return "cancelled";
 		case NEMGMT_ERR_FW_IMAGE:            return "image error";
-		case NEMGMT_ERR_FW_VERSION_REFUSED:  return "version invalid";
+		case NEMGMT_ERR_FW_VERSION_REFUSED:  return "version refused";
 		case NEMGMT_ERR_FW_REJECTED:         return "rejected";
 		case NEMGMT_ERR_FW_SERVER_BUSY:      return "server busy";
 		case NEMGMT_ERR_FW_UNVERIFIED:       return "unverified";
