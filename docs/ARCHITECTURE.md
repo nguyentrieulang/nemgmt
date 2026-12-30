@@ -929,7 +929,7 @@ make                   # ở thư mục gốc: platform → client, server
 
 - Biên dịch: `g++ -std=c++17 -lpthread` (`Makefile.inc`; `tests/Makefile` dùng `-pthread`). Ứng dụng link `-lnemgmt`; `client` thêm `-lstdc++fs` (Makefile của từng app).
 - `SUBDIRS` của Makefile gốc là `platform client server`; `m2m/` **không** nằm trong đó.
-- `make` ở thư mục gốc (không `-j`) build được thư viện, `server` và `client` (kiểm 30/12/2026); `make -j` ở gốc hỏng vì `server`, `client` link trước khi thư viện xong. `make -C tests apps-check` kiểm cú pháp `server/server.cpp`, `client/client.cpp` và `m2m/client.cpp` (`-fsyntax-only`); `make -C tests demo` build `server` và `client` thành `demo_server`, `demo_client` trong thư mục `BUILD` mà make in ra (chạy từ `/mnt/...` thì nằm trong `~/.cache/nemgmt/tests-build/`). Cả hai cách không qua `client/Makefile`: ⚠️ chưa kiểm app `client` build được bằng Makefile riêng của nó.
+- `make` ở thư mục gốc (chạy được cả với `-j`) build được thư viện, `server` và `client` (kiểm 30/12/2026); trong Makefile gốc `client` và `server` phụ thuộc `platform`. `make -C tests apps-check` kiểm cú pháp `server/server.cpp`, `client/client.cpp` và `m2m/client.cpp` (`-fsyntax-only`); `make -C tests demo` build `server` và `client` thành `demo_server`, `demo_client` trong thư mục `BUILD` mà make in ra (chạy từ `/mnt/...` thì nằm trong `~/.cache/nemgmt/tests-build/`). Cả hai cách không qua `client/Makefile`: ⚠️ chưa kiểm app `client` build được bằng Makefile riêng của nó.
 - spdlog là header-only; đường include chỉ gắn cho `SpdLog.o` (`platform/log/Makefile`, `tests/Makefile`), nên app và module khác không thấy spdlog.
 
 | App | Làm gì |
