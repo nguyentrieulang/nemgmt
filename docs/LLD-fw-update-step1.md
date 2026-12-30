@@ -84,8 +84,8 @@ CRC-32; MsgID, mã lỗi, trạng thái; hai lớp cơ sở và 12 lớp bản t
 ### 4.1 CRC-32 — `platform/utils/crc32.h`, `crc32.cpp`
 
 ```cpp
-#ifndef CRC32_H_CCPLATFORM
-#define CRC32_H_CCPLATFORM
+#ifndef CRC32_H_NEMGMT
+#define CRC32_H_NEMGMT
 #include <stddef.h>
 #include <stdint.h>
 
@@ -313,7 +313,7 @@ Giả mã `decode` (`FwReply`; `FwRequest` giống, khác ở bước 1 và 3):
 
 - Reply đặt trường theo lệ getter `x()` / setter `setX()`; mặc định mọi trường số bằng 0, `state = kIdle`; `clearData()` đưa về đúng mặc định đó.
 - `setData` trả false và không đổi gì khi `n > kFwMaxDataSize` hoặc con trỏ null với `n > 0`. `data` được sao vào đối tượng, không trỏ vào bộ đệm nhận.
-- Header guard theo khuôn `FW_START_REQUEST_H_CCPLATFORM`.
+- Header guard theo khuôn `FW_START_REQUEST_H_NEMGMT`.
 - `DeviceMsgCodec.h` thêm `getU64`, `putU64` (ghép hai lần u32, nửa cao trước).
 
 ### 4.7 Luồng
@@ -358,7 +358,7 @@ Ghi chú ca 6: `fwDataCapacity(1470)` = 1470 − 26 = 1444. Con số 1446 ở đ
 Chỉ chạy 10 ca này (chạy trong WSL, không song song với lần test khác):
 
 ```powershell
-wsl -e bash -lc 'cd /mnt/c/Works/ccplatform && make -C tests build/run_tests_plain && cd tests && rc=0; for t in fw_crc32_check_value fw_crc32_incremental_equals_oneshot fw_crc32_empty fw_start_request_roundtrip fw_data_request_one_byte fw_data_request_max_block fw_data_request_missing_field_rejected fw_reply_error_keeps_next_offset fw_status_reply_all_fields fw_extra_bytes_rejected; do ./build/run_tests_plain $t || rc=1; done; exit $rc'
+wsl -e bash -lc 'cd /mnt/c/Works/nemgmt && make -C tests build/run_tests_plain && cd tests && rc=0; for t in fw_crc32_check_value fw_crc32_incremental_equals_oneshot fw_crc32_empty fw_start_request_roundtrip fw_data_request_one_byte fw_data_request_max_block fw_data_request_missing_field_rejected fw_reply_error_keeps_next_offset fw_status_reply_all_fields fw_extra_bytes_rejected; do ./build/run_tests_plain $t || rc=1; done; exit $rc'
 ```
 
 Kiểm layering (mong đợi: không có dòng nào):

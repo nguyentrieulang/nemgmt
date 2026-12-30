@@ -84,8 +84,8 @@ Không còn chỗ khác. HLD đã nhận các điểm F1, F6, F7, F12, E1, E4, E
 ### 4.2 `FwMsgIds.h` và `FwVersion.h`
 
 ```cpp
-#ifndef FW_MSG_IDS_H_CCPLATFORM
-#define FW_MSG_IDS_H_CCPLATFORM
+#ifndef FW_MSG_IDS_H_NEMGMT
+#define FW_MSG_IDS_H_NEMGMT
 // includes <stddef.h>, <stdint.h>
 // from 29/12/2026 the id macros are defined in IMessage.h
 #define MSG_FW_UPDATE_ID        (MSG_BASE_REQ_MSK    | 0x0201)   // reply: MSG_FW_UPDATE_REPLY_ID (MSG_BASE_REPLY_MSK | 0x0201)
@@ -722,7 +722,7 @@ Nội dung `loadFirmware`, `stopFirmware`, `unloadFirmware`, `FirmwareConfig` v�
 [fwupdate]
 enabled = true
 ; absolute path of the store directory; without it the feature stays off
-; dir = /var/lib/ccplatform/fw
+; dir = /var/lib/nemgmt/fw
 version = 1.0.0
 ; max_image_mb = 128
 ; session_timeout_s = 300

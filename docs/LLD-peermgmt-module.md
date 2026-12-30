@@ -194,8 +194,8 @@ Thread nhận không tạo command cho heartbeat: **không có "command trả l�
 `platform/transport/PeerAddress.h` (mới). Khai báo địa chỉ chuyển khỏi `IEndpoint.h`; `IEndpoint.h` `#include "PeerAddress.h"`.
 
 ```cpp
-#ifndef PEER_ADDRESS_H_CCPLATFORM
-#define PEER_ADDRESS_H_CCPLATFORM
+#ifndef PEER_ADDRESS_H_NEMGMT
+#define PEER_ADDRESS_H_NEMGMT
 #include <stdint.h>
 #include <string>
 
@@ -215,8 +215,8 @@ namespace CCTransport {
 `platform/peermgmt/IPeer.h`:
 
 ```cpp
-#ifndef IPEER_H_CCPLATFORM
-#define IPEER_H_CCPLATFORM
+#ifndef IPEER_H_NEMGMT
+#define IPEER_H_NEMGMT
 #include <stdint.h>
 #include <memory>
 #include <string>
@@ -996,7 +996,7 @@ K4: trong `app_client_prints_perf` kiểm thêm client in `[client] server is on
 
 K5, K6 nằm giữa K4 và K7 (LLD worker). Mỗi commit phải build được; test đi cùng commit của nó.
 
-Lệnh một ca: `wsl -e bash -lc 'cd /mnt/c/Works/ccplatform && make -C tests run CFG=plain T=<tên ca>'`.
+Lệnh một ca: `wsl -e bash -lc 'cd /mnt/c/Works/nemgmt && make -C tests run CFG=plain T=<tên ca>'`.
 
 ## 7. Giả định và điểm chờ
 
@@ -1010,6 +1010,6 @@ Lệnh một ca: `wsl -e bash -lc 'cd /mnt/c/Works/ccplatform && make -C tests r
 | L6 | [GIẢ ĐỊNH] `setFwVersion` trước `load` bị bỏ qua |
 | L7 | [GIẢ ĐỊNH] dòng "joined" và dòng thay/đổi địa chỉ mỗi loại có `LogRateLimit` riêng (5 giây một dòng); dòng "left" không giới hạn (bị chặn bởi `maxPeers` mỗi cửa sổ hết hạn) |
 | L8 | [CẦN XÁC NHẬN: máy triển khai thật nghe trên địa chỉ nào, trong mạng nào? Ảnh hưởng rủi ro S1–S3 của HLD mục 8. Với luật mới, gói giả địa chỉ nguồn còn xóa được dòng thật tới heartbeat kế tiếp] |
-| L9 | [CẦN XÁC NHẬN: có app ngoài repo đang dùng `PeerMonitor` hoặc `libccplatform.a` không?] |
+| L9 | [CẦN XÁC NHẬN: có app ngoài repo đang dùng `PeerMonitor` hoặc `libnemgmt.a` không?] |
 | L10 | Giới hạn (M5): heartbeat dừng hẳn nếu `startTimer` hỏng hoặc Event `Start` bị rơi (mục 4.9) |
 | L11 | Giới hạn của luật thay dòng (luật **Lang chốt**, không đổi). Không cần giả địa chỉ: một tiến trình trên máy gửi heartbeat mang id A rồi id B từ một socket làm dòng A, B lần lượt dời về địa chỉ của nó và mất khỏi danh sách tới heartbeat kế tiếp (khoảng 5 giây, có thể lỡ một notify). Phía client: heartbeat mang id của server gửi tới cổng client làm client in "offline" tới reply kế tiếp. Danh sách peer không phải bằng chứng danh tính; xem lại trước khi mở cổng |

@@ -62,7 +62,7 @@ Với những gì thuộc bước 4, tài liệu này thắng HLD. Chỗ khác H
 | C6 | `Shutdown()` từ chối khi gọi trên thread worker **hoặc** thread của pool (log ERROR, bỏ qua): dừng pool từ chính thread pool sẽ tự `join` chính nó. |
 | C7 | Thứ tự `Shutdown()`: lấy instance ra (`atomic_exchange`) → `pool.stop()` (join xong mọi thread pool) → dừng các worker. Nhờ vậy không thread pool nào còn giữ bản sao cuối của instance. |
 | C8 | `runBlocking`, như `startTimer`, chỉ hợp lệ trên thread worker; nơi khác log ERROR, trả 0. |
-| C9 | File có sẵn giữ kiểu xuống dòng (đa số LF; `platform/Makefile` CRLF). File mới LF. Comment tiếng Anh, tab, header guard `NAME_H_CCPLATFORM`. |
+| C9 | File có sẵn giữ kiểu xuống dòng (đa số LF; `platform/Makefile` CRLF). File mới LF. Comment tiếng Anh, tab, header guard `NAME_H_NEMGMT`. |
 | C10 | Layering: `platform/worker` không include `transport`/`messaging`. `WorkerConfig.cpp` được include `../ini/inicpp.h`. |
 
 ---

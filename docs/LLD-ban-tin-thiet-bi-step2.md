@@ -203,7 +203,7 @@ Rà 15 lệnh theo C14 (Dũng):
 LLD viết theo **A**. Nếu Lang muốn B hoặc C, đổi đường dẫn ở §8; nội dung lớp không đổi.
 
 **Phán quyết Dũng (19/12/2026): phương án A nằm trong QĐ-032, làm được; không phải `[CHỜ DUYỆT KT]`.** Căn cứ:
-1. Đối chiếu định nghĩa QUY-TRINH-PO §3.4: A **không** thêm/tách module hay thư viện (ba thư mục đã có, đã nằm trong `libccplatform.a`); **không** đổi phụ thuộc (`message` → chỉ `IMessage.h`; `messaging` → `message`; `command` → `message`, đều là chiều đã có: `ICommand.h:6`, `MessageRouter.h`); **không** đổi cấu trúc build (wildcard, B9).
+1. Đối chiếu định nghĩa QUY-TRINH-PO §3.4: A **không** thêm/tách module hay thư viện (ba thư mục đã có, đã nằm trong `libnemgmt.a`); **không** đổi phụ thuộc (`message` → chỉ `IMessage.h`; `messaging` → `message`; `command` → `message`, đều là chiều đã có: `ICommand.h:6`, `MessageRouter.h`); **không** đổi cấu trúc build (wildcard, B9).
 2. QĐ-032 duyệt đề xuất mục 6 dòng "2.": "MsgID `0x11xx/0x21xx`, các lớp bản tin theo bảng 17 lệnh, `registerMessage`, … command mẫu". Đề xuất mục 2 đã đánh "Cấu trúc build — không đổi (Makefile của từng module gom `*.cpp`)", tức đã giả định lớp mới nằm trong module có sẵn; mục 2 cũng không liệt kê lớp bản tin thiết bị là "thành phần mới" (chỉ `FrameAssembler`, `FrameChannel`, `IFrameEndpoint`). Hình 2 (mục 1.3) đặt "Command thiết bị" ở tầng "Ứng dụng và command", đúng tầng của `platform/command` hôm nay.
 3. Tiền lệ: bản tin cụ thể của ứng dụng đã nằm trong lõi (`message/sample_msg.*`, `HeartbeatMsg.*`), command mẫu đã nằm trong `command/` (`Sample*Command`, `SampleResponderCommand`), và đề xuất 5.1 dự định ghi dải MsgID thiết bị vào `ARCHITECTURE.md` §4.5 như một phần giao thức của platform.
 4. Phần "chưa chắc" duy nhất là câu hỏi sản phẩm: lõi chung có nên chứa bản tin của một bo cụ thể. Điều đó không đổi ranh giới nào hôm nay, và đảo ngược rẻ (chuyển file). **Ngưỡng phải đưa Lang** (G2a): khi muốn tách thành thư mục con (B) hoặc module/thư viện riêng (C), hoặc khi thêm phần server đóng format phần cứng (thread, kênh mới). Quân nên báo Lang một dòng để biết, không chặn.
@@ -367,13 +367,13 @@ Reply `STATUS` thuần (OK) dài 15 byte: `21 01 00 01 <TID 8> 00 00 | 00`. Repl
 
 ### 4.4 Khai báo C++
 
-Header guard `NAME_H_CCPLATFORM`, thụt lề tab, comment tiếng Anh, `namespace CCMessage`.
+Header guard `NAME_H_NEMGMT`, thụt lề tab, comment tiếng Anh, `namespace CCMessage`.
 
 #### 4.4.1 `platform/message/DeviceMsgIds.h`
 
 ```cpp
-#ifndef DEVICE_MSG_IDS_H_CCPLATFORM
-#define DEVICE_MSG_IDS_H_CCPLATFORM
+#ifndef DEVICE_MSG_IDS_H_NEMGMT
+#define DEVICE_MSG_IDS_H_NEMGMT
 #include <stdint.h>
 
 namespace CCMessage {
@@ -658,7 +658,7 @@ Thân: `for (id : kDeviceMsgIds) MessageRouter::registerMessage(id, [id]{ return
 2. **Phần dùng chung mỗi thứ một file**: `DeviceEmptyRequest.h`, `DeviceStatusReply.h` (cả hai inline, không cần `.cpp`); `GpioTiming.h` + `GpioTiming.cpp` (struct `GpioTiming`, `kGpioTimingWireSize`, `readGpioTiming`/`writeGpioTiming`). `GpioEntry` chỉ `ReadGpioReply` dùng nên nằm trong `ReadGpioReply.h`.
 3. **Giữ nguyên**: `DeviceRequest.{h,cpp}`, `DeviceReply.{h,cpp}` (lớp cơ sở), `DeviceMsgIds.h`, `DeviceMsgCodec.h`, `DeviceMsgFactory.{h,cpp}`. Factory `makeDeviceMessage` và `kDeviceMsgIds` **vẫn một bảng duy nhất, có chủ đích**: một chỗ ánh xạ MsgID → lớp, D8 kiểm cả bảng; thêm lệnh là thêm một dòng.
 4. **Header gom**: `DeviceRequests.h`, `DeviceReplies.h` còn lại chỉ `#include` các header ở mục 1–2 (cho code/test đang include chúng); **bỏ** `DeviceRequests.cpp`, `DeviceReplies.cpp` (chưa commit, không chạm G4). Code mới nên include **đúng header của lớp mình dùng** (vd `SetGpioResponderCommand.h` include `../message/SetGpioRequest.h`), không bắt buộc sửa chỗ đang include header gom.
-5. **Không đổi** tên lớp, chữ ký, hành vi, byte; namespace `CCMessage`; header guard theo tên file (`SET_GPIO_REQUEST_H_CCPLATFORM`, `GPIO_TIMING_H_CCPLATFORM`, …); file mới LF.
+5. **Không đổi** tên lớp, chữ ký, hành vi, byte; namespace `CCMessage`; header guard theo tên file (`SET_GPIO_REQUEST_H_NEMGMT`, `GPIO_TIMING_H_NEMGMT`, …); file mới LF.
 6. Mỗi header tự đủ (include `DeviceRequest.h`/`DeviceReply.h`, `DeviceMsgIds.h`, `<stdint.h>`, `<vector>` khi cần); `.cpp` include `DeviceMsgCodec.h` khi đọc/ghi số nhiều byte.
 
 Ghi chú 1: `readGpioTiming`/`writeGpioTiming` hiện là hàm không inline (định nghĩa trong `DeviceRequests.cpp`), nên `GpioTiming` cần `.cpp` (hoặc đánh `inline` trong header); LLD chọn `GpioTiming.cpp` để giữ nguyên chữ ký.
@@ -813,8 +813,8 @@ Mẫu một lệnh có VALUE (Long viết 7 file theo khuôn này):
 
 ```cpp
 // platform/command/SetGpioResponderCommand.h
-#ifndef SET_GPIO_RESPONDER_COMMAND_H_CCPLATFORM
-#define SET_GPIO_RESPONDER_COMMAND_H_CCPLATFORM
+#ifndef SET_GPIO_RESPONDER_COMMAND_H_NEMGMT
+#define SET_GPIO_RESPONDER_COMMAND_H_NEMGMT
 #include "DeviceResponderBase.h"
 #include "../message/DeviceMsgIds.h"
 #include "../message/SetGpioRequest.h"   // 1.4: this command's own message class only
@@ -902,8 +902,8 @@ Lang nói "in ra màn hình chỗ onMessage". Trong framework, request tới ser
 
 ```cpp
 // platform/command/DeviceResponderBase.h
-#ifndef DEVICE_RESPONDER_BASE_H_CCPLATFORM
-#define DEVICE_RESPONDER_BASE_H_CCPLATFORM
+#ifndef DEVICE_RESPONDER_BASE_H_NEMGMT
+#define DEVICE_RESPONDER_BASE_H_NEMGMT
 #include <stddef.h>
 #include <stdint.h>
 #include <string>

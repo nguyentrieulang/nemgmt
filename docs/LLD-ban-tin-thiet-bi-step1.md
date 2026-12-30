@@ -105,7 +105,7 @@ flowchart LR
 | `getMsgLen()` | Nghĩa đổi: sau `decode` là số byte VALUE (trước đây không ai dùng). Code ngoài repo đọc nó như "cả bản tin" sẽ sai [CẦN XÁC NHẬN: còn code nào ngoài repo đọc `getMsgLen`?] |
 | `kMaxPayload`, `kMaxMsgSize` | Giá trị 1024 → 2048. Code cứng số 1024 sẽ lệch (grep trong repo: chỉ test, §4.9) |
 | `RouterStats` | Thêm một trường cuối `droppedBadLength`; tương thích nguồn |
-| App (`ccplatform.h`, `Context`, `ICommand`…) | Không đổi |
+| App (`nemgmt.h`, `Context`, `ICommand`…) | Không đổi |
 
 ---
 
@@ -402,7 +402,7 @@ Hồi quy giữ xanh, không viết mới: `fifo_max_payload_round_trip`, `udp_m
 
 Chạy riêng (bộ test chỉ nhận **một** tên mỗi lần, B15), trong WSL, tuần tự:
 ```
-wsl -e bash -lc "cd /mnt/c/Works/ccplatform/tests && make build/run_tests_plain && for t in header_is_14_bytes_and_big_endian decode_reads_length_and_seq heartbeat_is_14_bytes_with_length_zero router_send_stamps_length_and_zero_seq router_send_rejects_over_max_and_accepts_exact_max router_drops_bad_length router_accepts_nonzero_seq_and_ignores_it router_drops_short_and_too_long_with_14_byte_header router_max_msg_size_is_configurable_and_clamped router_udp_enforces_length_on_the_wire udp_oversized_dropped; do ./build/run_tests_plain \$t || exit 1; done"
+wsl -e bash -lc "cd /mnt/c/Works/nemgmt/tests && make build/run_tests_plain && for t in header_is_14_bytes_and_big_endian decode_reads_length_and_seq heartbeat_is_14_bytes_with_length_zero router_send_stamps_length_and_zero_seq router_send_rejects_over_max_and_accepts_exact_max router_drops_bad_length router_accepts_nonzero_seq_and_ignores_it router_drops_short_and_too_long_with_14_byte_header router_max_msg_size_is_configurable_and_clamped router_udp_enforces_length_on_the_wire udp_oversized_dropped; do ./build/run_tests_plain \$t || exit 1; done"
 ```
 Ngoài ra `make -C tests apps-check` (demo server/client build với header 14). Không chạy song song với test khác (cổng UDP cố định; ca 10 dùng cổng chưa có trong `tests/`: Vân chọn cổng `39070+` sau khi grep trùng).
 

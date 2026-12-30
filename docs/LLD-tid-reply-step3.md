@@ -96,7 +96,7 @@ Tài liệu này đủ để code mà không cần đọc lại lịch sử th�
    - bảng factory theo MsgID;
    - cài đặt `ISender`;
    - helper UDP.
-6. **Xoá `ConnectionManagement`.** Sửa `transport_test`, `ccplatform.h` và hai Makefile.
+6. **Xoá `ConnectionManagement`.** Sửa `transport_test`, `nemgmt.h` và hai Makefile.
 7. **Sample:** `SampleRequestCommand` và `SampleResponderCommand`. `server` trả lời, `m2m` gửi request.
 8. **Cập nhật tài liệu** `DESIGN-worker-event.md`.
 
@@ -139,7 +139,7 @@ Tài liệu này đủ để code mà không cần đọc lại lịch sử th�
 | C10 | Không chỗ nào giữ lock trong lúc gọi ra ngoài: `ISender::send`, `IChannel::sendBytes`, handler, `create`, `post`, `onReceive`. Đường loopback đồng bộ trong test gọi lồng `send → onReceive → create/post`, nên giữ lock sẽ deadlock. |
 | C11 | `sendRequest`, `sendReply`, `startTimer` và `cancelTimer` chỉ hợp lệ trên thread worker. Gọi ở nơi khác thì log ERROR và trả về giá trị thất bại. |
 | C12 | File có sẵn giữ nguyên kiểu xuống dòng trong repo (xem bảng ở §8). File mới dùng LF. |
-| C13 | Quy ước code theo file xung quanh: tab; namespace `CCMessage`, `CCWorker`, `CCCommand`, `CCMessaging`; header guard `NAME_H_CCPLATFORM`; log bằng `LogPrint(level, ...)`. Comment viết bằng tiếng Anh. |
+| C13 | Quy ước code theo file xung quanh: tab; namespace `CCMessage`, `CCWorker`, `CCCommand`, `CCMessaging`; header guard `NAME_H_NEMGMT`; log bằng `LogPrint(level, ...)`. Comment viết bằng tiếng Anh. |
 
 ---
 
@@ -625,7 +625,7 @@ create<SampleRequestCommand>(nullptr, MessageRouter::udpPeer(ch, "127.0.0.1", 33
 | File | Thay đổi |
 |---|---|
 | `platform/transport/ConnectionManagement.{h,cpp}` | `git rm` |
-| `platform/include/ccplatform.h` | bỏ include `transport/ConnectionManagement.h`; thêm `messaging/MessageRouter.h` |
+| `platform/include/nemgmt.h` | bỏ include `transport/ConnectionManagement.h`; thêm `messaging/MessageRouter.h` |
 | `platform/Makefile` (**CRLF**) | thêm `messaging` vào `SUBDIRS`, ngay sau `transport` |
 | `tests/Makefile` | thêm `messaging` vào `PLATFORM_DIRS` |
 | `tests/transport_test.cpp` | bỏ `ConnectionManagement`; gửi bằng `a->SendData(buf, n, 39002, inet_addr("127.0.0.1"))`, trong đó `buf`/`n` lấy từ `SampleMsg::encode`. Phần kiểm tra giữ như cũ: độ dài nhận được so với kết quả `encode` (nay là 12). `setTID(7)` vẫn hợp lệ với TID 64 bit |

@@ -154,8 +154,8 @@ classDiagram
 #### `platform/log/ILog.h`
 
 ```cpp
-#ifndef ILOG_H_CCPLATFORM
-#define ILOG_H_CCPLATFORM
+#ifndef ILOG_H_NEMGMT
+#define ILOG_H_NEMGMT
 #include <stddef.h>
 #include <stdint.h>
 #include <stdio.h>
@@ -226,8 +226,8 @@ namespace CCLog {
 #### `platform/log/StdoutLog.h`
 
 ```cpp
-#ifndef STDOUT_LOG_H_CCPLATFORM
-#define STDOUT_LOG_H_CCPLATFORM
+#ifndef STDOUT_LOG_H_NEMGMT
+#define STDOUT_LOG_H_NEMGMT
 #include <atomic>
 #include "ILog.h"
 
@@ -250,8 +250,8 @@ namespace CCLog {
 #### `platform/log/SpdLog.h`
 
 ```cpp
-#ifndef SPD_LOG_H_CCPLATFORM
-#define SPD_LOG_H_CCPLATFORM
+#ifndef SPD_LOG_H_NEMGMT
+#define SPD_LOG_H_NEMGMT
 #include <memory>
 #include <string>
 #include "ILog.h"
@@ -280,8 +280,8 @@ namespace CCLog {
 Theo mẫu `Worker::post` (`worker.cpp:92–102`): dòng đầu luôn được ghi, sau đó mỗi khoảng một dòng kèm số dòng đã bỏ.
 
 ```cpp
-#ifndef LOG_RATE_LIMIT_H_CCPLATFORM
-#define LOG_RATE_LIMIT_H_CCPLATFORM
+#ifndef LOG_RATE_LIMIT_H_NEMGMT
+#define LOG_RATE_LIMIT_H_NEMGMT
 #include <stdint.h>
 #include <chrono>
 
@@ -428,7 +428,7 @@ dir = phần trước '/' cuối ("." nếu không có '/', "/" nếu '/' ở đ
    fstat(fd): S_ISREG và st_uid == geteuid(); fchmod(fd, mode); ::close(fd)
 ```
 
-Thông báo lỗi nêu đúng thư mục bị từ chối. Tổ tiên được phép cho **nhóm** ghi vì Ubuntu đặt `/var/log` là `root:syslog` 0775; nhóm đó do người quản trị quyết. Hệ quả cần ghi cho người vận hành: dùng thư mục riêng như `/var/log/ccplatform` (0750), không đặt file thẳng trong `/var/log`; trên thiết bị mà `/var/log` là symlink thì khai đường dẫn thật.
+Thông báo lỗi nêu đúng thư mục bị từ chối. Tổ tiên được phép cho **nhóm** ghi vì Ubuntu đặt `/var/log` là `root:syslog` 0775; nhóm đó do người quản trị quyết. Hệ quả cần ghi cho người vận hành: dùng thư mục riêng như `/var/log/nemgmt` (0750), không đặt file thẳng trong `/var/log`; trên thiết bị mà `/var/log` là symlink thì khai đường dẫn thật.
 
 Gắn vào `spdlog::file_event_handlers::before_open` (chụp `fileMode` theo giá trị), nên chạy khi `LogInit` (trên `main`), **mỗi lần xoay file** và mỗi lần mở lại (trên thread log). Không tạo thư mục. `makeFileSink()` tạo `rotating_file_sink_st(filePath, maxFileSize, maxFiles, false, handlers)` rồi đặt pattern.
 
@@ -614,8 +614,8 @@ Giá trị trả về khi gửi được giữ như cũ: FIFO trả `len`, UDP t
 `include/app_log_config.h`, header-only, include bằng đường tương đối `"../include/app_log_config.h"` nên không sửa Makefile nào. Đọc `ini` bằng `inicpp.h` giống `loadWorkerConfig`; **không** dùng `DbLoadingConfig` (đang hỏng).
 
 ```cpp
-#ifndef APP_LOG_CONFIG_H_CCPLATFORM
-#define APP_LOG_CONFIG_H_CCPLATFORM
+#ifndef APP_LOG_CONFIG_H_NEMGMT
+#define APP_LOG_CONFIG_H_NEMGMT
 #include <string>
 #include "../platform/log/ILog.h"
 
@@ -646,7 +646,7 @@ enabled = true
 level = info
 to_stdout = true
 to_file = true
-file = /var/log/ccplatform/server.log   ; directory must exist, mode 0750 or stricter
+file = /var/log/nemgmt/server.log   ; directory must exist, mode 0750 or stricter
 max_size_mb = 10
 max_files = 3
 ```
@@ -674,7 +674,7 @@ SPDLOG_INC = -isystem $(ROOT_DIR)/thirdparty/spdlog-1.17.0/include
 $(OBJDIR)/SpdLog.o: CXXFLAGS += $(SPDLOG_INC)
 ```
 
-`SOURCES` dùng wildcard nên `Log.o`, `SpdLog.o` tự vào `libccplatform.a`.
+`SOURCES` dùng wildcard nên `Log.o`, `SpdLog.o` tự vào `libnemgmt.a`.
 
 **`tests/Makefile`** (Vân):
 
@@ -730,7 +730,7 @@ Trên code cũ cả file không biên dịch (API chưa có); về hành vi, ca 
 ### 5.2 Cách chạy (QĐ-025: chỉ các ca này, tuần tự, trong WSL)
 
 ```bash
-cd /mnt/c/Works/ccplatform
+cd /mnt/c/Works/nemgmt
 make -C tests build/run_tests_plain
 for t in log_default_goes_to_stdout log_init_writes_to_file log_level_filter_and_runtime_change \
          log_level_mapping log_text_is_not_reinterpreted log_long_line_is_truncated \
@@ -812,7 +812,7 @@ Trong lúc làm, nếu thấy cần thêm thread, phụ thuộc mới giữa mod
 |---|---|
 | Con trỏ `nullptr` nghĩa là `StdoutLog`, dựng trên stack | Đồng ý. Đúng ý N2 và đơn giản hơn: không có đối tượng nào để hủy |
 | `StdoutLog.h`, `LogRateLimit.h` | Đồng ý. Nằm trong `platform/log`; `transport` vốn đã include `platform/log` |
-| `include/app_log_config.h` | Đồng ý, **không phải G2 a**. Header của app, nằm ngoài `platform/`, không vào `libccplatform.a`; chiều phụ thuộc là app dùng `platform/ini` và `platform/log`. Không file nào trong `platform/` được include nó |
+| `include/app_log_config.h` | Đồng ý, **không phải G2 a**. Header của app, nằm ngoài `platform/`, không vào `libnemgmt.a`; chiều phụ thuộc là app dùng `platform/ini` và `platform/log`. Không file nào trong `platform/` được include nó |
 | `-isystem` chỉ cho `SpdLog.o` | Đồng ý. Đã thử hai Makefile trên bản sao rút gọn: build được |
 | 12 ca test | Đồng ý. Không ca nào kiểm lại spdlog: ca 2 và 4 kiểm quyền file và bảng mức của lớp gói |
 | `m2m/client.cpp` gọi `LogInit` | Đồng ý, đã có trong đề xuất mục 5 |

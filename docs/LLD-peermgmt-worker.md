@@ -660,7 +660,7 @@ flowchart LR
 - Mỗi người chỉ sửa file ở bảng mục 6; không `git add`, không commit (Quân gom một commit).
 - Chữ ký ở mục 4 là hợp đồng: Long và Vân viết theo tài liệu này, không chờ Hưng xong hết.
 - Cây ở giữa commit không biên dịch được. Hưng tự kiểm phần của mình trước vì `worker`, `command` không phụ thuộc `messaging`:
-  `wsl -e bash -lc 'cd /mnt/c/Works/ccplatform && for f in platform/worker/*.cpp platform/command/*.cpp; do g++ -std=c++17 -pthread -fsyntax-only $f || exit 1; done'`
+  `wsl -e bash -lc 'cd /mnt/c/Works/nemgmt && for f in platform/worker/*.cpp platform/command/*.cpp; do g++ -std=c++17 -pthread -fsyntax-only $f || exit 1; done'`
 - Build cả bộ chỉ khi cả ba đã xong; không hai người build cùng cấu hình cùng lúc trên một checkout.
 - Đổi chữ ký ngoài mục 4 thì báo Quân trước để hai người kia sửa theo.
 - Mỗi commit phải qua: `make -C tests plain` và các ca liên quan, `make -C tests test` (gồm `run_ledger_oom`), `apps-check`, `asan`, `tsan` (5 lần). Không commit nào còn cả `sendReply` của `Context` lẫn `ctx.reply`.
@@ -734,7 +734,7 @@ make -C tests run CFG=plain|asan|tsan T=ctx_reply_after_peer_removed
 **Giới hạn phải xem lại trước khi mở cổng (W3):** dòng ERROR đó không giới hạn tần suất và bên ngoài kích được theo từng gói. Không thêm cơ chế ở đợt này.
 
 ### 11.2 [CẦN XÁC NHẬN]
-- Có app nào ngoài repo đang dùng `libccplatform.a` không (HLD mục 8)? K6 đổi API không tương thích.
+- Có app nào ngoài repo đang dùng `libnemgmt.a` không (HLD mục 8)? K6 đổi API không tương thích.
 
 ### 11.3 Chỗ giáp ranh với `LLD-peermgmt-module.md`: đã khớp (X6)
 

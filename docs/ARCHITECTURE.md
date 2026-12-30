@@ -1,4 +1,4 @@
-# ccplatform — Tài liệu kiến trúc
+# nemgmt — Tài liệu kiến trúc
 
 > Trạng thái: §2–§4, §6, §8 mô tả code tại commit `ef8cb56` (nhánh `main`, cập nhật 2026-12-17): lõi worker hướng sự kiện (`docs/DESIGN-worker-event.md`, bước 1–7) và nấc (b1) (sổ giao dịch `TxLedger`). §1, §5 và lỗi 12–17 ở §7 đã kiểm lại trên code tại `main` `14bf56c` (2026-12-18, X15); lỗi 1–11 ở §7 giữ nguyên bản đọc tại `9bbbcaf` (thành phần đã bị thay, xem ghi chú đầu §7). Chỗ thiết kế khác hiện trạng, hoặc chưa kiểm được, đánh dấu ⚠️.
 > Thiết kế chi tiết của lõi (luật thread, đúng một kết quả, dừng hệ thống, các quyết định đã chốt) nằm ở `docs/DESIGN-worker-event.md`; file này chỉ tóm tắt và không thay thế nó.
@@ -11,7 +11,7 @@
 
 ## 1. Mục tiêu
 
-ccplatform là một framework C++17 (Linux/pthread) để xây ứng dụng theo mô hình **client ↔ server**:
+nemgmt là một framework C++17 (Linux/pthread) để xây ứng dụng theo mô hình **client ↔ server**:
 
 1. Client gửi một **yêu cầu (request)** tới server.
 2. Server thực thi lệnh và gửi lại **kết quả (reply)**.
@@ -22,11 +22,11 @@ Kênh nội bộ giữa các tiến trình là UDP (`UdpEndpoint`) hoặc named 
 ## 2. Cấu trúc thư mục
 
 ```
-ccplatform/
+nemgmt/
 ├── Makefile, Makefile.inc     # build gốc: platform → client, server
 ├── include/general_define.h   # SUCCESS_RT / FAIL_RT
-├── platform/                  # thư viện lõi → libccplatform.a
-│   ├── include/ccplatform.h   # header tổng, ứng dụng chỉ cần include file này
+├── platform/                  # thư viện lõi → libnemgmt.a
+│   ├── include/nemgmt.h   # header tổng, ứng dụng chỉ cần include file này
 │   ├── thread/   lock/  log/  utils/        # hạ tầng
 │   ├── worker/   command/                   # lõi thực thi: worker, timer heap, sổ giao dịch, pool
 │   ├── message/  transport/  messaging/     # bản tin nhị phân, endpoint UDP/FIFO, MessageRouter, hàm load chức năng
@@ -42,7 +42,7 @@ ccplatform/
 └── thirdparty/  # spdlog 1.17.0 (chỉ platform/log dùng, §4.8)
 ```
 
-`platform/timer/` (`TimerManagement`, `ITimer`, `MonoticTimer`) đã bị xoá ở bước 2; timer nay nằm trong worker (§4.4). `platform/Makefile` gom vào `libccplatform.a` các thư mục: `thread utils log lock command worker message transport messaging node state performancemgmt peermgmt firmwaremgmt json ini`. Phần tích hợp MQTT/oneM2M/REST (các thư mục `mqtt*`, `rest*` của `platform/`, app `cmdline` và `mqttclient`) đã bỏ khỏi dự án này.
+`platform/timer/` (`TimerManagement`, `ITimer`, `MonoticTimer`) đã bị xoá ở bước 2; timer nay nằm trong worker (§4.4). `platform/Makefile` gom vào `libnemgmt.a` các thư mục: `thread utils log lock command worker message transport messaging node state performancemgmt peermgmt firmwaremgmt json ini`. Phần tích hợp MQTT/oneM2M/REST (các thư mục `mqtt*`, `rest*` của `platform/`, app `cmdline` và `mqttclient`) đã bỏ khỏi dự án này.
 
 Namespace của từng module: `CCThread`, `CCLock`, `CCWorker`, `CCCommand`, `CCMessage`, `CCTransport`, `CCMessaging`, `CCNode`, `CCState`, `CCPeer`, `CCFirmware`, `CCPerformance`, `INICfg` và `CCIni` (cùng ở `ini/`), `CCUtils`, `CCLog` (§4.8).
 
@@ -911,7 +911,7 @@ sequenceDiagram
 
 ## 5. Các module khác
 
-Kiểm lại trên code tại `main` `14bf56c` (2026-12-18); riêng số dòng của `ccplatform.h` là sau QĐ-026 (đã bỏ include `transport/IConnection.h`). Các module này chưa đưa vào mô hình worker mới; `server`, `m2m`, `client` và `tests/` không gọi tới module nào khác trong số này; các app đó chỉ kéo header qua `ccplatform.h` (`state/State.h`, `ini/ConfigLoad.h` luôn được include ở `ccplatform.h:11`–`12`), và các module vẫn được gom vào `libccplatform.a`. Riêng `ini/inicpp.h` đang được dùng: `loadWorkerConfig` (`platform/worker/WorkerConfig.cpp`) và `loadLogConfig` (`include/app_log_config.h`, ba app mẫu), và `ini/IniSection.h` (namespace `CCIni`: mở file, tìm mục, đọc số và bool) mà `readPeerIni`, `readFirmwareIni`, `readFwClientIni`, `readPerformanceIni` (`platform/messaging`) dùng. `json/json.hpp` được `platform/message/GetDeviceInfoReply.cpp` dùng (§4.11), chỉ phần header. (Phần tích hợp MQTT/oneM2M/REST đã bỏ khỏi dự án này: các module `restclient`, `restapi`, `mqttclient`, `mqttm2mmessage`, `mqttsession`, `mqtt_bk`, `mqtt` không còn trong cây nguồn.)
+Kiểm lại trên code tại `main` `14bf56c` (2026-12-18); riêng số dòng của `nemgmt.h` là sau QĐ-026 (đã bỏ include `transport/IConnection.h`). Các module này chưa đưa vào mô hình worker mới; `server`, `m2m`, `client` và `tests/` không gọi tới module nào khác trong số này; các app đó chỉ kéo header qua `nemgmt.h` (`state/State.h`, `ini/ConfigLoad.h` luôn được include ở `nemgmt.h:11`–`12`), và các module vẫn được gom vào `libnemgmt.a`. Riêng `ini/inicpp.h` đang được dùng: `loadWorkerConfig` (`platform/worker/WorkerConfig.cpp`) và `loadLogConfig` (`include/app_log_config.h`, ba app mẫu), và `ini/IniSection.h` (namespace `CCIni`: mở file, tìm mục, đọc số và bool) mà `readPeerIni`, `readFirmwareIni`, `readFwClientIni`, `readPerformanceIni` (`platform/messaging`) dùng. `json/json.hpp` được `platform/message/GetDeviceInfoReply.cpp` dùng (§4.11), chỉ phần header. (Phần tích hợp MQTT/oneM2M/REST đã bỏ khỏi dự án này: các module `restclient`, `restapi`, `mqttclient`, `mqttm2mmessage`, `mqttsession`, `mqtt_bk`, `mqtt` không còn trong cây nguồn.)
 
 | Module | Vai trò | Hiện trạng |
 |---|---|---|
@@ -927,9 +927,9 @@ make -C tests test     # cách đang dùng (trong WSL): build và chạy bộ te
 make                   # ở thư mục gốc: platform → client, server
 ```
 
-- Biên dịch: `g++ -std=c++17 -lpthread` (`Makefile.inc`; `tests/Makefile` dùng `-pthread`). Ứng dụng link `-lccplatform`; `client` thêm `-lstdc++fs` (Makefile của từng app).
+- Biên dịch: `g++ -std=c++17 -lpthread` (`Makefile.inc`; `tests/Makefile` dùng `-pthread`). Ứng dụng link `-lnemgmt`; `client` thêm `-lstdc++fs` (Makefile của từng app).
 - `SUBDIRS` của Makefile gốc là `platform client server`; `m2m/` **không** nằm trong đó.
-- `make` ở thư mục gốc (không `-j`) build được thư viện, `server` và `client` (kiểm 30/12/2026); `make -j` ở gốc hỏng vì `server`, `client` link trước khi thư viện xong. `make -C tests apps-check` kiểm cú pháp `server/server.cpp`, `client/client.cpp` và `m2m/client.cpp` (`-fsyntax-only`); `make -C tests demo` build `server` và `client` thành `demo_server`, `demo_client` trong thư mục `BUILD` mà make in ra (chạy từ `/mnt/...` thì nằm trong `~/.cache/ccplatform/tests-build/`). Cả hai cách không qua `client/Makefile`: ⚠️ chưa kiểm app `client` build được bằng Makefile riêng của nó.
+- `make` ở thư mục gốc (không `-j`) build được thư viện, `server` và `client` (kiểm 30/12/2026); `make -j` ở gốc hỏng vì `server`, `client` link trước khi thư viện xong. `make -C tests apps-check` kiểm cú pháp `server/server.cpp`, `client/client.cpp` và `m2m/client.cpp` (`-fsyntax-only`); `make -C tests demo` build `server` và `client` thành `demo_server`, `demo_client` trong thư mục `BUILD` mà make in ra (chạy từ `/mnt/...` thì nằm trong `~/.cache/nemgmt/tests-build/`). Cả hai cách không qua `client/Makefile`: ⚠️ chưa kiểm app `client` build được bằng Makefile riêng của nó.
 - spdlog là header-only; đường include chỉ gắn cho `SpdLog.o` (`platform/log/Makefile`, `tests/Makefile`), nên app và module khác không thấy spdlog.
 
 | App | Làm gì |

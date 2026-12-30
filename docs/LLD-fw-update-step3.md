@@ -109,8 +109,8 @@ classDiagram
 
 ```cpp
 // IFwImageSource.h
-#ifndef IFW_IMAGE_SOURCE_H_CCPLATFORM
-#define IFW_IMAGE_SOURCE_H_CCPLATFORM
+#ifndef IFW_IMAGE_SOURCE_H_NEMGMT
+#define IFW_IMAGE_SOURCE_H_NEMGMT
 #include <stddef.h>
 #include <stdint.h>
 
@@ -485,7 +485,7 @@ Test này không dùng file nào của bước 2. Nhưng `tests/Makefile` gom `p
 ### 5.3 Lệnh (chỉ chạy 11 ca; `run_tests_*` nhận một tên mỗi lần)
 
 ```bash
-cd /mnt/c/Works/ccplatform/tests && make build/run_tests_plain && rc=0
+cd /mnt/c/Works/nemgmt/tests && make build/run_tests_plain && rc=0
 for t in full_flow lost_data_request lost_data_ack no_session start_refusals \
   apply_reply_lost_or_mismatch new_boot_new_version new_boot_old_version same_boot \
   unreachable reboot_midway_apply_lost; do ./build/run_tests_plain fw_client_$t || rc=1; done; exit $rc

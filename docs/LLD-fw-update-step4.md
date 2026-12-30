@@ -105,7 +105,7 @@ Ghi eMMC, slot A/B, U-Boot, CONFIRM; chữ ký và xác thực (G5, hoãn theo Q
 
 ### 4.1 `include/fw_app_version.h`
 
-Guard `FW_APP_VERSION_H_CCPLATFORM`.
+Guard `FW_APP_VERSION_H_NEMGMT`.
 
 ```cpp
 namespace CCApp {
@@ -515,7 +515,7 @@ make -C tests apps-check
 make -j$(nproc) -C tests demo
 ```
 
-Không chạy song song hai binary test (cổng UDP cố định). Object và binary nằm ở `$(BUILD)`: khi repo ở dưới `/mnt/` thì mặc định là `$HOME/.cache/ccplatform/tests-build/<checkout>`, nơi khác là `tests/build`; đổi bằng `make -C tests BUILD=<dir>`. `tests/Makefile` theo dõi header (`-MMD`), kể cả cho `demo_server`/`demo_client`, nên không phải xóa binary cũ. Không `clean` khi có người đang chạy test. `server/Makefile` gom `*.cpp` bằng wildcard nên không phải sửa.
+Không chạy song song hai binary test (cổng UDP cố định). Object và binary nằm ở `$(BUILD)`: khi repo ở dưới `/mnt/` thì mặc định là `$HOME/.cache/nemgmt/tests-build/<checkout>`, nơi khác là `tests/build`; đổi bằng `make -C tests BUILD=<dir>`. `tests/Makefile` theo dõi header (`-MMD`), kể cả cho `demo_server`/`demo_client`, nên không phải xóa binary cũ. Không `clean` khi có người đang chạy test. `server/Makefile` gom `*.cpp` bằng wildcard nên không phải sửa.
 
 ### 5.3 Chạy tay với hai tiến trình (bắt buộc)
 

@@ -9,7 +9,7 @@
 | Code nền | `main` tại `bae4a33` |
 | Nhánh thực hiện | `feature/worker-ledger-step1`, tách từ `main` |
 | Mẫu LLD | `docs/LLD-blocking-pool-step4.md`, `docs/LLD-tid-reply-step3.md` |
-| Tương thích | **Tương thích ngược ở mức API và mức dây.** `worker.h` được `platform/include/ccplatform.h` include và bố cục private của `Worker` đổi, nên **app phải build lại; API không đổi** (không phải G2b). |
+| Tương thích | **Tương thích ngược ở mức API và mức dây.** `worker.h` được `platform/include/nemgmt.h` include và bố cục private của `Worker` đổi, nên **app phải build lại; API không đổi** (không phải G2b). |
 | Đổi kiến trúc mức hệ thống? | **Có** — tách thành phần (đề xuất mục 2). Đã được Lang duyệt ở QĐ-002; LLD này chỉ chi tiết hóa trong khuôn đã duyệt, không thêm gì ngoài (b1). |
 
 Với những gì thuộc bước này, tài liệu này thắng `DESIGN-worker-event.md` (chưa sửa). Chỗ khác HLD ở §2.3.
@@ -93,7 +93,7 @@ Không có chỗ nào khác đề xuất KT-20261215-01. Hai chi tiết LLD ch�
 |---|---|---|
 | C1 | C++17, `-pthread`, không thêm thư viện. Sổ **không** dùng `IThread`/`ILock`/`ICondition`: không thread, không khóa. | đọc code; grep §6.3 |
 | C2 | **Mười bất biến** của đề xuất mục 3 giữ nguyên (nguyên văn ở §6.4). Là cổng review. | bảng §6.4 |
-| C3 | Layering: `TxLedger.h` chỉ include `TimerHeap.h`, `ISender.h`, header của `platform/command`, và thư viện chuẩn. **Không** include `TidTable.h` (header chỉ nhắc `TidTable` trong comment; app qua `worker.h` → `ccplatform.h` không được thấy `TidTable::erase`/`setRandomForTest`), `messaging/`, `transport/`, `worker.h`, `Context.h`, `ICommand.h`. `TxLedger.cpp` include `TidTable.h` và `../log/ILog.h`. | grep §6.3 |
+| C3 | Layering: `TxLedger.h` chỉ include `TimerHeap.h`, `ISender.h`, header của `platform/command`, và thư viện chuẩn. **Không** include `TidTable.h` (header chỉ nhắc `TidTable` trong comment; app qua `worker.h` → `nemgmt.h` không được thấy `TidTable::erase`/`setRandomForTest`), `messaging/`, `transport/`, `worker.h`, `Context.h`, `ICommand.h`. `TxLedger.cpp` include `TidTable.h` và `../log/ILog.h`. | grep §6.3 |
 | C4 | Sổ **không bao giờ gọi callback** của command và không biết `ICommand`. Mọi `on*` do `Worker` gọi, sau khi sổ đã trả về. | grep §6.3 |
 | C5 | Sổ **chỉ trả giá trị** (`bool`, `uint64_t`, `size_t`), không trả iterator, con trỏ hay tham chiếu vào map: callback chạy sau khớp có thể gọi lại `sendRequest`/`runBlocking` và ghi map của sổ. | đọc API §4.1 |
 | C6 | Sổ không cache sender: `Worker` gọi `WorkerManagement::GetSender()` mỗi lần gửi và truyền `ISender&`. | đọc code |
@@ -101,7 +101,7 @@ Không có chỗ nào khác đề xuất KT-20261215-01. Hai chi tiết LLD ch�
 | C8 | `destroyAllCommands`: `mLedger.clearAll()` **trước** `mTimers = TimerHeap()`. | §4.4; `grep -B4` §6.3 |
 | C9 | `ICommand`, chữ ký public `Context`, `WorkerManagement`, `ISender`, `TidTable` (API, hành vi, mutex) không đổi. Chữ ký `Worker::sendRequest/sendReply/runBlocking` không đổi. | `git diff` §6.3 |
 | C10 | Mỗi commit build được và `make -C tests test` qua. Không thêm file ngoài danh sách §5. | §5, §6.5 |
-| C11 | Comment tiếng Anh, thụt lề tab, header guard `TX_LEDGER_H_CCPLATFORM`, file mới LF. | đọc |
+| C11 | Comment tiếng Anh, thụt lề tab, header guard `TX_LEDGER_H_NEMGMT`, file mới LF. | đọc |
 
 ---
 
@@ -112,8 +112,8 @@ Không có chỗ nào khác đề xuất KT-20261215-01. Hai chi tiết LLD ch�
 Tên class: **`TxLedger`**. File: `platform/worker/TxLedger.h`, `platform/worker/TxLedger.cpp`. Tên có chữ `Ledger` (phiếu code chỉ cho sửa `platform/worker/*Ledger*`). `platform/worker/Makefile` và `tests/Makefile` gom file bằng wildcard, không sửa.
 
 ```cpp
-#ifndef TX_LEDGER_H_CCPLATFORM
-#define TX_LEDGER_H_CCPLATFORM
+#ifndef TX_LEDGER_H_NEMGMT
+#define TX_LEDGER_H_NEMGMT
 #include <stddef.h>
 #include <stdint.h>
 #include <unordered_map>
@@ -502,7 +502,7 @@ Sổ là class mới nên các test này **không có "fail trên code cũ"** (�
 
 ### 6.3 Kiểm cấu trúc — một lệnh grep, Vân chạy ở phiếu kiểm thử
 
-`[GIẢ ĐỊNH Quân]` chạy bằng tay và ghi kết quả vào báo cáo bước; không thêm script hay đích Makefile. Chạy từ gốc repo, sau commit 4 (đường dẫn WSL `{WSL_DIR}` = `/mnt/c/Works/ccplatform`):
+`[GIẢ ĐỊNH Quân]` chạy bằng tay và ghi kết quả vào báo cáo bước; không thêm script hay đích Makefile. Chạy từ gốc repo, sau commit 4 (đường dẫn WSL `{WSL_DIR}` = `/mnt/c/Works/nemgmt`):
 
 ```bash
 cd {WSL_DIR}

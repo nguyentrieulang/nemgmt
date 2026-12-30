@@ -78,7 +78,7 @@ Tài liệu này đủ để code mà không cần đọc lại lịch sử th�
 3. Worker tự quản lý timer: vòng lặp chờ tới deadline gần nhất; xử lý event trước rồi mới tới timer.
 4. `Context::startTimer/cancelTimer` gọi thẳng worker.
 5. Bỏ `EventType::CommandTimeout` và `Event::timerId`.
-6. Xoá `platform/timer/`; bỏ `TimerManagement::Init()` trong `server` và `m2m`; sửa Makefile và `ccplatform.h`.
+6. Xoá `platform/timer/`; bỏ `TimerManagement::Init()` trong `server` và `m2m`; sửa Makefile và `nemgmt.h`.
 7. Cập nhật `docs/DESIGN-worker-event.md`.
 
 **Ngoài phạm vi, không làm**
@@ -107,7 +107,7 @@ Tài liệu này đủ để code mà không cần đọc lại lịch sử th�
 | C11 | `ms` lớn hơn `kMaxTimerMs = 2^40` (khoảng 34,8 năm) bị kẹp về `kMaxTimerMs`. Không được tràn số. |
 | C12 | **Layering:** `platform/command` và `platform/worker` không include gì từ `platform/transport`, và ngược lại. |
 | C13 | File có sẵn giữ nguyên kiểu xuống dòng như trong repo (xem §10.3). File mới dùng LF. |
-| C14 | Quy ước code: theo file xung quanh (tab, namespace `CCWorker`/`CCLock`, header guard dạng `NAME_H_CCPLATFORM`, log bằng `LogPrint(ERROR_LOG, ...)` từ `../log/ILog.h`). Comment trong code viết bằng tiếng Anh. |
+| C14 | Quy ước code: theo file xung quanh (tab, namespace `CCWorker`/`CCLock`, header guard dạng `NAME_H_NEMGMT`, log bằng `LogPrint(ERROR_LOG, ...)` từ `../log/ILog.h`). Comment trong code viết bằng tiếng Anh. |
 
 ---
 
@@ -156,8 +156,8 @@ bool StdCondition::waitUntil(ILock& lock, std::chrono::steady_clock::time_point 
 **File:** `platform/worker/TimerHeap.h`, `platform/worker/TimerHeap.cpp` (LF).
 
 ```cpp
-#ifndef TIMER_HEAP_H_CCPLATFORM
-#define TIMER_HEAP_H_CCPLATFORM
+#ifndef TIMER_HEAP_H_NEMGMT
+#define TIMER_HEAP_H_NEMGMT
 #include <stdint.h>
 #include <chrono>
 #include <queue>
@@ -377,7 +377,7 @@ void     Context::cancelTimer(uint64_t timerId)  { mWorker.cancelTimer(mId, time
 | File | Thay đổi | Line ending trong repo |
 |---|---|---|
 | `platform/timer/*` (`ITimer.{h,cpp}`, `monotic_timer.{h,cpp}`, `timer_define.h`, `Makefile`) | `git rm` | — |
-| `platform/include/ccplatform.h` | bỏ `#include "timer/ITimer.h"` | LF |
+| `platform/include/nemgmt.h` | bỏ `#include "timer/ITimer.h"` | LF |
 | `platform/Makefile` | bỏ `timer` khỏi `SUBDIRS` | **CRLF** |
 | `tests/Makefile` | bỏ `timer` khỏi `PLATFORM_DIRS` | LF |
 | `server/server.cpp` | bỏ dòng `CCTimer::TimerManagement::Init () ;` | LF |

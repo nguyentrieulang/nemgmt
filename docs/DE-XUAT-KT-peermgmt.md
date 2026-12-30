@@ -663,7 +663,7 @@ Ca viết lại nào trùng với ca mới ở trên (ví dụ 5, 12) thì gộp
 | Cổng | Nội dung | Đề xuất |
 |---|---|---|
 | G2 (a) | Toàn bộ thay đổi kiến trúc ở mục 2 | Duyệt đề xuất này |
-| G2 (b) | Đổi API không tương thích ngược (mục 6) | Duyệt cùng. App trong repo được sửa hết. [CẦN XÁC NHẬN: có app nào ngoài repo này đang dùng `libccplatform.a` không?] |
+| G2 (b) | Đổi API không tương thích ngược (mục 6) | Duyệt cùng. App trong repo được sửa hết. [CẦN XÁC NHẬN: có app nào ngoài repo này đang dùng `libnemgmt.a` không?] |
 | G4 | Xóa năm file ở mục 6 | Duyệt cùng |
 | G5 | Bốn rủi ro bảo mật dưới đây (số 3 đến 6) | Tú và Dũng đề nghị chấp nhận trong đúng phạm vi hiện nay (chỉ nghe `127.0.0.1`, kho firmware chỉ ghi file), kèm hai điều kiện dừng bên dưới. [CẦN XÁC NHẬN: máy triển khai thật nghe trên địa chỉ nào, trong mạng nào?] |
 

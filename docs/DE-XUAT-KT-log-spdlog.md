@@ -120,7 +120,7 @@ Toàn bộ chạy trên thread gọi. Không có hàng đợi, không có thread
 - [ ] Mô hình luồng: **không đổi** với phương án khuyến nghị. Phương án (d) bất đồng bộ thì có.
 - [ ] Mô hình tiến trình, transport/IPC/messaging, định dạng bản tin: không đổi.
 - [x] Thêm thư viện: spdlog 1.17.0, kèm fmt 12.1.0 (cổng G4; Lang đã đặt vào và yêu cầu tích hợp).
-- [x] Cấu trúc build: thêm đường include cho một file, `libccplatform.a` có thêm hai file đối tượng.
+- [x] Cấu trúc build: thêm đường include cho một file, `libnemgmt.a` có thêm hai file đối tượng.
 - [x] Quyết định đã ghi: `docs/DESIGN-worker-event.md` dòng 505 (cấp phát), dòng 547 (thứ tự khóa) và §7 (callback ngắn).
 
 ## 3. Các phương án
@@ -317,7 +317,7 @@ Vì vậy **mỗi cấu hình (`test`, `asan`, `tsan`) sẽ chậm thêm hơn m�
 - **`platform/log/Makefile`:** thêm `-isystem $(ROOT_DIR)/thirdparty/spdlog-1.17.0/include`.
 - **`tests/Makefile`:** thêm `log` vào `PLATFORM_DIRS`; đường include chỉ gắn cho file đối tượng của `SpdLog.cpp`.
 - **`Makefile.inc`, `platform/Makefile`, Makefile của app:** không đổi. `log` đã có sẵn trong `SUBDIRS`.
-- **`libccplatform.a`:** thêm `Log.o` và `SpdLog.o`.
+- **`libnemgmt.a`:** thêm `Log.o` và `SpdLog.o`.
 - **Các đích khác của `tests/Makefile`:** `run_ledger_oom` và `demo` cũng link hai file đối tượng này. `run_ledger_oom` không gọi `LogInit` nên vẫn ghi bằng `StdoutLog`, không qua spdlog.
 - **Lưu ý:** app nào tự link một bản spdlog khác sẽ đụng ký hiệu. Hiện không có app nào như vậy.
 - X1 (`make` ở thư mục gốc hỏng) không thuộc việc này.

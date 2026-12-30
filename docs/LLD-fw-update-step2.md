@@ -98,7 +98,7 @@ Thứ tự: Hưng → Long → Vân (test cần `registerFwSession`). `platform/
 
 ### 4.1 `IFirmwareStore` — `platform/command/IFirmwareStore.h`
 
-Guard `IFIRMWARE_STORE_H_CCPLATFORM`; chỉ include `<atomic>`, `<stddef.h>`, `<stdint.h>`.
+Guard `IFIRMWARE_STORE_H_NEMGMT`; chỉ include `<atomic>`, `<stddef.h>`, `<stdint.h>`.
 
 ```cpp
 namespace CCCommand {
@@ -140,7 +140,7 @@ namespace CCCommand {
 
 ### 4.2 `FwSessionCommand` — khai báo
 
-Guard `FW_SESSION_COMMAND_H_CCPLATFORM`.
+Guard `FW_SESSION_COMMAND_H_NEMGMT`.
 
 ```cpp
 namespace CCCommand {
@@ -435,7 +435,7 @@ Giới hạn đã biết (chấp nhận cho bản stub): apply quá hạn rồi 
 
 ### 4.10 Đăng ký và chuyển bản tin — `platform/messaging/FwUpdateMessages.{h,cpp}`
 
-Guard `FW_UPDATE_MESSAGES_H_CCPLATFORM`.
+Guard `FW_UPDATE_MESSAGES_H_NEMGMT`.
 
 ```cpp
 namespace CCMessaging {
@@ -516,7 +516,7 @@ Test fail trên code cũ theo nghĩa không biên dịch được (chức năng 
 `test_main` chỉ nhận một tên mỗi lần:
 
 ```bash
-cd /mnt/c/Works/ccplatform && make -C tests build/run_tests_plain && cd tests && \
+cd /mnt/c/Works/nemgmt && make -C tests build/run_tests_plain && cd tests && \
 for t in full_flow_to_verified duplicate_block_not_written_twice future_block_bad_offset \
          data_bounds_rejected old_and_same_version_rejected start_table \
          bad_crc_fails_and_apply_refused write_timeout_busy_until_job_returns \

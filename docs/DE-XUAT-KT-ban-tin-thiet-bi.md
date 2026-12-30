@@ -12,7 +12,7 @@ Quy ước đánh dấu: **[ĐÃ CHỐT]** = Lang đã chốt 18/12/2026, không
 
 ## 1. Bối cảnh
 
-ccplatform cần điều khiển thiết bị FPGA (RFU) qua một kênh nối tiếp mới. Hôm nay có hai thứ chưa khớp nhau:
+nemgmt cần điều khiển thiết bị FPGA (RFU) qua một kênh nối tiếp mới. Hôm nay có hai thứ chưa khớp nhau:
 
 - **Phía platform**: bản tin nhị phân `IIPBaseMessage` có header **12 byte** (`MsgID u16 | Len u16 | TidSeq u32 | TidRnd u32`, big-endian; `platform/message/IMessage.h:11-22`, `docs/ARCHITECTURE.md` §4.5, `docs/DESIGN-worker-event.md` §4.6 dòng 292). `MessageRouter` nhận từ `IEndpoint` (UDP, FIFO tên), giải mã cả bản tin trong một lần, một gói = một bản tin, tối đa 1024 byte (`MessageRouter.h:38-39`, `IEndpoint.h:10`).
 - **Phía thiết bị**: giao thức UART văn bản `TAG VALUES … 0D 0A`, không header, không độ dài, không checksum, tối đa 512 byte, trả lời bằng chữ (`docs/UART_COMMANDS.doc`); và khung GFP trong tài liệu Aurora: `SOF 0x4E | PACKET_LENGTH (2) | FRAME_TYPE | HEADER_CHECKSUM | DATA… | CRC-8` (§4.3).
