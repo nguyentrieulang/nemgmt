@@ -87,7 +87,6 @@
           "platform",
           "tests",
           "server",
-          "m2m",
           "client",
           "include"
         ]
@@ -133,7 +132,6 @@
           "platform",
           "tests",
           "server",
-          "m2m",
           "client",
           "include"
         ]
@@ -179,7 +177,6 @@
           "platform",
           "tests",
           "server",
-          "m2m",
           "client",
           "include"
         ]
@@ -232,7 +229,7 @@
       "group": "dev",
       "icon": "plug",
       "summary": "Hiện thực transport, messaging, message, JSON và các app mẫu; coi dữ liệu mạng là không tin cậy; lo build/tích hợp app (gộp vai DevOps).",
-      "scope": "platform/transport, messaging, message, json; include/; server, m2m, client (và Makefile của chúng).",
+      "scope": "platform/transport, messaging, message, json; include/; server, client (và Makefile của chúng).",
       "reportsTo": "dung",
       "rule": "00-core",
       "call": "Long ơi, ",
@@ -305,7 +302,6 @@
         "denyEdit": [
           "platform",
           "server",
-          "m2m",
           "client",
           "include"
         ]
@@ -403,7 +399,6 @@
           "platform",
           "tests",
           "server",
-          "m2m",
           "client",
           "include"
         ]

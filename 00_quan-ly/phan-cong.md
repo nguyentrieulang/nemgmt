@@ -8,7 +8,7 @@
 | Ngoại lệ (việc 13, Dũng xác nhận 24/12/2026): `platform/command/FwUpdateCommand.*`, `FwUpdateTypes.h`, `IFwImageSource.h` (command phía client của nâng cấp firmware) | Long | Dũng, Tú |
 | `platform/transport`, `messaging`, `message`, `json` | Long | Dũng, Tú |
 | `include/`, `platform/include/` (header công khai — đổi không tương thích là G2) | Long (Hưng với phần lõi) | Dũng |
-| `server/`, `m2m/`, `client/` (app) | Long | Vân |
+| `server/`, `client/` (app) | Long | Vân |
 | `Makefile`, `platform/Makefile`, Makefile các module (build) — riêng `Makefile.inc` (cờ toàn repo) là G4; đổi `SUBDIRS`/cách gom thư viện là kiến trúc mức hệ thống (G2 a) | dev của module | Dũng, Vân |
 | `tests/` (test, `tests/Makefile`) | Vân | Dũng |
 | `docs/ARCHITECTURE.md`, `docs/DESIGN-*.md` (đổi kiến trúc mức hệ thống chỉ sau khi Lang duyệt) | Dũng | Lan |

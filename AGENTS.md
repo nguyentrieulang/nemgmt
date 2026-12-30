@@ -9,7 +9,7 @@ nemgmt là dự án tách từ repo `ccplatform` ngày 30/12/2026 (thư viện l
 | Thư mục | Nội dung |
 |---|---|
 | `platform/` | Thư viện lõi `libnemgmt.a`: `worker/ command/ thread/ lock/ log/ utils/ ini/ state/ node/` (lõi thực thi, hạ tầng), `peermgmt/ firmwaremgmt/ performancemgmt/` (module quản lý: giữ trạng thái và luật của từng chức năng) và `transport/ messaging/ message/ json/` (giao tiếp) |
-| `server/`, `client/`, `m2m/` | App mẫu UDP |
+| `server/`, `client/` | App mẫu UDP |
 | `tests/` | Bộ test riêng: `make -C tests test / asan / tsan / apps-check` |
 | `docs/` | `ARCHITECTURE.md`, `DESIGN-*.md` (HLD), `LLD-*-stepN.md`, `BAO-CAO-*.md` (báo cáo bước, báo cáo review) |
 | `thirdparty/` | spdlog 1.17.0 (chỉ dùng header) — **không sửa** (cổng PO G4) |
@@ -50,7 +50,7 @@ wsl -e bash -lc 'cd /mnt/c/Works/nemgmt && make -C tests apps-check'
   Verify: <lệnh đã chạy và kết quả thật; "not run" nếu chưa chạy>
   Agent: <mã thành viên>
   ```
-  `Changes:` cho biết commit có đổi code hay không (Lang 24/12/2026, QĐ-050): `code` = có đổi mã nguồn, test hoặc build (`platform/`, `server/`, `client/`, `m2m/`, `include/`, `tests/`, Makefile); `docs` = chỉ `docs/`; `process` = chỉ `00_quan-ly/` và file cấu hình đội ngũ (`AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, `.cursor/`, `.claude/`, `.agents/`, `.gitignore`). Mỗi commit đúng một giá trị. Lọc: `git log --grep "^Changes: code"`.
+  `Changes:` cho biết commit có đổi code hay không (Lang 24/12/2026, QĐ-050): `code` = có đổi mã nguồn, test hoặc build (`platform/`, `server/`, `client/`, `include/`, `tests/`, Makefile); `docs` = chỉ `docs/`; `process` = chỉ `00_quan-ly/` và file cấu hình đội ngũ (`AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, `.cursor/`, `.claude/`, `.agents/`, `.gitignore`). Mỗi commit đúng một giá trị. Lọc: `git log --grep "^Changes: code"`.
 - `(<mức>)` trong dòng `Task:` là mức phức tạp Quân đã chốt cho việc, ví dụ `Task: GV-20261224-02 (M2) - ...` (Lang 24/12/2026, QĐ-053; mục 5). Các QĐ trong ngày gom vào một commit `Process:` (QĐ-051).
 - **Mỗi việc một commit nhỏ, cây làm việc sạch trước khi bắt đầu việc mới** (QĐ-040). Commit ngay khi build đạt và Quân đã đọc diff, không để dồn nhiều việc chưa commit. Code và test của một việc đi cùng một commit; tài liệu thiết kế commit riêng; file quản lý `00_quan-ly/` commit riêng. `git add` từng file, không `git add -A`. Quân là người commit (phiếu chạy bằng `chay-phieu.ps1` thì theo phiếu); Lang duyệt trên commit và là người duy nhất push.
 - Commit lên `main` chỉ cho việc Lang đã giao; thay đổi kiến trúc mức hệ thống (mục 5a) vẫn phải được Lang duyệt **trước khi code**. Lang duyệt cuối một lần cho cả chức năng (G7; QĐ-051, `QUY-TRINH-PO.md` §3.8) trên các commit ở `main`; Lang yêu cầu sửa thì commit sửa tiếp hoặc `git revert`.

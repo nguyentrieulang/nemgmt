@@ -53,7 +53,6 @@ docs/web/
 .deps/
 /server/server
 /client/client
-/m2m/client
 
 # Local tool state
 .superpowers/

@@ -20,7 +20,7 @@
 ## Backlog mang sang từ `ccplatform` (chưa xử lý)
 | # | Vấn đề | Ghi chú / cổng có thể chạm | Chủ đề xuất |
 |---|---|---|---|
-| X3 | `apps-check` chỉ kiểm cú pháp `server`, `client`, `m2m`, không link | | Vân, Long |
+| X3 | `apps-check` chỉ kiểm cú pháp `server`, `client`, không link | | Vân, Long |
 | X5 | `platform/Makefile` gom `$(OBJ_DIR)/*.o`: object của file đã xóa còn nằm lại trong thư viện | Nên xóa thư viện và gom theo danh sách object | Long, Vân |
 | X17 | `platform/node/node_management.cpp`: `it_next` chưa khởi tạo, `erase` không `delete` node, `stop()` dùng `mThread` sau khi thread tự `delete`. Code chết: không ai gọi `start()` | Sửa hoặc bỏ module; bỏ thì chạm G4/G2 | Hưng |
 | X18 | `ILog.h` dùng ba lần `printf` nên log các thread xen nhau | Thấp | Hưng |
