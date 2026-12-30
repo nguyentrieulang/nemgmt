@@ -1,8 +1,8 @@
 #!/bin/bash
 # Runs the two demo apps as real processes: make -C tests app-run [CFG=plain|asan|tsan]
 # Usage: app_run.sh <server binary> <client binary>
-# The apps use the fixed UDP ports 127.0.0.1:3388 and 3399, so this is not part of make test and
-# only one run at a time works on a machine.
+# The apps use the fixed UDP ports 3388 and 3399 (on 127.0.0.x; a few cases listen on 0.0.0.0
+# for a moment), so this is not part of make test and only one run at a time works on a machine.
 
 SERVER=$1
 CLIENT=$2
@@ -281,6 +281,24 @@ check "the command times out" waitFor "$D/client.out" "[client] SET_GPIO result:
 check "server says why" waitFor "$D/server.out" "packet from 127.0.0.4:3399" 50
 check "... source not allowed" has "$D/server.out" "dropped, source not allowed"
 check "the client is not answered" hasNot "$D/client.out" "server is online"
+interrupt $CPID
+check "client exit code 0" exitedWith 0
+interrupt $SPID
+check "server exit code 0" exitedWith 0
+check "no sanitizer report" clean "$D/client.out" "$D/server.out"
+end
+
+# The client's own source filter: a server on 0.0.0.0 asked at 127.0.0.2 answers from 127.0.0.1,
+# which is not the address the client talks to.
+begin app_net_client_drops_other_source
+serverNet "local_ip = 0.0.0.0" "allowed_clients = 127.0.0.3"
+clientNet "local_ip = 127.0.0.3" "server_ip = 127.0.0.2"
+check "server is listening" startServerAt "$D/server.out" 0.0.0.0
+startClient "$D/client.out"
+check "the command times out" waitFor "$D/client.out" "[client] SET_GPIO result: timeout" 100
+check "client says why" waitFor "$D/client.out" "dropped, source not allowed" 50
+check "the reply came from another address" has "$D/client.out" "packet from 127.0.0.1:3388"
+check "the server let the client in" hasNot "$D/server.out" "source not allowed"
 interrupt $CPID
 check "client exit code 0" exitedWith 0
 interrupt $SPID

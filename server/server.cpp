@@ -53,7 +53,7 @@ namespace {
 		const bool enabled = cfg.enabled;            // cfg is moved into the load
 		// The source address filter is not authentication, so installing firmware from the network
 		// needs its own consent.
-		if (outside && enabled && !cfg.allowNetwork && !cfg.file.dir.empty()) {
+		if (outside && enabled && !cfg.allowNetwork && (cfg.store || !cfg.file.dir.empty())) {
 			printf("[server] firmware update: off (listening on a network address; "
 				"set allow_network = true in [fwupdate])\n");
 			return;
@@ -107,7 +107,7 @@ int main(int argc, char** argv) {
 	CCMessaging::NetworkConfig net;
 	net.localPort = 3388;
 	if (ini != nullptr && !CCMessaging::readNetworkIni(ini, net)) {
-		printf("[server] bad [network] settings, exiting\n");
+		printf("[server] cannot use [network] of %s, exiting\n", ini);
 		CCLog::LogClose();
 		return 1;
 	}

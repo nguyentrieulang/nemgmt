@@ -270,7 +270,7 @@ int main(int argc, char** argv) {
 	CCMessaging::NetworkConfig net;
 	net.localPort = 3399;
 	if (iniPath != nullptr && !CCMessaging::readNetworkIni(iniPath, net)) {
-		printf("[client] bad [network] settings, exiting\n");
+		printf("[client] cannot use [network] of %s, exiting\n", iniPath);
 		CCLog::LogClose();
 		return 1;
 	}
