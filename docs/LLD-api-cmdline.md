@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Phiên bản | 1.1 (30/12/2026): đã sửa theo review của Dũng (D1–D9) và Tú (L1–L12), §8 |
+| Phiên bản | 1.2 (30/12/2026): khớp code đã commit (`c21699e..1407b2d`) và review code, §8. 1.1 (30/12/2026): đã sửa theo review của Dũng (D1–D9) và Tú (L1–L12), §8 |
 | Người viết | Lan |
 | HLD | `docs/DE-XUAT-KT-api-cmdline.md` (KT-20261230-01), Lang duyệt (QĐ-102): phương án A, sáu câu §8 chọn (a), mạng riêng, IP cố định. Dũng đang cập nhật `ARCHITECTURE.md`, `DESIGN-worker-event.md` song song |
 | Code nền | `main` `c21699e` |
@@ -50,7 +50,7 @@ Không đổi kiến trúc. Các điểm chi tiết khác hoặc thêm, cần D�
 | §P 5.3: destructor của command lo báo "bị hủy"/"lỗi nội bộ" | Đặt việc đó vào destructor của **Ticket** mà callback của command giữ (§4.5), command không cần destructor riêng | Một chỗ cho mọi command, gồm cả `GetDeviceInfoCommand` giữ nguyên và factory chưa dựng |
 | §P 7: bước 2 (api) trước bước 3 (mạng) | Tách bước 3: phần `messaging` (3a) làm **trước** api, phần app (3b) làm sau | `init` của api cần `readNetworkIni` và bộ lọc |
 | §P 6.3: giới hạn in ở responder "làm ở bước 3" | Làm ở bước 1 (file của Hưng) | Không hai người sửa `platform/command` |
-| §P 7: khoảng 44 ca | 63 ca (§6) | Tách riêng các ca địa chỉ và `cmdline` |
+| §P 7: khoảng 44 ca | 67 ca (§6) | Tách riêng các ca địa chỉ và `cmdline` |
 
 ## 3. Ràng buộc
 
@@ -470,6 +470,8 @@ Thứ tự kiểm của mọi hàm (trừ `getVersion`, `resultName`): (1) cổn
 | `getPerformance` | | `nemgmt_perf_t` | `PerfGetCommand` mới (0x1301) | 2000 ms |
 | `updateFirmware` | `path` NULL/rỗng, `version` NULL, `parseFwVersion` (`message/FwVersion.h`) thất bại hoặc ra 0: `ARG`; `blockingThreads == 0`: `NO_BLOCKING_POOL`. File không đọc được: callback `FW_IMAGE`. Report luôn khác NULL, kể cả đường `onDrop` (D1, §4.5) | `nemgmt_fw_report_t` | `FwUpdateCommand` (0x1201, 02, 04, 05, 06, rồi 0x1401), tùy chọn từ `readFwClientIni` | `FwUpdateOptions` |
 
+Không xếp được việc đọc ảnh (`runBlocking` trả 0: pool đã dừng, đầy hoặc không có) thì `FwUpdateCommand` kết thúc `Internal`, không phải `ImageError`, vì chưa ai mở file; tầng `api` đổi theo luật chung của `Internal` ở dưới, nên đang dừng thì báo `CANCELLED` và không có nhánh riêng nào khác. Ảnh hỏng thật (không đọc được, đọc lỗi, đọc quá hạn) luôn là `FW_IMAGE`, kể cả khi đang dừng (commit `5459eaf`, `d394304`; Dũng phán quyết theo A1 của Tú).
+
 Lệnh thiết bị (đều qua `DeviceRequestCommand` mới; `t` NULL hoặc `struct_size` sai: `ARG`; miền giá trị chỉ do `isValid()` của lớp request):
 
 | Hàm | MsgID | Lớp request (`platform/message`) | Reply dùng | Hạn chờ (`DeviceCommandTypes.h`) |
@@ -502,8 +504,8 @@ Hạn chờ phía FPGA: Lang chưa trả lời, giữ giá trị trong code. [C�
 // platform/command/DeviceRequestCommand.h  (new)
 namespace CCCommand {
 	// Sends one DeviceRequest and reports exactly one outcome on the worker thread,
-	// then stops. reply: non-null only when a DeviceReply with the matching MsgID
-	// arrived; valid during the callback only.
+	// then stops. reply: non-null only when the result is Ok; valid during the
+	// callback only. timeoutMs has no default (0 expires at once).
 	class DeviceRequestCommand : public ICommand {
 		public:
 			using RequestFactory = std::function<std::unique_ptr<CCMessage::DeviceRequest>()>;
@@ -549,6 +551,8 @@ onReplyTimeout: return finish(Timeout)
 onShutdown:     finish(Cancelled)
 ```
 
+`SendFailed` không bảo đảm là chưa gửi: exception khi dựng hoặc gửi cũng ra `SendFailed`, gói có thể đã đi. `DeviceRequestCommand` (constructor và `create`) không có timeout mặc định, nơi gọi luôn đưa `timeoutMs`. Command bị hủy trước khi `onStart`/`onShutdown` chạy (hàng đợi đầy, bị bỏ khi dừng) không báo gì: chủ của callback thấy nó bị hủy (§4.5).
+
 `finish` chuyển `mOnResult` ra biến cục bộ trước khi gọi, nên gọi lần hai không làm gì; mọi exception của callback bị bắt và ghi log.
 
 ```cpp
@@ -567,11 +571,12 @@ namespace CCCommand {
 
 Phần lọc giá trị vô lý: chuyển `dropImplausible` ra khỏi namespace ẩn của `PerfPollCommand.cpp`, khai báo `void dropImplausiblePerfValues(std::vector<CCMessage::PerfEntry>& values);` trong `PerfPollCommand.h`; cả hai command dùng nó.
 
-**F25, giới hạn in của responder** (`DeviceResponderBase.{h,cpp}`): giữ `printf` như cũ nhưng mỗi giây tối đa 20 request được in; quá thì bỏ cả cụm dòng của request đó, và request được in đầu tiên của cửa sổ sau in thêm một dòng `[server] dev: N request(s) not printed`. Reply vẫn gửi như cũ. Bộ đếm là một lớp nhỏ nhận thời điểm từ ngoài (D7):
+**F25, giới hạn in của responder** (`DeviceResponderBase.{h,cpp}`): giữ `printf` như cũ nhưng mỗi giây tối đa 20 request được in, **một cửa sổ chung cho mọi responder của cả tiến trình** (đây là đầu ra demo, không phải vết kiểm toán: request quá giới hạn chỉ còn lại con số); quá thì bỏ cả cụm dòng của request đó, và request được in đầu tiên của cửa sổ sau in thêm một dòng `[server] dev: N request(s) not printed`. Reply vẫn gửi như cũ. Bộ đếm là một lớp nhỏ nhận thời điểm từ ngoài (D7):
 
 ```cpp
 // DeviceResponderBase.h  (added)
-class DevPrintWindow {                   // not thread safe: the caller serialises
+// Demo output, not an audit trail. Not thread safe: the caller serialises.
+class DevPrintWindow {
 	public:
 		static constexpr uint32_t kMaxPerWindow = 20;      // per 1 s window
 		// true: print this request. skipped: requests of earlier windows not printed
@@ -584,7 +589,7 @@ class DevPrintWindow {                   // not thread safe: the caller serialis
 };
 ```
 
-Đối tượng dùng chung và `ILock` của nó là **biến static cục bộ** trong một hàm ở `DeviceResponderBase.cpp` (không đặt ở phạm vi namespace). [GIẢ ĐỊNH 20/giây; phương án khác: hạ xuống `DEBUG`, đổi hành vi demo ở mức log mặc định.]
+Đối tượng dùng chung và `ILock` của nó là **biến static cục bộ** trong một hàm ở `DeviceResponderBase.cpp` (không đặt ở phạm vi namespace); khóa tạo bằng `LockFactory` và **không bao giờ hủy**, vì worker còn chạy lúc tiến trình thoát vẫn dùng nó. Khóa nhả trước khi in. [GIẢ ĐỊNH 20/giây; phương án khác: hạ xuống `DEBUG`, đổi hành vi demo ở mức log mặc định.]
 
 ### 4.5 Bọc callback: `ApiCall` (F1, F4, F15, F16)
 
@@ -820,6 +825,8 @@ lock; stopping = false; phase = kUninit; unlock
 return r.failed ? INTERNAL : OK
 ```
 
+`INTERNAL` của `deinit` có hai nghĩa: có bước dọn ném nhưng platform đã dừng (về "Chưa init"), hoặc platform **không dừng được** (ở lại "Đang dừng"). App phân biệt bằng lần gọi sau: `deinit` trả `INTERNAL` rồi lần sau trả `STOPPING` thì thư viện không dùng lại được, **phải kết thúc tiến trình** (R3; comment header ở §4.2).
+
 ```mermaid
 sequenceDiagram
   participant M as thread main của app
@@ -884,7 +891,7 @@ allowed_clients = 192.0.2.10, 192.0.2.11    ; server
 | `local_port` | cmdline/api 3400, client 3399, server 3388 | số thập phân 1..65535 |
 | `server_ip` | `127.0.0.1` | `inet_pton`; khác 0.0.0.0, byte đầu < 224 |
 | `server_port` | 3388 | 1..65535 |
-| `allowed_clients` | trống | tối đa 32 mục, cách bằng dấu phẩy, bỏ khoảng trắng quanh mục; mỗi mục theo luật của `server_ip`; **mục rỗng, giá trị rỗng, tên máy, CIDR, IPv6, mục sai là lỗi cả file**; trùng thì bỏ qua (F26) |
+| `allowed_clients` | trống | tối đa 32 mục, cách bằng dấu phẩy, bỏ khoảng trắng quanh mục; mỗi mục theo luật của `server_ip` (nên 0.0.0.0 là mục sai); giới hạn 32 đếm **trước** khi bỏ trùng; **mục rỗng, giá trị rỗng, tên máy, CIDR, IPv6, mục sai là lỗi cả file**; trùng thì bỏ qua (F26) |
 
 Khóa lạ trong `[network]` là **lỗi** (F27). Mọi khóa được kiểm ở mọi app, kể cả khóa app đó không dùng. Gõ sai **tên mục** (`[netwrok]`) không là lỗi nhưng được cảnh báo (L12, dưới đây); `cmdline` luôn in địa chỉ server và hỏi lại lệnh nguy hiểm.
 
@@ -899,7 +906,9 @@ namespace CCMessaging {
 		std::vector<std::string> allowedClients;   // canonical dotted text, no duplicates
 		bool        present = false;               // the file has a [network] section
 	};
-	// Same contract as readPeerIni, except that an unknown key is an error.
+	// Same contract as readPeerIni, except that an unknown key is an error: an absent
+	// section or key keeps the value. false (reason logged, cfg unchanged): the file
+	// cannot be read, a key is unknown or a value is invalid. Never throws.
 	bool readNetworkIni(const std::string& path, NetworkConfig& cfg);
 	bool parseIpv4(const char* text, uint32_t& hostOrder);        // inet_pton, false on nullptr
 	inline bool isLoopbackV4(uint32_t a) { return (a >> 24) == 127; }
@@ -916,12 +925,14 @@ namespace CCMessaging {
 ```cpp
 // MessageRouter.h  (added)
 enum class SourceFilterMode : uint8_t { kAllowAll, kAllowList };
-struct AllowedSource { std::string ip; uint16_t port = 0; };   // port 0: any port
+struct AllowedSource { std::string ip; uint16_t port = 0; };   // ip: not 0.0.0.0; port 0: any port
 struct SourceFilter {
 	SourceFilterMode mode = SourceFilterMode::kAllowAll;
 	std::vector<AllowedSource> allowed;       // kAllowList with no entry drops everything
 };
 // in class MessageRouter:
+// As openEndpoint/openUdp, with the filter in force before open(). 0 also for a bad
+// entry, or kAllowList on an endpoint that is not UDP.
 static uint32_t openEndpoint(std::unique_ptr<CCTransport::IEndpoint> ep, const SourceFilter& filter);
 static uint32_t openUdp(const char* ip, uint16_t port, const SourceFilter& filter);  // 0: also for a bad entry
 static bool addAllowedSource(uint32_t channel, const char* ip, uint16_t port);       // counted
@@ -960,8 +971,8 @@ Lọc IP không phải xác thực (§P 6.3).
 
 #### File ini mẫu
 
-- `server/server.ini`: thêm mục `[network]` toàn comment (ví dụ §P 5.8); **comment cả mục `[fwupdate]`** (`enabled`, `dir`, `version`) kèm chú thích `allow_network`. Board đã cài giữ file cũ (`CONFFILES`), nên bước 3 của `server` mới là chốt.
-- `client/client.ini`: thêm mục `[network]` comment.
+- `server/server.ini`: tiêu đề `[network]` để hoạt động, mọi khóa trong mục là comment; **comment cả khối `[fwupdate]`, gồm cả dòng tiêu đề** (`enabled`, `dir`, `version`, `allow_network`). Chú thích khuyên đặt `local_ip` là một địa chỉ của board thay cho 0.0.0.0 (board nhiều địa chỉ có thể trả lời từ địa chỉ khác `server_ip` của client, client bỏ gói đó), và viết `allowed_clients` trên một dòng. Board đã cài giữ file cũ (`CONFFILES`), nên bước 3 của `server` mới là chốt.
+- `client/client.ini`: tiêu đề `[network]` hoạt động, khóa là comment.
 - `cmdline/cmdline.ini` (mới):
 
 ```ini
@@ -972,6 +983,9 @@ level = error
 to_stdout = true
 to_file = false
 [network]
+; Without these keys: this board and the server are 127.0.0.1, ports 3400 and 3388.
+; For a server on another board set both addresses, and add the address of this board to
+; allowed_clients of the server.
 ; local_ip = 192.0.2.10
 ; local_port = 3400
 ; server_ip = 192.0.2.20
@@ -990,6 +1004,7 @@ heartbeat_period_s = 5
 |---|---|
 | `Makefile` | theo `client/Makefile`, `INC += -I$(ROOT_DIR)/include` **duy nhất** |
 | `main.cpp` | tham số, signal, `init`, mở peer, vòng menu, `deinit`, mã thoát |
+| `app.h`, `app.cpp` | trạng thái `App`, phần dùng chung của các handler: hỏi tham số, hỏi lại, mở server, gọi API và chờ kết quả |
 | `console.h/.cpp` | vòng `poll`, bộ đệm dòng, phân tích số, in, hỏi lại |
 | `menu.h/.cpp` | cấu trúc menu và vòng chạy |
 | `callbacks.h/.cpp` | ô kết quả, pipe đánh thức, hàng đợi notify, mọi callback API |
@@ -1040,6 +1055,9 @@ flowchart LR
 - Một hàm `waitEvent(wantStdin, timeoutMs)` (-1: không hạn; dùng hạn cho 2 s chờ notify) gọi `poll` trên: stdin (chỉ khi `wantStdin`), pipe signal, pipe kết quả. Dùng cả khi chờ nhập (`wantStdin = true`) lẫn khi chờ kết quả (`false`, để dòng đã gửi sẵn qua pipe không bị nuốt). `EINTR` thì lặp. Pipe kết quả được **hút cạn** (đọc tới `EAGAIN`) rồi mới kiểm `ready`. Cờ "đã có tín hiệu" đặt khi đọc pipe signal lần đầu và **giữ nguyên**: mọi lần `waitEvent` sau trả ngay "tín hiệu" (L7).
 - stdin đọc bằng `read()` vào bộ đệm của `console`; lấy từng dòng từ bộ đệm **trước** khi `poll`. Dòng tối đa 4096 byte; quá thì bỏ tới hết `\n` và in `[cmdline] line too long, ignored`. Bỏ `\r` cuối dòng. `read` trả 0: hết input; dòng dở dang (thiếu `\n`) **bị bỏ**, không làm tham số cũng không làm phím menu.
 - **Đầu vào không phải terminal** (`!isatty(0)`, L2): gặp số sai, phím menu lạ, dòng quá dài, hoặc hết input giữa một lệnh (đang chờ tham số hay câu trả lời hỏi lại) thì in lỗi, `deinit`, **exit 1**, không đọc tiếp. Nhờ vậy các dòng còn lại của script không bị hiểu nhầm thành phím menu. Terminal: in lỗi, bỏ lệnh, hiện lại menu. Lỗi do API trả (ví dụ `invalid argument`) không làm lệch dòng nên chạy tiếp ở cả hai chế độ. Hết input ở dấu nhắc menu: exit 0.
+- Sau tín hiệu **không dùng dòng nào còn trong bộ đệm** (B1): `readLine` kiểm tín hiệu trước khi lấy dòng, để một `yes` đã gửi sẵn không xác nhận được lệnh.
+- Dòng tham số có byte NUL là input sai (B4), theo luật terminal / không terminal ở trên.
+- Từ pipe mà chưa mở được server (lệnh cần peer in `[cmdline] no server open`) thì exit 1 (B2): các dòng tham số theo sau không được đọc thành phím menu. Terminal: hiện lại menu.
 - Signal handler (`SIGINT`, `SIGTERM`, cài trước `init`) chỉ `write` 1 byte vào pipe non-blocking (giữ `errno`). Cài bằng `sigaction` với `SA_RESETHAND`: tín hiệu thứ hai cùng loại theo xử lý mặc định và giết tiến trình, vì `deinit` có thể treo (L6). `SIGPIPE` bỏ qua. `stdout` đặt line buffered.
 
 **Số (F7).** `bool parseInteger(const char* text, long long min, long long max, long long& out)`: bỏ khoảng trắng hai đầu; thập phân hoặc `0x`; `strtoll` kiểm `errno` và phải ăn hết chuỗi; rỗng là lỗi. `min`/`max` chỉ là miền của **kiểu dữ liệu** (index 0..255, mask 0..0xFFFFFFFF, gain -128..127); luật lệnh để API trả `ARG`. Sai thì in `[cmdline] invalid input: <lý do>`, rồi theo luật terminal / không terminal ở trên.
@@ -1048,7 +1066,11 @@ flowchart LR
 
 Notify: callback đẩy (status, version) vào vòng 8 phần tử dưới `std::mutex` (đầy thì bỏ cũ nhất); main in trước mỗi lần hiện menu. Sau `firmware result` là `ok` hoặc `FW_VERSION_MISMATCH`, chờ notify tối đa 2 s (như `client.cpp:191`).
 
-**Ctrl-C lúc đang chờ:** in `[cmdline] interrupted`, thoát vòng, `deinit`. Với firmware: sau `deinit`, nếu ô đã `ready` và `step >= APPLY` thì in `[cmdline] the server may still apply the image; check its version`.
+**Ctrl-C lúc đang chờ:** in `[cmdline] interrupted`, thoát vòng, `deinit`. Lệnh đang chờ là lệnh đã hỏi lại (save, clear, firmware, reset) thì in thêm `[cmdline] the command may already have run on the server` (S4/B3). Với firmware: sau `deinit`, nếu ô đã `ready` và `step >= APPLY` thì in `[cmdline] the server may still apply the image; check its version`.
+
+**Firmware kết thúc không có câu trả lời (S1).** Kết quả `FW_RESULT_TIMEOUT` hoặc `FW_NO_REPLY` ở `step >= APPLY` cũng in dòng `the server may still apply the image; check its version`.
+
+**Cảnh báo địa chỉ server (S2).** Chỉ khi không ai gõ địa chỉ server (mở server cấu hình, không có `-s`) và địa chỉ là loopback: có `-c` thì in cảnh báo kiểm `[network]`; không có cả `-c` lẫn `-s` thì in `[cmdline] no ini file, server is this machine; use -c or -s`.
 
 **Tham số và mã thoát.** `cmdline [-c file.ini] [-s ip[:port]] [-l ip[:port]]`. `-s` vào `cfg.server_ip/port`, `-l` vào `cfg.local_ip/port`; không có `:port` thì port 0 (lấy từ ini). Tùy chọn lạ, thiếu giá trị, port ngoài 1..65535: in usage, exit 1. `init` hoặc mở peer đầu thất bại: exit 1 (`CONFIG` thì thêm gợi ý `set local_ip in [network]`). Đầu vào sai khi stdin không phải terminal: exit 1 (L2). Quit hoặc hết stdin ở menu: exit 0 (lệnh do server hay API báo lỗi không đổi mã thoát). `SIGINT`/`SIGTERM`: exit 130.
 
@@ -1061,6 +1083,11 @@ Notify: callback đẩy (status, version) vào vòng 8 phần tử dưới `std:
 [cmdline] server 127.0.0.1:3388
 [cmdline] warning: local_ip 0.0.0.0 listens on every network interface
 [cmdline] warning: server address is loopback; check [network] in <file>
+[cmdline] no ini file, server is this machine; use -c or -s
+[cmdline] no server open
+[cmdline] interrupted
+[cmdline] invalid input: the line contains a NUL byte
+[cmdline] the server may still apply the image; check its version
 [cmdline] result <command>: <resultName>
 [cmdline] error <command>: <resultName>               (hàm trả lỗi ngay)
 [cmdline] the command may already have run on the server   (save, clear, reset, firmware; kết quả timeout/cancelled/send/internal/bad reply)
@@ -1119,9 +1146,9 @@ Header vào gói `-dev` theo `FILES:${PN}-dev` mặc định. Gói `nemgmt-cmdli
 | 1b | `Command: rate limit device responder prints` | Hưng + Vân | `platform/command/DeviceResponderBase.{h,cpp}`, `tests/device_request_test.cpp` | 1a; ca 61 (D7) viết trước code | 61 |
 | 2a | `Api: public headers, move [log] reader` | Long + Vân | `include/nemgmt_{api,define,version}.h`, `include/app_log_config.h`, `platform/ini/LogIni.h`, `tests/api_header_c.c`, `tests/Makefile` (`api-header-check`) | không | 8 |
 | 3a | `Messaging: [network] section and source filter` | Long + Vân | `platform/messaging/{NetworkIni.{h,cpp},MessageRouter.{h,cpp}}` (gồm `openEndpoint(ep, filter)`), `platform/ini/IniSection.h` (`present`), `tests/{net_ini_test,source_filter_test}.cpp` | không (song song 1a) | 9–18 |
-| 2b | `Api: platform/api` | Long + Vân | `platform/api/*`, `platform/Makefile`, `tests/{api_call_test,api_basic_test,api_command_test,api_threads_test}.cpp`, `tests/api_sim.h`, `tests/api_header_c.c`, `tests/Makefile` (`PLATFORM_DIRS`, `api-c-check`) | 1a, 2a, 3a | 19–43, 60, 62, 63 |
-| 3b | `Apps: addresses from [network]` | Long + Vân | `server/server.{cpp,ini}`, `client/client.{cpp,ini}`, `platform/messaging/{FirmwareFeature.h,FirmwareIni.cpp,FwClientIni.cpp}`, `tests/app_run.sh` | 3a | 44–49 |
-| 4 | `Cmdline: menu app` | Long + Vân | `cmdline/*`, `Makefile`, `.gitignore`, `nemgmt.bb`, `tests/cmdline_run.sh`, `tests/Makefile` | 2b, 3b | 50–59 |
+| 2b | `Api: platform/api` | Long + Vân | `platform/api/*`, `platform/Makefile`, `tests/{api_call_test,api_basic_test,api_command_test,api_threads_test}.cpp`, `tests/api_sim.h`, `tests/api_header_c.c`, `tests/Makefile` (`PLATFORM_DIRS`, `api-c-check`) | 1a, 2a, 3a | 19–43, 60, 62–65 |
+| 3b | `Apps: addresses from [network]` | Long + Vân | `server/server.{cpp,ini}`, `client/client.{cpp,ini}`, `platform/messaging/{FirmwareFeature.h,FirmwareIni.cpp,FwClientIni.cpp}`, `tests/app_run.sh` | 3a | 44–49, 67 |
+| 4 | `Cmdline: menu app` | Long + Vân | `cmdline/*`, `Makefile`, `.gitignore`, `nemgmt.bb`, `tests/cmdline_run.sh`, `tests/Makefile` | 2b, 3b | 50–59, 66 |
 | 5 | `Docs: test report` | Vân, Tú, Dũng | `docs/BAO-CAO-*.md` | 4 | chạy đủ bộ |
 
 **Bắt đầu song song: 1a (Hưng) và 3a (Long)**, 2a (Long) cũng rời file. Sau đó 2b và 3b rời file nhau (nếu chỉ Long thì 2b trước). `tests/Makefile` chỉ Vân sửa, theo thứ tự commit. Mỗi commit build được (`make` gốc, `apps-check`) và qua test.
@@ -1201,8 +1228,12 @@ Sim chạy cùng tiến trình nên dùng chung `LocalPeerMgmt::peerId()` với 
 | 61 | `devresp_print_limit` | `device_request_test.cpp` (T) | 1b | `DevPrintWindow` với thời điểm truyền vào: 30 request trong một cửa sổ thì 20 được in; cửa sổ sau báo 10. Gửi 30 request tới responder: đủ 30 reply (D7) | |
 | 62 | `api_deinit_cancels_queued` | `api_threads_test.cpp` (T) | 2b | 1 worker; callback đầu chờ ở một chốt; xếp thêm N lệnh; một thread gọi `deinit`; khi `getStats()` đã rỗng thì chờ 100 ms rồi mở chốt: đúng N `CANCELLED` (đường `dropEvents`, L9) | |
 | 63 | `api_openclose_vs_commands` | `api_threads_test.cpp` (T) | 2b | một thread mở/đóng cùng địa chỉ, thread khác gửi lệnh: số callback = số lời gọi OK; hai `closePeer` đồng thời: một OK, một `BAD_PEER` (L9, D4) | |
+| 64 | `api_queue_full_busy` | `api_threads_test.cpp` (T) | 2b | 1 worker bị chốt, `queue_limit` nhỏ: gọi tới khi `BUSY`; `closePeer` cũng `BUSY` và peer còn; mở chốt: đúng số callback bằng số lời gọi OK, rồi `closePeer` OK | |
+| 65 | `fw2_client_load_not_queued` | `fw2_client_test.cpp` | 2b | pool một thread bận và hàng đợi đầy: `Internal` ở bước `Load`, không gửi gói nào | x |
+| 66 | `cmdline_open_failed_from_pipe` | `cmdline_run.sh` | 4 | từ pipe, mở server hỏng rồi chạy lệnh: exit 1, `no server open`, server không nhận request (B2) | |
+| 67 | `app_net_client_drops_other_source` | `app_run.sh` | 3b | server nghe `0.0.0.0` trả lời từ địa chỉ khác `server_ip`: client bỏ gói, lệnh `timeout` | |
 
-Tổng 63 ca. `cmdline_run.sh` dùng cổng `CCTEST_PORT_BASE + 600..699` đặt qua ini/tham số (không dùng 3388/3399), `mktemp -d`, hàm `waitFor`/`check` như `app_run.sh`; đường tty (`isatty` đúng) không có ca tự động. Ca 46, 47 đặt `trap ... EXIT` để chắc chắn tắt server khi test hỏng giữa chừng. Đưa lệnh bằng `{ printf ...; sleep ...; } | cmdline` hoặc FIFO rồi so dòng. Ca 46, 47 mở `0.0.0.0` trong WSL trong vài giây, với danh sách chỉ `127.0.0.3` (ca 46 không mở được cổng).
+Tổng 67 ca. `cmdline_run.sh` dùng **cổng cố định** 3388 (server), 3400, 3401 (không theo `CCTEST_PORT_BASE`), cùng luật với `app_run.sh`: mỗi lúc một lượt; cổng đang bị dùng thì script từ chối chạy; chạy được trong network namespace riêng (`unshare -rn`, lệnh ở đầu script). Script dùng `mktemp -d` và hàm `waitFor`/`check` như `app_run.sh`; đường tty (`isatty` đúng) không có ca tự động. **Chưa có ca tự động** cho: tiêm lỗi ở guard của `init` (D9) và bước dọn hỏng (teardown); Ctrl-C lần hai (L6); cuộc đua dòng còn trong bộ đệm sau tín hiệu (B1); dòng nhắc "server may still apply" (S1). Ca 46, 47 đặt `trap ... EXIT` để chắc chắn tắt server khi test hỏng giữa chừng. Đưa lệnh bằng `{ printf ...; sleep ...; } | cmdline` hoặc FIFO rồi so dòng. Ca 46, 47, 67 mở `0.0.0.0` trong WSL trong vài giây, với danh sách chỉ `127.0.0.3` (ca 46 không mở được cổng).
 
 **Lệnh chạy:** `make -C tests test`, `asan`, `tsan` (chạy lại đủ 5/5), `apps-check`, `app-run CFG=plain|asan|tsan`, và `make` ở gốc.
 
@@ -1280,3 +1311,26 @@ Dũng duyệt "sau khi sửa" (D1–D9), Tú review (L1–L12); không có mức
 | L11 | Sửa: `ApiState::heartbeatMs` | §4.6, §4.7 bước 5 |
 | L12 | Sửa: `NetworkConfig::present`, cảnh báo ở ba app | §4.8; ca 9 |
 | Thêm | Comment bắt buộc ở `accept()`; `trap` ở ca 46, 47 | §4.5, §6 |
+
+### Review code (bản 1.2)
+
+| Mã | Người | Xử lý |
+|---|---|---|
+| C1, C2 | Tú (2a) | Sửa: `4b4bc82` (chép vào §4.2: `b1ea4e0`) |
+| C3, C4 | Tú (3a) | Sửa: `02ba4f1` |
+| H1–H4 | Tú (1a) | Sửa: `c6d1b37` |
+| K1–K3 | Tú (1b) | Sửa: `c666aae` |
+| N1–N5 | Tú (3b) | Sửa: `581c752` |
+| A1 | Tú (2b), Dũng phán quyết | Sửa: `5459eaf` |
+| A2, A4 | Tú (2b) | Sửa: `d394304` |
+| A3 | Tú (2b) | Backlog: ca tiêm lỗi D9 và teardown |
+| R1–R3 | Dũng (2b) | Sửa: `d394304` (R3 chép vào §4.2: `3f7d8e2`; câu ở §4.7) |
+| R4 | Dũng (2b) | Đã sửa cùng A1 ở `5459eaf`: pool đầy không còn báo `ImageError` |
+| R5 | Dũng (2b) | Sửa: bản 1.2, §4.8 |
+| B1–B4, B6 | Tú (4) | Sửa: `6883e8b` |
+| B5 | Tú (4) | Không sửa: Ctrl-C lần hai (L6) chưa có ca tự động, chỉ kiểm bằng đọc code |
+| S1–S4 | Dũng (4) | Sửa: `6883e8b` (S1 chép vào §4.2: `1407b2d`) |
+| S5 | Dũng (4) | Sửa: bản 1.2, §6 |
+| S6 | Dũng (4) | Backlog: Makefile của ba app không phụ thuộc thư viện |
+| S7 | Dũng (4) | Backlog: ba tiện ích API |
+| L10 | Tú (LLD) | Backlog: log INFO mỗi request firmware |

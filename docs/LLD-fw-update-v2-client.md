@@ -321,7 +321,8 @@ namespace CCCommand {
 		ResultTimeout,    // still ongoing after resultTimeoutMs
 		SendFailed,       // a request could not be sent
 		Cancelled,        // shutdown before the end
-		Internal          // the command died (exception, cannot arm a timer)
+		Internal          // the command died (exception, cannot arm a timer), or the image
+		                  // read cannot be queued
 	};
 	enum class FwStep : uint8_t { Load, Open, Data, Finish, Apply, Wait, Verify };
 
@@ -406,7 +407,7 @@ namespace CCCommand {
 4. Kiểm lại bằng `fstat` sau khi đọc: cỡ, `mtime` hoặc `ctime` đã đổi (file bị ghi trong lúc đọc) là lỗi (`ImageError`).
 5. Tính `CCUtils::crc32`, đóng file ở mọi đường ra.
 
-Kết quả là `ImageResult : CCWorker::JobResult { std::shared_ptr<const std::vector<uint8_t>> data; uint32_t crc; std::string error; }`. `runBlocking` trả 0, job hết hạn, `JobError` (gồm `bad_alloc`) hoặc `error` không rỗng: log và `ImageError`. Đọc xong thì không chạm đĩa nữa (HLD 4.4).
+Kết quả là `ImageResult : CCWorker::JobResult { std::shared_ptr<const std::vector<uint8_t>> data; uint32_t crc; std::string error; }`. `runBlocking` trả 0 (pool đã dừng, đầy hoặc không có, chưa ai mở file): log và `Internal`. Job hết hạn, `JobError` (gồm `bad_alloc`) hoặc `error` không rỗng: log và `ImageError`. Đọc xong thì không chạm đĩa nữa (HLD 4.4).
 
 `mBlockCount = (size + blockSize - 1) / blockSize` (tính bằng u64). Khối `b` là byte `[(b-1) * blockSize, min(b * blockSize, size))`. **F6:** vị trí và độ dài khối tính bằng `uint64_t` (`uint64_t(b - 1) * blockSize`), không nhân hai `uint32_t`.
 
@@ -691,7 +692,7 @@ Dòng in ra (stdout, `fflush` sau mỗi dòng):
 |---|---|
 | 0 | `Success` |
 | 1 | Sai tham số, không khởi động được, hoặc `ImageError` |
-| 2 | Mọi kết quả thất bại khác (gồm `ServerBusy`, `VersionRefused`, `Rejected`) |
+| 2 | Mọi kết quả thất bại khác (gồm `ServerBusy`, `VersionRefused`, `Rejected`, và `Internal` khi pool từ chối việc đọc ảnh) |
 | 3 | `Unverified`: không xác nhận được (**F12**) [GIẢ ĐỊNH] |
 | 130 | Bị ngắt trước khi có kết quả |
 
