@@ -5,6 +5,8 @@ SUBDIRS=  platform client server
 
 
 all: $(SUBDIRS)
+# The apps link against the library: build platform first, also under make -j.
+client server: platform
 $(SUBDIRS):
 #	echo $(SUBDIRS)
 	$(MAKE) -r -C $@ ROOT_DIR=$(ROOT_DIR)
