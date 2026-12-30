@@ -36,7 +36,6 @@ nemgmt/
 │   ├── performancemgmt/                     # đo CPU, RAM định kỳ, giữ các lượt gần nhất (§4.10)
 │   └── json/                                # nlohmann/json (json.hpp) và hàm tiện ích JSON
 ├── server/      # app mẫu (mô hình mới): UDP 127.0.0.1:3388, nhận nâng cấp firmware
-├── m2m/         # app mẫu (mô hình mới): UDP 127.0.0.1:3399, gửi request tới server
 ├── client/      # app mẫu (mô hình mới): UDP 127.0.0.1:3399, heartbeat, getdeviceinfo, request mẫu và SET_GPIO tới server; --fw để nâng cấp firmware
 ├── tests/       # bộ test: make -C tests test / asan / tsan / apps-check
 └── thirdparty/  # spdlog 1.17.0 (chỉ platform/log dùng, §4.8)
@@ -64,7 +63,6 @@ Thiết kế theo layer (QĐ-059): mỗi layer làm việc của mình, không l
 flowchart TB
   subgraph Apps["Ứng dụng"]
     server["server<br/>UDP 127.0.0.1:3388"]
-    m2m["m2m<br/>UDP 127.0.0.1:3399"]
     client["client<br/>UDP 127.0.0.1:3399"]
   end
   subgraph Comm["Giao tiếp"]
@@ -84,8 +82,6 @@ flowchart TB
   end
   server --> wm
   server --> router
-  m2m --> wm
-  m2m --> router
   client --> wm
   client --> router
   router --> wm
@@ -100,7 +96,6 @@ flowchart TB
   cmd -->|"IPeer, LocalPeerMgmt,<br/>RemotePeerMgmt"| peer
   wm -->|"chỉ IPeer.h"| peer
   client -->|"hỏi server có online"| peer
-  m2m -->|"hỏi server có online"| peer
   peer -->|"chỉ PeerAddress.h"| transport
   peer --> infra
   cmd -->|"chỉ FirmwareMgmt"| fwm
@@ -272,7 +267,7 @@ Phần lõi của thứ tự dừng: `MessageRouter::Stop(); WorkerManagement::S
 ```mermaid
 flowchart TB
   subgraph goi["Nơi gọi log"]
-    app["App: server, client, m2m"]
+    app["App: server, client"]
     plat["platform: worker, transport, messaging, command, message"]
   end
   ini["File ini của app, mục log"]
@@ -798,7 +793,7 @@ Module trả lời ba câu hỏi: tiến trình này là ai, peer nào đang onl
 
 ```mermaid
 flowchart TB
-  APP["App: server, client, m2m<br/>gọi load, stop, unload<br/>hỏi peer có online"]
+  APP["App: server, client<br/>gọi load, stop, unload<br/>hỏi peer có online"]
   subgraph L1["Layer messaging"]
     LD["PeerFeature, PeerIni<br/>đọc cấu hình, nạp, dừng"]
     PM["MessageRouter, PeerMessages<br/>giải mã, tạo đối tượng peer,<br/>trả lời heartbeat trên thread nhận"]
@@ -911,7 +906,7 @@ sequenceDiagram
 
 ## 5. Các module khác
 
-Kiểm lại trên code tại `main` `14bf56c` (2026-12-18); riêng số dòng của `nemgmt.h` là sau QĐ-026 (đã bỏ include `transport/IConnection.h`). Các module này chưa đưa vào mô hình worker mới; `server`, `m2m`, `client` và `tests/` không gọi tới module nào khác trong số này; các app đó chỉ kéo header qua `nemgmt.h` (`state/State.h`, `ini/ConfigLoad.h` luôn được include ở `nemgmt.h:11`–`12`), và các module vẫn được gom vào `libnemgmt.a`. Riêng `ini/inicpp.h` đang được dùng: `loadWorkerConfig` (`platform/worker/WorkerConfig.cpp`) và `loadLogConfig` (`include/app_log_config.h`, ba app mẫu), và `ini/IniSection.h` (namespace `CCIni`: mở file, tìm mục, đọc số và bool) mà `readPeerIni`, `readFirmwareIni`, `readFwClientIni`, `readPerformanceIni` (`platform/messaging`) dùng. `json/json.hpp` được `platform/message/GetDeviceInfoReply.cpp` dùng (§4.11), chỉ phần header. (Phần tích hợp MQTT/oneM2M/REST đã bỏ khỏi dự án này: các module `restclient`, `restapi`, `mqttclient`, `mqttm2mmessage`, `mqttsession`, `mqtt_bk`, `mqtt` không còn trong cây nguồn.)
+Kiểm lại trên code tại `main` `14bf56c` (2026-12-18); riêng số dòng của `nemgmt.h` là sau QĐ-026 (đã bỏ include `transport/IConnection.h`). Các module này chưa đưa vào mô hình worker mới; `server`, `client` và `tests/` không gọi tới module nào khác trong số này; các app đó chỉ kéo header qua `nemgmt.h` (`state/State.h`, `ini/ConfigLoad.h` luôn được include ở `nemgmt.h:11`–`12`), và các module vẫn được gom vào `libnemgmt.a`. Riêng `ini/inicpp.h` đang được dùng: `loadWorkerConfig` (`platform/worker/WorkerConfig.cpp`) và `loadLogConfig` (`include/app_log_config.h`, ba app mẫu), và `ini/IniSection.h` (namespace `CCIni`: mở file, tìm mục, đọc số và bool) mà `readPeerIni`, `readFirmwareIni`, `readFwClientIni`, `readPerformanceIni` (`platform/messaging`) dùng. `json/json.hpp` được `platform/message/GetDeviceInfoReply.cpp` dùng (§4.11), chỉ phần header. (Phần tích hợp MQTT/oneM2M/REST đã bỏ khỏi dự án này: các module `restclient`, `restapi`, `mqttclient`, `mqttm2mmessage`, `mqttsession`, `mqtt_bk`, `mqtt` không còn trong cây nguồn.)
 
 | Module | Vai trò | Hiện trạng |
 |---|---|---|
@@ -928,15 +923,14 @@ make                   # ở thư mục gốc: platform → client, server
 ```
 
 - Biên dịch: `g++ -std=c++17 -lpthread` (`Makefile.inc`; `tests/Makefile` dùng `-pthread`). Ứng dụng link `-lnemgmt`; `client` thêm `-lstdc++fs` (Makefile của từng app).
-- `SUBDIRS` của Makefile gốc là `platform client server`; `m2m/` **không** nằm trong đó.
-- `make` ở thư mục gốc (chạy được cả với `-j`) build được thư viện, `server` và `client` (kiểm 30/12/2026); trong Makefile gốc `client` và `server` phụ thuộc `platform`. `make -C tests apps-check` kiểm cú pháp `server/server.cpp`, `client/client.cpp` và `m2m/client.cpp` (`-fsyntax-only`); `make -C tests demo` build `server` và `client` thành `demo_server`, `demo_client` trong thư mục `BUILD` mà make in ra (chạy từ `/mnt/...` thì nằm trong `~/.cache/nemgmt/tests-build/`). Cả hai cách không qua `client/Makefile`: ⚠️ chưa kiểm app `client` build được bằng Makefile riêng của nó.
+- `SUBDIRS` của Makefile gốc là `platform client server`. App mẫu `m2m/` đã bỏ khỏi dự án này (30/12/2026).
+- `make` ở thư mục gốc (chạy được cả với `-j`) build được thư viện, `server` và `client` (kiểm 30/12/2026); trong Makefile gốc `client` và `server` phụ thuộc `platform`. `make -C tests apps-check` kiểm cú pháp `server/server.cpp` và `client/client.cpp` (`-fsyntax-only`); `make -C tests demo` build `server` và `client` thành `demo_server`, `demo_client` trong thư mục `BUILD` mà make in ra (chạy từ `/mnt/...` thì nằm trong `~/.cache/nemgmt/tests-build/`). Cả hai cách không qua `client/Makefile`: ⚠️ chưa kiểm app `client` build được bằng Makefile riêng của nó.
 - spdlog là header-only; đường include chỉ gắn cho `SpdLog.o` (`platform/log/Makefile`, `tests/Makefile`), nên app và module khác không thấy spdlog.
 
 | App | Làm gì |
 |---|---|
 | `server` | `WorkerManagement::Init(cfg)` (6 worker, hoặc file ini ở đối số 1), `MessageRouter::Init()`, `loadPeerMgmt` (trả lời heartbeat và `getdeviceinfo`, giữ danh sách client online, §4.11); `registerCommand<SampleResponderCommand>(MSG_SAMPLE_ID)`, `registerDeviceResponders()`; nghe UDP 127.0.0.1:3388. Nâng cấp firmware: `loadFirmware`, chỉ bật khi cấu hình có `dir` (§4.9). Đo CPU, RAM: `loadPerformance`, mặc định bật (§4.10) |
-| `m2m` | Khởi tạo như `server` (không có `registerCommand`), nghe UDP 127.0.0.1:3399; gửi heartbeat tới `server` (`startHeartbeat`), mỗi giây hỏi `RemotePeerMgmt::findByAddress` và in khi trạng thái đổi; tạo `SampleRequestCommand` gửi request tới 127.0.0.1:3388 |
-| `client` | Khởi tạo như `m2m`, nghe UDP 127.0.0.1:3399; gửi heartbeat tới `server` và in ra khi trạng thái đổi; mỗi lần server online thì hỏi `getdeviceinfo` và in firmware version (§4.11); chạy `SamplePeriodicRequestCommand` và gửi `SET_GPIO` (`SetGpioCommand`) lúc khởi động rồi mỗi 5 s. Cùng cổng với `m2m` nên không chạy hai app này cùng lúc trên một máy. Hỏi CPU, RAM của `server` mỗi 60 s bằng `PerfPollCommand` và in log (§4.10). In notify firmware nhận được. Có `--fw` thì chỉ gửi heartbeat và nâng cấp firmware cho `server` rồi thoát (§4.9) |
+| `client` | Khởi tạo như `server` (không có `registerCommand`), nghe UDP 127.0.0.1:3399; gửi heartbeat tới `server` và in ra khi trạng thái đổi; mỗi lần server online thì hỏi `getdeviceinfo` và in firmware version (§4.11); chạy `SamplePeriodicRequestCommand` và gửi `SET_GPIO` (`SetGpioCommand`) lúc khởi động rồi mỗi 5 s. Hỏi CPU, RAM của `server` mỗi 60 s bằng `PerfPollCommand` và in log (§4.10). In notify firmware nhận được. Có `--fw` thì chỉ gửi heartbeat và nâng cấp firmware cho `server` rồi thoát (§4.9) |
 
 Cả ba app theo mô hình mới nhận một file ini ở đối số 1: mục `[log]` cho ghi log (§4.8, mẫu ở `server/log.example.ini`), các mục còn lại cho worker. Không có mục `[log]` thì log ra stdout.
 
@@ -988,7 +982,7 @@ Quản lý peer (§4.11) trong cả ba app: mục `[peer]` của file ini.
 - Không truyền file ini, hoặc file không có mục này: dùng mặc định. Không có khóa bật tắt.
 - Không đọc được file, hoặc một giá trị sai: `PeerMgmt` không bật (log ERROR), app vẫn chạy nhưng không có heartbeat và `getdeviceinfo`.
 
-Khởi tạo và dừng trong app theo mô hình mới (`server/server.cpp`, `client/client.cpp`, `m2m/client.cpp`):
+Khởi tạo và dừng trong app theo mô hình mới (`server/server.cpp`, `client/client.cpp`):
 
 ```cpp
 CCLog::LogInit(logCfg);                    // nếu ini có mục [log]; trước khi platform tạo thread
@@ -999,7 +993,7 @@ CCMessaging::loadPeerMgmt(peerCfg);        // sau readPeerIni; heartbeat, getdev
 // server: readPerformanceIni + CCMessaging::loadPerformance(cfg)
 // client: CCMessaging::registerFwUpdateClient(hàm nhận notify)
 // registerMessage / registerCommand, rồi openUdp (trả 0: log ERROR, dừng theo thứ tự dưới, thoát mã 1)
-// client, m2m: to = MessageRouter::udpPeer(channel, ip, port); CCCommand::startHeartbeat(to, {chu kỳ})
+// client: to = MessageRouter::udpPeer(channel, ip, port); CCCommand::startHeartbeat(to, {chu kỳ})
 // ... chạy tới khi nhận SIGINT / SIGTERM ...
 CCMessaging::MessageRouter::Stop();        // 1. không nhận gói mới
 // server: CCMessaging::stopPerformance(); CCMessaging::stopFirmware();  (§4.7)
@@ -1078,14 +1072,14 @@ main()
  │        request, notify → makePeer(bên gửi) → handler / createFromRequest<T>
  │                          T gọi ctx.reply(rsp) → về đúng bên gửi, đúng TID
  │        heartbeat       → heartbeatSeen + trả lời ngay trên thread nhận
- ├─ [client, m2m: startHeartbeat(to)] → HeartbeatCommand gửi mỗi chu kỳ
+ ├─ [client: startHeartbeat(to)] → HeartbeatCommand gửi mỗi chu kỳ
  ├─ WorkerManagement::create<T>(...) → event Start → worker dựng T → onStart(ctx)
  │     ctx.sendRequest → TxLedger: tid, gửi, timer ReplyTimeout
  │     reply   → matchReply true        → onMessage
  │     timeout → matchReplyTimeout true → onReplyTimeout
  │     ctx.startTimer → onTimeout;  ctx.runBlocking → onJobResult hoặc onJobTimeout
  │     callback trả CMD_STOP → huỷ timer, sổ xoá tx/job chờ, huỷ command
- ├─ vòng lặp chính (sleep) tới SIGINT / SIGTERM; [client, m2m: hỏi findByAddress mỗi giây]
+ ├─ vòng lặp chính (sleep) tới SIGINT / SIGTERM; [client: hỏi findByAddress mỗi giây]
  └─ MessageRouter::Stop(); [server: stopPerformance(); stopFirmware()]; stopPeerMgmt();
     WorkerManagement::Shutdown();
     MessageRouter::Close(); [server: unloadPerformance(); unloadFirmware()]; unloadPeerMgmt(); LogClose();

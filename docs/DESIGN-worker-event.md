@@ -610,11 +610,11 @@ Thứ tự:
 - ⚠️ `LogClose()` chờ không giới hạn: đĩa treo hoặc stdout là pipe không ai đọc thì app không thoát được. Dòng log gọi sau `LogClose()` ra thẳng stdout.
 - `WorkerManagement::Shutdown()`: dừng thread giám sát trước (`join`), rồi lấy instance ra (`create` từ đây trả ref không hợp lệ), dừng pool, rồi dừng từng worker.
 - Trong `onShutdown`: `sendRequest` gửi đi và trả tid ≠ 0, nhưng TID bị xoá khỏi `TidTable` ngay và không có reply-timeout; `startTimer` và `runBlocking` trả 0; `reply` và `sendNotify` chạy bình thường; `create` trả ref không hợp lệ. Mỗi command sống được gọi đúng một lần, bọc `guarded` (exception chỉ ghi log). Sau `onShutdown` command không nhận callback nào nữa, chỉ bị huỷ.
-- `server.cpp`, `client/client.cpp` và `m2m/client.cpp` bắt `SIGINT`/`SIGTERM`, rồi gọi `MessageRouter::Stop()`, `WorkerManagement::Shutdown()`, (từ bước 7) `MessageRouter::Close()` và `LogClose()` trước khi `main` trả về. Đối số dòng lệnh thứ nhất, nếu có, là file ini cấu hình worker và log.
+- `server.cpp` và `client/client.cpp` bắt `SIGINT`/`SIGTERM`, rồi gọi `MessageRouter::Stop()`, `WorkerManagement::Shutdown()`, (từ bước 7) `MessageRouter::Close()` và `LogClose()` trước khi `main` trả về. Đối số dòng lệnh thứ nhất, nếu có, là file ini cấu hình worker và log.
 
 **Module có thread riêng (`performancemgmt`, `firmwaremgmt`, `peermgmt`)** dừng thread của mình giữa `MessageRouter::Stop()` và `WorkerManagement::Shutdown()`, và xóa dữ liệu sau `MessageRouter::Close()`. Bảng khởi động và dừng đầy đủ: [ARCHITECTURE.md](ARCHITECTURE.md) §4.7. Thứ tự hiện nay:
 - `server`: `MessageRouter::Stop()`, `stopPerformance()`, `stopFirmware()`, `stopPeerMgmt()`, `WorkerManagement::Shutdown()`, `MessageRouter::Close()`, `unloadPerformance()`, `unloadFirmware()`, `unloadPeerMgmt()`, `LogClose()`. Nhánh thoát sớm khi không mở được cổng cũng theo thứ tự này. Chức năng không bật thì hàm của nó không làm gì.
-- `client`, `m2m`: như trên, không có các hàm `…Performance`, `…Firmware`.
+- `client`: như trên, không có các hàm `…Performance`, `…Firmware`.
 - `PerformanceMgmt::Stop()` (QĐ-063) đánh thức và `join` thread thu thập, chờ lâu nhất bằng một lượt đọc `/proc`. Sau `Stop()` command vẫn gọi `latest()` được; sau `Reset()` thì nhận con trỏ rỗng.
 - `PeerMgmt::Stop()` đánh thức và `join` thread kiểm tra. Sau đó `heartbeatSeen` trả `Ignored`, nhưng danh sách **vẫn đọc được** trong `onShutdown`. Handler heartbeat còn chạy dở trên thread nhận vì vậy vô hại. `PeerMgmt::Reset()` xóa danh sách, chỉ gọi khi mọi thread nhận đã `join`.
 - Giới hạn: từ `MessageRouter::Stop()` không còn heartbeat mới. `Shutdown()` kéo dài hơn 3 chu kỳ (mặc định 15 giây) thì danh sách online trả rỗng.
