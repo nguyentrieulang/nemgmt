@@ -28,7 +28,8 @@ namespace CCCommand {
 		ResultTimeout,    // still ongoing after resultTimeoutMs
 		SendFailed,       // a request could not be sent
 		Cancelled,        // shutdown before the end
-		Internal          // the command died (exception, cannot arm a timer)
+		Internal          // the command died (exception, cannot arm a timer), or the image
+		                  // read cannot be queued
 	};
 	enum class FwStep : uint8_t { Load, Open, Data, Finish, Apply, Wait, Verify };
 

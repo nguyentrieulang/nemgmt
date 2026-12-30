@@ -125,12 +125,14 @@ struct Rig {
 	std::vector<uint8_t> image;
 	std::string path;
 
-	explicit Rig(size_t imageSize = 10) {
+	// config: null for two workers and the default blocking pool.
+	explicit Rig(size_t imageSize = 10, const CCWorker::WorkerConfig* config = nullptr) {
 		for (size_t i = 0; i < imageSize; ++i) image.push_back(static_cast<uint8_t>(i * 7 + 1));
 		path = testScratchDir() + "fw2_client.img";
 		std::ofstream(path, std::ios::binary | std::ios::trunc)
 			.write(reinterpret_cast<const char*>(image.data()), static_cast<std::streamsize>(image.size()));
-		CCWorker::WorkerManagement::Init(2);
+		if (config) CCWorker::WorkerManagement::Init(*config);
+		else CCWorker::WorkerManagement::Init(2);
 		MessageRouter::Init();
 		channel = MessageRouter::addChannel(wire);
 		CCMessaging::PeerConfig peer;
@@ -1005,21 +1007,54 @@ TEST(fw2_client_odd_input) {
 struct BlockerCmd : CCCommand::ICommand {
 	std::shared_ptr<std::atomic<int>> running;
 	std::shared_ptr<std::atomic<bool>> release;
-	BlockerCmd(std::shared_ptr<std::atomic<int>> r, std::shared_ptr<std::atomic<bool>> go)
-		: running(std::move(r)), release(std::move(go)) {}
+	std::shared_ptr<std::atomic<int>> accepted;            // optional: jobs the pool took
+	BlockerCmd(std::shared_ptr<std::atomic<int>> r, std::shared_ptr<std::atomic<bool>> go,
+		std::shared_ptr<std::atomic<int>> taken = nullptr)
+		: running(std::move(r)), release(std::move(go)), accepted(std::move(taken)) {}
 	int onStart(CCWorker::Context& ctx, const CCMessage::IMessage*) override {
 		auto r = running;
 		auto go = release;
-		ctx.runBlocking([r, go]() -> std::unique_ptr<CCWorker::JobResult> {
+		const uint64_t job = ctx.runBlocking([r, go]() -> std::unique_ptr<CCWorker::JobResult> {
 			++*r;
 			while (!go->load()) std::this_thread::sleep_for(std::chrono::milliseconds(1));
 			return nullptr;
 		}, 60000);
+		if (job != 0 && accepted) ++*accepted;
 		return CMD_CONTINUE;
 	}
 	int onMessage(CCWorker::Context&, const CCMessage::IMessage&) override { return CMD_CONTINUE; }
 	int onTimeout(CCWorker::Context&, uint64_t) override { return CMD_CONTINUE; }
 };
+
+TEST(fw2_client_load_not_queued) {
+	// One pool thread, busy, and one place in its queue, taken: the image read cannot be queued.
+	CCWorker::WorkerConfig config;
+	config.numberWorker = 2;
+	config.blockingThreads = 1;
+	config.blockingQueueLimit = 1;
+	Rig rig(10, &config);
+	auto running = std::make_shared<std::atomic<int>>(0);
+	auto taken = std::make_shared<std::atomic<int>>(0);
+	auto release = std::make_shared<std::atomic<bool>>(false);
+	struct Release {                                       // before ~Rig: Shutdown() joins the pool
+		std::shared_ptr<std::atomic<bool>> go;
+		~Release() { go->store(true); }
+	} releaser{release};
+	REQUIRE(CCWorker::WorkerManagement::create<BlockerCmd>(nullptr, running, release, taken).valid());
+	REQUIRE(waitUntil([running] { return running->load() == 1; }, 10000));
+	REQUIRE(CCWorker::WorkerManagement::create<BlockerCmd>(nullptr, running, release, taken).valid());
+	REQUIRE(waitUntil([taken] { return taken->load() == 2; }, 10000));
+
+	REQUIRE(rig.start(Rig::options()));
+	REQUIRE(waitUntil([&rig] { return rig.done->calls() >= 1; }, 10000));
+	rig.pump([] { return false; }, 100);
+	CHECK(rig.done->calls() == 1);
+	CHECK(rig.ended(FwOutcome::Internal));
+	CHECK(rig.done->get().step == FwStep::Load);
+	CHECK(rig.wire->tried(kOpen) == 0);
+	CHECK(rig.wire->tried(infoId()) == 0);
+	CHECK(rig.log.empty());
+}
 
 TEST(fw2_client_shutdown_points) {
 	{   // Load: the read is still queued behind four busy pool threads

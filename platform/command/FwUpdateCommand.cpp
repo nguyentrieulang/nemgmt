@@ -151,7 +151,7 @@ namespace CCCommand {
 		mJob = ctx.runBlocking([path] { return loadImage(path); }, kFwLoadTimeoutMs);
 		if (mJob != 0) return CMD_CONTINUE;
 		LogPrint(ERROR_LOG, "fw: cannot queue the image read");
-		return finish(ctx, FwOutcome::ImageError);
+		return finish(ctx, FwOutcome::Internal);
 	}
 
 	int FwUpdateCommand::onJobResult(CCWorker::Context& ctx, uint64_t jobId,
