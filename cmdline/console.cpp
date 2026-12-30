@@ -55,6 +55,8 @@ namespace Cmdline {
 
 	Console::Input Console::readLine(std::string& line) {
 		for (;;) {
+			// Lines already buffered must not be used after a signal: one of them may confirm a command.
+			if (waitEvent(false, 0) == Event::kSignal) return Input::kSignal;
 			const size_t eol = mBuffer.find('\n');
 			if (eol != std::string::npos) {
 				std::string text = mBuffer.substr(0, eol);

@@ -159,6 +159,7 @@ startCmd "$D/c.out"
 printf '1\n4\n' >&7                           # one write, the pipe stays open
 check "both lines are used" waitFor "$D/c.out" "[cmdline] device info: fwVersion 4.5.6" 100
 check "the app is still there" kill -0 $CPID
+check "no ini file: says where the server is" has "$D/c.out" "[cmdline] no ini file, server is this machine; use -c or -s"
 exec 7>&-
 finish $CPID
 check "exit code 0" exitedWith 0
@@ -196,12 +197,27 @@ for value in 261 -1 '' abc 0x '1 2'; do
 	check "'$value': exit 1" exitedWith 1
 	check "'$value': invalid input" has "$D/bad$n.out" "[cmdline] invalid input: index must be a number from 0 to 255"
 done
+runCmd "$D/nul.out" "2\n1\n5\000x\n1\n1\n0\n2\n"
+check "NUL byte: exit 1" exitedWith 1
+check "NUL byte: invalid input" has "$D/nul.out" "[cmdline] invalid input: the line contains a NUL byte"
 runCmd "$D/key.out" "9\n7\n1\nyes\n"
 check "unknown menu key: exit 1" exitedWith 1
 # In range for the type, refused by the API: the app goes on.
 runCmd "$D/api.out" "2\n1\n100\n1\n1\n0\n2\n0\n0\n"
 check "refused by the API: exit 0" exitedWith 0
 check "the error is printed" has "$D/api.out" "[cmdline] error setGpio: invalid argument"
+stopServer
+check "the server got no request" [ "$(requests)" = 0 ]
+check "no sanitizer report" clean "$D"/*.out
+end
+
+# B2: from a pipe, no command may follow a server that could not be opened
+begin cmdline_open_failed_from_pipe
+check "server is listening" startServer
+runCmd "$D/c.out" "1\n1\nnot-an-ip\n\n0\n2\n1\n7\n1\n1\n0\n2\n"
+check "exit code 1" exitedWith 1
+check "the open is refused" has "$D/c.out" "[cmdline] error openPeer: "
+check "no server" has "$D/c.out" "[cmdline] no server open"
 stopServer
 check "the server got no request" [ "$(requests)" = 0 ]
 check "no sanitizer report" clean "$D"/*.out
@@ -232,6 +248,7 @@ kill -INT $CPID
 finish $CPID 30
 check "exit code 130 within 3 s" exitedWith 130
 check "it says so" has "$D/c.out" "[cmdline] interrupted"
+check "the reset may have run" has "$D/c.out" "[cmdline] the command may already have run on the server"
 check "says bye" has "$D/c.out" "[cmdline] bye"
 check "no sanitizer report" clean "$D/c.out"
 end
@@ -244,6 +261,7 @@ runCmd "$D/c.out" "1\n4\n0\n0\n" -c "$D/cmd.ini" -s 127.0.0.1:3388 -l 127.0.0.1:
 check "exit code 0" exitedWith 0
 check "-l wins" has "$D/c.out" "[cmdline] local 127.0.0.1:3401"
 check "-s wins" has "$D/c.out" "[cmdline] server 127.0.0.1:3388"
+check "a typed address is not warned about" hasNot "$D/c.out" "server address is loopback"
 check "the command is answered" has "$D/c.out" "[cmdline] result getDeviceInfo: ok"
 runCmd "$D/usage.out" "" -s 127.0.0.1:70000
 check "bad port: exit 1" exitedWith 1

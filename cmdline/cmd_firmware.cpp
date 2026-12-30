@@ -54,6 +54,10 @@ namespace Cmdline {
 		}
 		printReport(slot.result, slot.data.fw);
 		printMayHaveRun(slot.result);
+		// The server was told to apply and its result never came.
+		if (slot.data.fw.step >= NEMGMT_FW_STEP_APPLY
+				&& (slot.result == NEMGMT_ERR_FW_RESULT_TIMEOUT || slot.result == NEMGMT_ERR_FW_NO_REPLY))
+			printf("[cmdline] the server may still apply the image; check its version\n");
 		if (slot.result == NEMGMT_OK || slot.result == NEMGMT_ERR_FW_VERSION_MISMATCH) waitNotify(app);
 	}
 }

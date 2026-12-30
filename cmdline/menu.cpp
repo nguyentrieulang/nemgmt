@@ -89,7 +89,8 @@ namespace Cmdline {
 			}
 			long long key = 0;
 			const MenuItem* chosen = nullptr;
-			if (parseInteger(line.c_str(), 0, 1000, key)) {
+			// c_str() would cut the line at a NUL byte.
+			if (line.find('\0') == std::string::npos && parseInteger(line.c_str(), 0, 1000, key)) {
 				if (key == 0) {
 					if (&menu == &kMain) stopApp(app, kExitOk);
 					return !app.stop;

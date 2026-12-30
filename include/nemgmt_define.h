@@ -54,6 +54,7 @@ enum {
 	NEMGMT_ERR_FW_TRANSFER        = -35,
 	NEMGMT_ERR_FW_APPLY           = -36,
 	NEMGMT_ERR_FW_VERSION_MISMATCH = -37,
+	/* At step APPLY or later the server may still apply the image after these two. */
 	NEMGMT_ERR_FW_NO_REPLY        = -38,
 	NEMGMT_ERR_FW_RESULT_TIMEOUT  = -39
 };

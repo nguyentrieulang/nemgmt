@@ -31,7 +31,9 @@ namespace Cmdline {
 		fflush(stdout);
 		switch (app.console.readLine(out)) {
 			case Console::Input::kLine:
-				return true;
+				if (out.find('\0') == std::string::npos) return true;
+				badInput(app, "the line contains a NUL byte");
+				return false;
 			case Console::Input::kSignal:
 				interrupted(app);
 				return false;
@@ -65,7 +67,10 @@ namespace Cmdline {
 		snprintf(prompt, sizeof(prompt), "Send %s to %s:%u? type yes", name, to.ip, static_cast<unsigned>(to.port));
 		std::string answer;
 		if (!askText(app, prompt, answer)) return false;
-		if (answer == "yes") return true;
+		if (answer == "yes") {
+			app.confirmed = true;
+			return true;
+		}
 		printf("[cmdline] not sent\n");
 		return false;
 	}
@@ -73,6 +78,8 @@ namespace Cmdline {
 	bool needPeer(App& app) {
 		if (app.peer != 0) return true;
 		printf("[cmdline] no server open\n");
+		// From a pipe the parameters of the command follow: they must not be read as menu keys.
+		if (!app.console.terminal()) stopApp(app, kExitError);
 		return false;
 	}
 
@@ -90,13 +97,19 @@ namespace Cmdline {
 		rc = NEMGMT_API_getPeerAddress(peer, &to);
 		if (rc != NEMGMT_OK) return rc;
 		printf("[cmdline] server %s:%u\n", to.ip, static_cast<unsigned>(to.port));
-		// A misspelled [network] section leaves the default address.
-		if (app.iniName != nullptr && strncmp(to.ip, "127.", 4) == 0)
-			printf("[cmdline] warning: server address is loopback; check [network] in %s\n", app.iniName);
+		// Nobody typed the address. A misspelled [network] section leaves the default one.
+		if (ip == nullptr && !app.serverFromArgs && strncmp(to.ip, "127.", 4) == 0) {
+			if (app.iniName != nullptr)
+				printf("[cmdline] warning: server address is loopback; check [network] in %s\n", app.iniName);
+			else
+				printf("[cmdline] no ini file, server is this machine; use -c or -s\n");
+		}
 		return NEMGMT_OK;
 	}
 
 	bool sendAndWait(App& app, const char* name, const std::function<int()>& call) {
+		const bool confirmed = app.confirmed;
+		app.confirmed = false;
 		if (app.stop) return false;
 		resetResultSlot();
 		const int rc = call();
@@ -108,6 +121,7 @@ namespace Cmdline {
 		while (!resultSlot().ready.load()) {
 			if (app.console.waitEvent(false, -1) == Console::Event::kSignal && !resultSlot().ready.load()) {
 				interrupted(app);
+				if (confirmed) printMayHaveRun(NEMGMT_ERR_CANCELLED);
 				return false;
 			}
 		}

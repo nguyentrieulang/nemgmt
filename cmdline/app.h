@@ -15,6 +15,8 @@ namespace Cmdline {
 		Console&      console;
 		const char*   iniName = nullptr;       // -c, or null
 		nemgmt_peer_t peer = 0;                // the server the commands go to, 0: none
+		bool          serverFromArgs = false;  // -s
+		bool          confirmed = false;       // the next command was confirmed: it changes the device
 		bool          stop = false;
 		int           exitCode = kExitOk;
 		bool          firmwarePending = false; // interrupted while a firmware update ran

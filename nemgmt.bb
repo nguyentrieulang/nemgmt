@@ -10,11 +10,12 @@
 # add  IMAGE_INSTALL:append = " nemgmt"  to project-spec/meta-user/conf/petalinuxbsp.conf
 # (or CONFIG_nemgmt in user-rootfsconfig), then:
 #
+#   petalinux-build -c nemgmt
+#
 # The menu app is its own package, nemgmt-cmdline, for the board that controls the server:
 # add it the same way, IMAGE_INSTALL:append = " nemgmt-cmdline". The public headers go to
 # the -dev package (${includedir}/nemgmt).
 #
-#   petalinux-build -c nemgmt
 #
 # Plain Yocto: put the tree in a layer as recipes-apps/nemgmt/, add
 # IMAGE_INSTALL:append = " nemgmt"  to local.conf or the image recipe, then: bitbake nemgmt

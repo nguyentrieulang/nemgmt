@@ -121,6 +121,7 @@ int main(int argc, char** argv) {
 	Console console(signalPipe[0], wakePipe[0]);
 	App app(console);
 	app.iniName = ini;
+	app.serverFromArgs = server.given;
 	nemgmt_address_t mine;
 	memset(&mine, 0, sizeof(mine));
 	mine.struct_size = sizeof(mine);
