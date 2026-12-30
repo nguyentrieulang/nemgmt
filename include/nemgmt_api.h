@@ -13,9 +13,9 @@
  * One instance per process. Do not use the C++ platform (WorkerManagement,
  * MessageRouter, ...) in the same process.
  *
- * Call NEMGMT_API_init and NEMGMT_API_deinit on the main thread, before you
- * create threads that use the API. Every other function may be called from any
- * thread, including from inside a callback.
+ * Call NEMGMT_API_init and NEMGMT_API_deinit on the main thread. Call init
+ * before you create threads that use the API. Every other function may be
+ * called from any thread, including from inside a callback.
  *
  * COMMANDS AND CALLBACKS
  * - A command function returns NEMGMT_OK when the command was accepted. Then its
@@ -43,8 +43,9 @@
  *
  * STRUCTS
  * Every struct except nemgmt_gpio_entry_t has struct_size. Zero a struct first,
- * then set struct_size, before passing it to the library:
- *     nemgmt_config_t cfg = {0};
+ * then set struct_size, before passing it to the library (<string.h>):
+ *     nemgmt_config_t cfg;
+ *     memset(&cfg, 0, sizeof cfg);
  *     cfg.struct_size = sizeof cfg;
  * A wrong value is NEMGMT_ERR_ARG. The library sets struct_size in the structs
  * it gives to callbacks.
