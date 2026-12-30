@@ -223,6 +223,26 @@ check "the server got no request" [ "$(requests)" = 0 ]
 check "no sanitizer report" clean "$D"/*.out
 end
 
+# Every device command of the menu once (15), fewer than the 20 requests a second the server prints.
+# The questions are answered "yes"; the server answers the reset at once.
+begin cmdline_all_device_commands
+check "server is listening" startServer
+input='2\n1\n3\n1\n2\n0\n2\n2\nyes\n3\n4\nyes\n5\n6\n1\n7\n1\n2\n3\n8\n1\n2\n0\n'   # GPIO 1-8
+input+='3\n1\n2\n3\n0\n'                                          # chip read 1-3
+input+='4\n1\n100\n2\n0\n0\n0\n100\n3\n0\n0\n0\n0\n'                  # RF / DAC 1-3
+input+='7\n1\nyes\n0\n0\n'                                          # system reset, quit
+runCmd "$D/c.out" "$input"
+check "exit code 0" exitedWith 0
+for name in setGpio saveGpio readGpio clearGpio reloadGpio manualTestGpio manualGpioMask setGpioCmd \
+		readFlashId readRdac readMax2871 setDacFreq setDac61416 setAdl4355 resetSystem; do
+	check "one result of $name" [ "$(grep -cF "[cmdline] result $name: " "$D/c.out")" = 1 ]
+done
+check "15 results" [ "$(grep -cF '[cmdline] result ' "$D/c.out")" = 15 ]
+stopServer
+check "the server answered 15 requests" [ "$(requests)" = 15 ]
+check "no sanitizer report" clean "$D/c.out" "$D/server.out"
+end
+
 # 54
 begin cmdline_confirm
 check "server is listening" startServer

@@ -1,9 +1,11 @@
-// CallState and Ticket (LLD docs/LLD-api-cmdline.md 4.5, cases 19 and 20).
+// CallState and Ticket (LLD docs/LLD-api-cmdline.md 4.5, cases 19 and 20), and the firmware
+// outcomes as the public codes (4.3).
 #include <atomic>
 #include <memory>
 #include <thread>
 
 #include "api/ApiCall.h"
+#include "api/ApiResult.h"
 #include "../include/nemgmt_define.h"
 #include "testlib.h"
 
@@ -88,4 +90,32 @@ TEST(callstate_race_exactly_once) {
 		drops += c.dropped;
 	}
 	CHECK(reports > 0 && lost + drops > 0);
+}
+
+TEST(api_fw_outcome_codes) {
+	using O = CCCommand::FwOutcome;
+	struct Row { O outcome; int running; int stopping; };
+	const Row rows[] = {
+		{O::Success,         NEMGMT_OK,                       NEMGMT_OK},
+		{O::ImageError,      NEMGMT_ERR_FW_IMAGE,             NEMGMT_ERR_FW_IMAGE},
+		{O::VersionRefused,  NEMGMT_ERR_FW_VERSION_REFUSED,   NEMGMT_ERR_FW_VERSION_REFUSED},
+		{O::Rejected,        NEMGMT_ERR_FW_REJECTED,          NEMGMT_ERR_FW_REJECTED},
+		{O::ServerBusy,      NEMGMT_ERR_FW_SERVER_BUSY,       NEMGMT_ERR_FW_SERVER_BUSY},
+		{O::Unverified,      NEMGMT_ERR_FW_UNVERIFIED,        NEMGMT_ERR_FW_UNVERIFIED},
+		{O::TransferFailed,  NEMGMT_ERR_FW_TRANSFER,          NEMGMT_ERR_FW_TRANSFER},
+		{O::ApplyFailed,     NEMGMT_ERR_FW_APPLY,             NEMGMT_ERR_FW_APPLY},
+		{O::VersionMismatch, NEMGMT_ERR_FW_VERSION_MISMATCH,  NEMGMT_ERR_FW_VERSION_MISMATCH},
+		{O::NoReply,         NEMGMT_ERR_FW_NO_REPLY,          NEMGMT_ERR_FW_NO_REPLY},
+		{O::ResultTimeout,   NEMGMT_ERR_FW_RESULT_TIMEOUT,    NEMGMT_ERR_FW_RESULT_TIMEOUT},
+		{O::SendFailed,      NEMGMT_ERR_SEND,                 NEMGMT_ERR_SEND},
+		{O::Cancelled,       NEMGMT_ERR_CANCELLED,            NEMGMT_ERR_CANCELLED},
+		{O::Internal,        NEMGMT_ERR_INTERNAL,             NEMGMT_ERR_CANCELLED},
+	};
+	// Every outcome, in the order of the enum: a new one needs a row.
+	static_assert(sizeof(rows) / sizeof(rows[0]) == static_cast<size_t>(O::Internal) + 1, "outcome without a row");
+	for (size_t i = 0; i < sizeof(rows) / sizeof(rows[0]); ++i) {
+		CHECK(static_cast<size_t>(rows[i].outcome) == i);
+		CHECK(CCApi::toResult(rows[i].outcome, false) == rows[i].running);
+		CHECK(CCApi::toResult(rows[i].outcome, true) == rows[i].stopping);
+	}
 }
