@@ -39,8 +39,11 @@ EXTERNALSRC_BUILD = "${NEMGMT_SRC}"
 # command line (they win over the assignments in Makefile.inc and reach the sub-makes).
 # CXXFLAGS is NOT overridden: the Makefiles append to it ("CXXFLAGS += -lnemgmt").
 # ${CXX} already carries the sysroot and the tuning flags of the machine.
+# ${DEBUG_PREFIX_MAP} rides on CXX for the same reason: it rewrites the build paths that
+# the debug information would otherwise keep (QA warning "buildpaths" on the -dbg and
+# -staticdev packages).
 EXTRA_OEMAKE = "\
-    'CXX=${CXX}' \
+    'CXX=${CXX} ${DEBUG_PREFIX_MAP}' \
     'AR=${AR}' \
     'CXXLDFLAG=-lpthread ${LDFLAGS}' \
 "
