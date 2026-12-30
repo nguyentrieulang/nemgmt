@@ -1,15 +1,19 @@
 // DeviceRequestCommand and PerfGetCommand (LLD docs/LLD-api-cmdline.md 4.4, cases 1-7). The server
 // is played by the test through a fake channel of the router, so that every answer (and every send
-// failure) is chosen here.
+// failure) is chosen here. Case 61: the print limit of the server side device responders.
 #include <atomic>
+#include <chrono>
 #include <cstdint>
 #include <memory>
 #include <mutex>
 #include <stdexcept>
+#include <string>
+#include <thread>
 #include <utility>
 #include <vector>
 
 #include "command/DeviceRequestCommand.h"
+#include "command/DeviceResponderBase.h"
 #include "command/PerfGetCommand.h"
 #include "message/DeviceReplies.h"
 #include "message/DeviceRequests.h"
@@ -17,8 +21,10 @@
 #include "messaging/DeviceMessages.h"
 #include "messaging/MessageRouter.h"
 #include "messaging/PerfMessages.h"
+#include "stdout_capture.h"
 #include "test_helpers.h"
 
+using CCCommand::DevPrintWindow;
 using CCCommand::DeviceRequestCommand;
 using CCCommand::DeviceResult;
 using CCCommand::PerfGetCommand;
@@ -170,6 +176,12 @@ namespace {
 		rsp->setStatus(status);
 		return rsp;
 	}
+
+	size_t occurrences(const std::string& text, const std::string& part) {
+		size_t n = 0;
+		for (size_t at = text.find(part); at != std::string::npos; at = text.find(part, at + part.size())) ++n;
+		return n;
+	}
 }
 
 TEST(devreq_sends_each_msgid) {
@@ -255,6 +267,18 @@ TEST(devreq_status_and_timeout) {
 	CHECK(!log.at(2).hasReply);
 	CHECK(log.released());
 	CHECK(log.count() == 3);
+
+	// The reply comes late. The next command, on the same worker, shows that it has been handled.
+	auto late = statusReply(0x2102);
+	rig.answer(2, *late);
+	REQUIRE(DeviceRequestCommand::create(rig.peer(), emptyRequest(0x1102), log.callback(), 3000));
+	REQUIRE(rig.waitSent(4));
+	auto next = statusReply(0x2102);
+	rig.answer(3, *next);
+	REQUIRE(log.wait(4));
+	CHECK(log.at(3).result == DeviceResult::Ok);
+	CHECK(log.released());
+	CHECK(log.count() == 4);
 }
 
 TEST(devreq_wrong_reply_is_bad_reply) {
@@ -345,6 +369,7 @@ TEST(perfget_once) {
 	rsp.add(40, 5);                        // unknown counter: kept
 	rig.answer(0, rsp);
 	REQUIRE(log.wait(1));
+	rig.answer(0, rsp);                    // the same reply again
 	CHECK(log.released());                 // the command stopped
 	const auto got = log.at(0);
 	CHECK(got.first == PerfPollResult::Ok);
@@ -355,7 +380,17 @@ TEST(perfget_once) {
 	CHECK(got.second.values[0].id == 40);
 	CHECK(got.second.values[0].value == 5);
 	CHECK(rig.channel->count() == 1);
-	CHECK(log.count() == 1);
+
+	// The next command, on the same worker, shows that the duplicate has been handled.
+	REQUIRE(PerfGetCommand::create(rig.peer(), log.callback(), 3000));
+	REQUIRE(rig.waitSent(2));
+	CCMessage::PerfGetReply next;
+	next.setSample(8, 20, 1000);
+	rig.answer(1, next);
+	REQUIRE(log.wait(2));
+	CHECK(log.at(1).second.seq == 8);
+	CHECK(log.released());
+	CHECK(log.count() == 2);
 }
 
 TEST(perfget_cancelled_and_timeout) {
@@ -397,4 +432,67 @@ TEST(perfget_cancelled_and_timeout) {
 	CHECK(log.at(4).first == PerfPollResult::Cancelled);
 	CHECK(empty(4));
 	CHECK(log.alive.use_count() == 1);
+}
+
+TEST(devresp_print_limit) {
+	// The window alone, with the times chosen here.
+	DevPrintWindow window;
+	const auto t0 = std::chrono::steady_clock::time_point(std::chrono::seconds(100));
+	const auto ms = [t0](int n) { return t0 + std::chrono::milliseconds(n); };
+	uint64_t skipped = 99;
+	size_t printed = 0;
+	for (int i = 0; i < 30; ++i) {
+		if (window.allow(ms(i == 29 ? 999 : i), skipped)) ++printed;
+		CHECK(skipped == 0);
+	}
+	CHECK(printed == DevPrintWindow::kMaxPerWindow);
+	CHECK(window.allow(ms(1000), skipped));
+	CHECK(skipped == 10);
+	CHECK(window.allow(ms(1001), skipped));
+	CHECK(skipped == 0);                   // reported once only
+	// Skipped requests are kept across an idle time until a request is printed.
+	for (int i = 0; i < 25; ++i) window.allow(ms(1002), skipped);
+	CHECK(window.allow(ms(60000), skipped));
+	CHECK(skipped == 7);                   // 2 + 25 requests, 20 of them printed
+
+	// Through a responder: every request is answered, only the printing is limited. The window of
+	// the responders is shared by the process: start in a new one.
+	std::this_thread::sleep_for(std::chrono::milliseconds(1100));
+	CmdRig rig;
+	CCMessaging::registerDeviceResponders();
+	auto request = [&rig](uint64_t tid) {
+		CCMessage::SetGpioRequest req;
+		req.set(5, CCMessage::GpioTiming());
+		req.setTID(tid);
+		uint8_t buf[2048];
+		const int n = req.encode(buf, sizeof(buf));
+		CCMessage::stampWireLengthAndSeq(buf, n);
+		MessageRouter::onReceive(rig.channelId, buf, n, 1);
+	};
+	StdoutCapture capture;
+	const auto begin = std::chrono::steady_clock::now();
+	for (uint64_t tid = 1; tid <= 30; ++tid) request(tid);
+	const bool burstAnswered = rig.waitSent(30);
+	// One worker: the 30th reply is sent after the other 29 requests were handled.
+	const bool oneWindow = std::chrono::steady_clock::now() - begin < std::chrono::milliseconds(900);
+	std::this_thread::sleep_for(std::chrono::milliseconds(1100));
+	request(31);
+	const bool lastAnswered = rig.waitSent(31);
+	rig.stop();                            // joins the worker: nothing is printed after this
+	const std::string out = capture.stop();
+
+	REQUIRE(burstAnswered);
+	REQUIRE(lastAnswered);
+	CHECK(rig.channel->count() == 31);
+	for (size_t i = 0; i < 31; ++i) CHECK(rig.channel->at(i).id == 0x2101);
+	const size_t clusters = occurrences(out, "[server] reply ");
+	CHECK(occurrences(out, ": fields ") == clusters);      // a request prints all its lines or none
+	CHECK(occurrences(out, ": hw ") == clusters);
+	if (oneWindow) {
+		CHECK(clusters == DevPrintWindow::kMaxPerWindow + 1);
+		CHECK(occurrences(out, "[server] dev: 10 request(s) not printed\n") == 1);
+		CHECK(occurrences(out, "not printed") == 1);
+	} else {
+		CHECK(clusters >= DevPrintWindow::kMaxPerWindow + 1);
+	}
 }

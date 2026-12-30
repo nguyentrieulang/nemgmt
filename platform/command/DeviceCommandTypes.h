@@ -7,7 +7,8 @@ namespace CCCommand {
 	enum class DeviceResult {
 		Ok, DeviceFail, DeviceBadFormat,   // STATUS 0, 1, 2
 		Timeout,                           // no reply within the timeout
-		SendFailed,                        // ctx.sendRequest returned 0
+		SendFailed,                        // not sent, or an exception while building or sending:
+		                                   // the request may still have gone out
 		InvalidArgument,                   // request.isValid() was false: nothing was sent
 		BadReply,                          // reply of an unexpected type or MsgID
 		Cancelled                          // shutdown before a result

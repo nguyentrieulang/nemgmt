@@ -2,6 +2,7 @@
 #define DEVICE_RESPONDER_BASE_H_NEMGMT
 #include <stddef.h>
 #include <stdint.h>
+#include <chrono>
 #include <string>
 #include "ICommand.h"
 #include "../message/DeviceMsgIds.h"
@@ -25,10 +26,26 @@ namespace CCCommand {
 	// "01 05 80 01 00 02 0D 0A": upper-case hex bytes separated by one space; empty string for n == 0.
 	std::string hwToHex(const uint8_t* p, size_t n);
 
+	// Limits how many device requests are printed: at most kMaxPerWindow per 1 s window, so that a
+	// flood of requests does not flood stdout. Not thread safe: the caller serialises.
+	class DevPrintWindow {
+		public:
+			static constexpr uint32_t kMaxPerWindow = 20;
+			// true: print this request. skipped: requests of earlier windows not printed and not
+			// reported yet (0 otherwise).
+			bool allow(std::chrono::steady_clock::time_point now, uint64_t& skipped);
+		private:
+			std::chrono::steady_clock::time_point mStart{};
+			uint32_t mPrinted = 0;
+			uint64_t mSkipped = 0;
+	};
+
 	// Common part of the per-command server responders, step 2. One object per request, created by
 	// MessageRouter::registerCommand<T>(T::kRequestId). onStart checks the request, asks the derived
 	// command for its hardware VALUE (encodeValue), frames it, prints the hex on stdout (worker thread)
 	// and replies with STATUS. Nothing is sent to the hardware yet (step 3a).
+	// Every request gets its reply; the lines of a request are printed only if the DevPrintWindow
+	// shared by all responders of the process allows it.
 	// Demo/bring-up: prints to stdout; not for production.
 	class DeviceResponderBase : public ICommand {
 		public:

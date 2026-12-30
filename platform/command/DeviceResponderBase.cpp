@@ -2,6 +2,7 @@
 #include <string.h>
 #include <cstdio>
 #include <memory>
+#include "../lock/ILock.h"
 #include "../log/ILog.h"
 #include "../message/DeviceMsgFactory.h"
 #include "../message/DeviceReply.h"
@@ -32,6 +33,35 @@ namespace CCCommand {
 		return s;
 	}
 
+	bool DevPrintWindow::allow(std::chrono::steady_clock::time_point now, uint64_t& skipped) {
+		// mPrinted == 0: no window has started yet.
+		if (mPrinted == 0 || now - mStart >= std::chrono::seconds(1)) {
+			mStart = now;
+			mPrinted = 0;
+		}
+		skipped = 0;
+		if (mPrinted >= kMaxPerWindow) {
+			++mSkipped;
+			return false;
+		}
+		++mPrinted;
+		// Non zero only for the first request printed after a full window.
+		skipped = mSkipped;
+		mSkipped = 0;
+		return true;
+	}
+
+	namespace {
+		// One window for all responders, whatever worker they run on. The lock is released before
+		// anything is printed.
+		bool allowDevPrint(uint64_t& skipped) {
+			static const std::unique_ptr<CCLock::ILock> lock(CCLock::LockFactory::createLock(STD_MUTEX_LOCK));
+			static DevPrintWindow window;
+			CCLock::LockGuard guard(*lock);
+			return window.allow(std::chrono::steady_clock::now(), skipped);
+		}
+	}
+
 	DeviceResponderBase::DeviceResponderBase(uint16_t requestId, bool readCommand)
 		: mRequestId(requestId), mReadCommand(readCommand) {}
 
@@ -48,23 +78,29 @@ namespace CCCommand {
 		const uint8_t tag = devHwTag(mRequestId);
 		const uint16_t replyId = devReplyId(tag);
 
+		uint64_t skipped = 0;
+		const bool print = allowDevPrint(skipped);
+		if (skipped != 0) printf("[server] dev: %llu request(s) not printed\n", (unsigned long long)skipped);
+
 		uint8_t status = DeviceReply::kOk;
 		if (!req->isValid()) {
-			printf("[server] dev %s tid %llx: INVALID fields, reply FAIL\n", id, tid);
+			if (print) printf("[server] dev %s tid %llx: INVALID fields, reply FAIL\n", id, tid);
 			status = DeviceReply::kFail;
 		} else {
-			const std::string fields = describeRequest(*req);
+			const std::string fields = print ? describeRequest(*req) : std::string();
 			if (!fields.empty()) printf("[server] dev %s tid %llx: fields %s\n", id, tid, fields.c_str());
 			uint8_t value[kDevHwMaxValueLen];
 			const int v = encodeValue(*req, value, sizeof value);
 			uint8_t hw[kDevHwMaxLen];
 			const size_t n = v < 0 ? 0 : frameDeviceHw(tag, value, static_cast<size_t>(v), hw, sizeof hw);
 			if (n == 0) {
-				printf("[server] dev %s tid %llx: cannot encode, reply FAIL\n", id, tid);
+				if (print) printf("[server] dev %s tid %llx: cannot encode, reply FAIL\n", id, tid);
 				status = DeviceReply::kFail;
 			} else {
-				printf("[server] dev %s tid %llx: hw %s (not sent: no hardware yet)\n",
-				       id, tid, hwToHex(hw, n).c_str());
+				if (print) {
+					printf("[server] dev %s tid %llx: hw %s (not sent: no hardware yet)\n",
+					       id, tid, hwToHex(hw, n).c_str());
+				}
 				// No device behind the server yet: a read has no real data to return.
 				status = mReadCommand ? DeviceReply::kFail : DeviceReply::kOk;
 			}
@@ -81,7 +117,7 @@ namespace CCCommand {
 		std::unique_ptr<IIPBaseMessage> rsp(reply);
 		reply->setStatus(status);
 		bool ok = ctx.reply(std::move(rsp));
-		printf("[server] reply %s status %u %s\n", msgIdName(replyId), (unsigned)status, ok ? "sent" : "FAILED");
+		if (print) printf("[server] reply %s status %u %s\n", msgIdName(replyId), (unsigned)status, ok ? "sent" : "FAILED");
 		fflush(stdout);
 		return CMD_STOP;
 	}
