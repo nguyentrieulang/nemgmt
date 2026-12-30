@@ -1,4 +1,4 @@
-# Hướng dẫn đội ngũ AI — ccplatform
+# Hướng dẫn đội ngũ AI — nemgmt
 
 > Bộ này được dựng ngày 14/12/2026 theo cùng mô hình Product Owner với đề tài AI Box (`C:\Works\detai-box-ai`), chỉnh cho dự án phần mềm C++.
 

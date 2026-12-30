@@ -1,4 +1,4 @@
-# Quy trình làm việc theo mô hình Product Owner (PO) — ccplatform
+# Quy trình làm việc theo mô hình Product Owner (PO) — nemgmt
 
 > Áp dụng từ 14/12/2026. Quy tắc cứng ở `.cursor/rules/00-core.mdc` và `AGENTS.md` §4, §6 (không push, không viết lại lịch sử, không sửa `thirdparty/`, không đọc file khóa, **không tự thay đổi kiến trúc mức hệ thống**) **luôn thắng file này**.
 
@@ -65,7 +65,7 @@ Ngoài 7 cổng: **Quân tự quyết**, ghi vào `quyet-dinh.md`. Riêng G2 (a)
 
 > "Nếu thay đổi kiến trúc dạng system thì phải đưa mình review, không được phép tự thay đổi."
 
-**Định nghĩa.** Một thay đổi là *thay đổi kiến trúc mức hệ thống* khi nó đổi một trong các thứ sau của ccplatform:
+**Định nghĩa.** Một thay đổi là *thay đổi kiến trúc mức hệ thống* khi nó đổi một trong các thứ sau của nemgmt:
 - ranh giới module/lớp và phụ thuộc giữa các module `platform/*` (layering, ai được include ai);
 - mô hình luồng/đồng thời: worker/vòng lặp sự kiện, pool, cách chọn worker, cách lập lịch timer, luật thread và callback;
 - mô hình tiến trình (số tiến trình, cách tiến trình nói chuyện với nhau, khởi động/dừng hệ thống ở mức tiến trình);

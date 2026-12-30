@@ -1,6 +1,6 @@
 {
   "$schema": "aibox-team/1",
-  "_ghiChu": "Đội ngũ AI của repo ccplatform. Extension 'Thành viên' đọc file này (.cursor/team.json). icon là tên codicon. rule là tên file trong .cursor/rules (không có đuôi .mdc). Sau khi sửa, chạy 00_quan-ly/scripts/sinh-agent.ps1.",
+  "_ghiChu": "Đội ngũ AI của repo nemgmt. Extension 'Thành viên' đọc file này (.cursor/team.json). icon là tên codicon. rule là tên file trong .cursor/rules (không có đuôi .mdc). Sau khi sửa, chạy 00_quan-ly/scripts/sinh-agent.ps1.",
   "owner": {
     "id": "lang",
     "name": "Lang",

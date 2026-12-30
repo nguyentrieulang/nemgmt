@@ -474,7 +474,7 @@ if ($useWt -and $branchExists -and $curBranch -eq $branch -and -not (Test-Path -
 $defRel = '.claude/agents/' + $agent + '.md'
 if ($runnerUse -eq 'antigravity') { $defRel = '.agents/agents/' + $agent + '.md' }
 $wslDir = To-Wsl $workDir
-$prompt = "You are team member '" + $agent + "' (" + $kind + " ticket) of the C++17 project ccplatform. Follow your agent definition in " + $defRel + " and AGENTS.md. " +
+$prompt = "You are team member '" + $agent + "' (" + $kind + " ticket) of the C++17 project nemgmt. Follow your agent definition in " + $defRel + " and AGENTS.md. " +
   "Read the task ticket at " + $phieuRel + " (UTF-8 Vietnamese text); it is self-contained and approved by the product owner. Carry out its step-by-step plan exactly and stop at its stop conditions. " +
   "Working directory: " + $workDir + ". In ticket commands replace {WSL_DIR} with " + $wslDir + ". " +
   "Edit only the files the ticket allows; never edit docs/ARCHITECTURE.md, docs/DESIGN-*, thirdparty/, the 00_quan-ly management files, nor .cursor, .claude, .agents. Do not edit the ticket itself. Do not write 00_quan-ly/nhat-ky.md (the team no longer keeps that journal; git log is the journal). " +

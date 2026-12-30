@@ -1,4 +1,4 @@
-# Phân công — chủ sở hữu thư mục (ccplatform)
+# Phân công — chủ sở hữu thư mục (nemgmt)
 
 > Chỉ Quân sửa. "Chủ" = người được sửa theo phiếu; người khác muốn sửa thì báo Quân. Vai chỉ đọc (Tú) không sửa file nào.
 

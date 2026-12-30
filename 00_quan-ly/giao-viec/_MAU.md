@@ -36,7 +36,7 @@ Giải thích trường: `Loại phiếu` = code | kiem-thu | review | de-xuat-k
 
 ## Bối cảnh (tóm tắt để không cần lịch sử chat)
 
-- Dự án: ccplatform, C++17; đọc AGENTS.md và prompt của bạn (`.claude/agents/<id>.md` hoặc `.agents/agents/<id>.md`).
+- Dự án: nemgmt, C++17; đọc AGENTS.md và prompt của bạn (`.claude/agents/<id>.md` hoặc `.agents/agents/<id>.md`).
 - Yêu cầu gốc của Lang (trích): <...>
 - Quyết định đã chốt liên quan (QĐ-nnn): <...>
 - Trạng thái hiện tại của mã/tài liệu liên quan: <vài dòng, kèm đường dẫn>

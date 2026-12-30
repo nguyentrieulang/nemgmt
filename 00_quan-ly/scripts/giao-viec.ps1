@@ -134,7 +134,7 @@ $ketquaRel  = $ketquaFull.Substring($rootPrefix.Length).Replace('\', '/')
 $defRel = '.claude/agents/' + $agent + '.md'
 if ($runnerUse -eq 'antigravity') { $defRel = '.agents/agents/' + $agent + '.md' }
 if ($runnerUse -eq 'cursor')      { $defRel = '.cursor/agents/' + $agent + '.md' }
-$prompt = "You are team member '" + $agent + "' of the C++17 software project ccplatform (read AGENTS.md first). Follow your agent definition in " + $defRel + ". " +
+$prompt = "You are team member '" + $agent + "' of the C++17 software project nemgmt (read AGENTS.md first). Follow your agent definition in " + $defRel + ". " +
           "Read the task ticket at " + $phieuRel + " (UTF-8 Vietnamese text) and carry it out. Do not edit the ticket file itself. Do not write 00_quan-ly/nhat-ky.md (the team no longer keeps that journal; git log is the journal). " +
           $(if ($muc) { "This ticket's complexity level is " + $muc + " (QUY-TRINH-PO.md section 3.8): do the work at exactly that level; do not add an LLD, review rounds or test runs beyond it. " } else { "The ticket states no complexity level: do exactly what the ticket asks; do not add an LLD, review rounds or test runs beyond it. " }) +
           "Write results only to the files that the ticket lists as result files" + $(if ($ro) { " (you are read-only: write no files, return the full report in your reply)" } else { "" }) + ". " +

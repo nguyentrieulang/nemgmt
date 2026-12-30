@@ -1,6 +1,6 @@
 <!-- FILE SINH TỰ ĐỘNG bởi 00_quan-ly/scripts/sinh-agent.ps1. ĐỪNG SỬA TRỰC TIẾP: sửa script/nguồn rồi chạy lại. -->
 
-# CLAUDE.md — repo ccplatform (C++17)
+# CLAUDE.md — repo nemgmt (C++17)
 
 @AGENTS.md
 @00_quan-ly/doi-ngu/_chung.md

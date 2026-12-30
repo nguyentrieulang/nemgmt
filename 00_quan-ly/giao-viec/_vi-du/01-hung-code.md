@@ -32,7 +32,7 @@
 
 ## Bối cảnh (tóm tắt để không cần lịch sử chat)
 
-- Dự án ccplatform, C++17; xem AGENTS.md.
+- Dự án nemgmt, C++17; xem AGENTS.md.
 - Đây chỉ là ví dụ định dạng.
 
 ## File đầu vào (đọc trước khi làm)

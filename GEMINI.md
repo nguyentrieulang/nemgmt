@@ -1,6 +1,6 @@
 <!-- FILE SINH TỰ ĐỘNG bởi 00_quan-ly/scripts/sinh-agent.ps1. ĐỪNG SỬA TRỰC TIẾP: sửa script/nguồn rồi chạy lại. -->
 
-# GEMINI.md — repo ccplatform (C++17)
+# GEMINI.md — repo nemgmt (C++17)
 
 Antigravity tự nạp `AGENTS.md` ở cùng thư mục (bối cảnh repo, build/test WSL, quy ước code, git, đội ngũ).
 

@@ -31,12 +31,12 @@ Thư mục ở mục 1 và Makefile của các module đó, theo phiếu. Commit
 
 ---
 
-# Quy tắc chung cho mọi thành viên (ccplatform)
+# Quy tắc chung cho mọi thành viên (nemgmt)
 
 (Áp dụng cho mọi công cụ: Cursor, Claude Code, Antigravity. Tóm tắt từ `AGENTS.md`, `.cursor/rules/00-core.mdc` và `00_quan-ly/QUY-TRINH-PO.md`.)
 
 ## Bối cảnh
-Đây là repo **ccplatform** — framework C++17 (Linux/pthread) client ↔ server. Lang (Nguyễn Triều Lang, VNPT Technology) là **Product Owner (PO)**: nêu mục tiêu, chốt các "cổng PO", duyệt cuối một lần cho từng chức năng. **Quân là chủ trì**: lập kế hoạch, giao việc, tổ chức review, quyết các việc ngoài cổng PO. Trước mọi việc: đọc `AGENTS.md`, liếc `00_quan-ly/TRANG-THAI.md`; được giao bằng phiếu thì đọc phiếu. Trả lời bằng **tiếng Việt**; code và comment tiếng Anh.
+Đây là repo **nemgmt** — dự án xây trên framework ccplatform, C++17 (Linux/pthread) client ↔ server. Lang (Nguyễn Triều Lang, VNPT Technology) là **Product Owner (PO)**: nêu mục tiêu, chốt các "cổng PO", duyệt cuối một lần cho từng chức năng. **Quân là chủ trì**: lập kế hoạch, giao việc, tổ chức review, quyết các việc ngoài cổng PO. Trước mọi việc: đọc `AGENTS.md`, liếc `00_quan-ly/TRANG-THAI.md`; được giao bằng phiếu thì đọc phiếu. Trả lời bằng **tiếng Việt**; code và comment tiếng Anh.
 
 ## Kiến trúc mức hệ thống — chỉ Lang duyệt (quy tắc cứng)
 Nếu một thay đổi là **thay đổi kiến trúc mức hệ thống**, phải đưa Lang review; đội không được tự thay đổi. Áp dụng kể cả khi tương thích ngược, kể cả khi "nhỏ"; **chưa chắc thì coi như có**. Đó là thay đổi về: ranh giới module/lớp và phụ thuộc giữa các module `platform/*`; mô hình luồng/đồng thời (worker/vòng lặp sự kiện, pool, luật thread); mô hình tiến trình; cơ chế transport/IPC/messaging; định dạng bản tin trên dây và giao thức; thêm/bỏ/tách thành phần hoặc thư viện; cấu trúc build (SUBDIRS, thành phần thư viện); quyết định thiết kế đã ghi trong `docs/ARCHITECTURE.md` / `docs/DESIGN-*.md`.

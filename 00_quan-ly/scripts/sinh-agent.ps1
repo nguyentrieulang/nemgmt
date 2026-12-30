@@ -217,7 +217,7 @@ $nMem = [string]$items.Count
 if ($doClaude) {
   $c = @(
     $hdrRoot, '',
-    '# CLAUDE.md — repo ccplatform (C++17)', '',
+    '# CLAUDE.md — repo nemgmt (C++17)', '',
     '@AGENTS.md',
     '@00_quan-ly/doi-ngu/_chung.md',
     '@00_quan-ly/QUY-TRINH-PO.md', '',
@@ -234,7 +234,7 @@ if ($doClaude) {
 if ($doAgy) {
   $g = @(
     $hdrRoot, '',
-    '# GEMINI.md — repo ccplatform (C++17)', '',
+    '# GEMINI.md — repo nemgmt (C++17)', '',
     'Antigravity tự nạp `AGENTS.md` ở cùng thư mục (bối cảnh repo, build/test WSL, quy ước code, git, đội ngũ).', '',
     '@[Quy tắc chung](00_quan-ly/doi-ngu/_chung.md)',
     '@[Quy trình Product Owner](00_quan-ly/QUY-TRINH-PO.md)', '',

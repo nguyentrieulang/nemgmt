@@ -1,4 +1,4 @@
-# Hồ sơ đội ngũ (nguồn duy nhất của prompt) — ccplatform
+# Hồ sơ đội ngũ (nguồn duy nhất của prompt) — nemgmt
 
 Mỗi file `<mã>.md` là prompt của một thành viên, viết trung lập với công cụ. `_chung.md` là quy tắc chung, được nối vào cuối prompt của mọi người.
 

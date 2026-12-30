@@ -1,10 +1,10 @@
-# AGENTS.md — ccplatform
+# AGENTS.md — nemgmt
 
 > Đọc file này trước khi làm bất cứ việc gì trong repo. Cursor, Claude Code và Antigravity đều tự nạp file này.
 > Quy trình đội ngũ: `00_quan-ly/QUY-TRINH-PO.md`. Quy tắc chung của mọi thành viên: `00_quan-ly/doi-ngu/_chung.md`.
 
 ## 1. Dự án
-ccplatform là framework **C++17 (Linux/pthread)** để xây ứng dụng **client ↔ server**: client gửi request, server thực thi lệnh và trả reply, mỗi request có timeout. Kênh giao tiếp: UDP và FIFO. Chi tiết: `docs/ARCHITECTURE.md`; thiết kế lõi mới: `docs/DESIGN-worker-event.md`.
+nemgmt là dự án xây trên **ccplatform** (thư viện `libccplatform.a`, tách từ repo `ccplatform` ngày 30/12/2026), framework **C++17 (Linux/pthread)** để xây ứng dụng **client ↔ server**: client gửi request, server thực thi lệnh và trả reply, mỗi request có timeout. Kênh giao tiếp: UDP và FIFO. Chi tiết: `docs/ARCHITECTURE.md`; thiết kế lõi mới: `docs/DESIGN-worker-event.md`.
 
 | Thư mục | Nội dung |
 |---|---|

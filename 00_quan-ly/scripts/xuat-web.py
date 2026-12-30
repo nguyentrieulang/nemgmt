@@ -144,14 +144,14 @@ def main():
 		if items:
 			items.sort(reverse=True)
 			sections.append((label, items))
-	md = ["# Tài liệu thiết kế ccplatform", "",
+	md = ["# Tài liệu thiết kế nemgmt", "",
 	      "Mới sửa gần nhất ở trên. Xuất lại: `python 00_quan-ly/scripts/xuat-web.py`.", ""]
 	for label, items in sections:
 		md += ["## " + label, ""]
 		for mtime, name, title in items:
 			md.append("- [%s](%s) · `%s` · sửa %s" % (title, name, name, mtime.strftime("%d/%m/%Y %H:%M")))
 		md.append("")
-	page = (PAGE.replace("__TITLE__", "Tài liệu thiết kế ccplatform")
+	page = (PAGE.replace("__TITLE__", "Tài liệu thiết kế nemgmt")
 	        .replace("__META__", html.escape("xuất lúc %s" % now))
 	        .replace("__MD__", html.escape("\n".join(md), quote=False)))
 	with open(os.path.join(OUT, "index.html"), "w", encoding="utf-8", newline="\n") as f:
