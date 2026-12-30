@@ -8,15 +8,14 @@
 ## Đang chạy
 | # | Việc | Người | Trạng thái |
 |---|---|---|---|
-| 1 | API thư viện, header công khai, app `cmdline` (yêu cầu của Lang 30/12/2026; M4) | Dũng (đề xuất), Tú (review) | Đề xuất `docs/DE-XUAT-KT-api-cmdline.md` xong, đã review; **chờ Lang duyệt Q-101**. Chưa code |
+| 1 | API thư viện, header công khai, app `cmdline` (yêu cầu của Lang 30/12/2026; M4) | Dũng, Lan, Hưng, Long, Vân, Tú | Lang duyệt đề xuất 30/12/2026 (QĐ-102). Đang: Dũng cập nhật `ARCHITECTURE`/`DESIGN`, Lan viết LLD. Chưa code |
 
 ## Cần Lang
-- **Q-101** (G2 a, G5): duyệt đề xuất API và `cmdline`, trả lời sáu câu hỏi và cho biết mạng giữa hai board.
 - **Q-006** (G2 a, mang sang): kênh xuống FPGA chở gì; chặn LLD bước 3a của bản tin thiết bị.
 - Thêm remote và push: Lang tự làm.
 
 ## Bước tiếp theo của Quân
-1. Sau khi Lang duyệt Q-101: ghi QĐ, Dũng cập nhật `ARCHITECTURE.md`/`DESIGN`, Lan viết LLD, rồi Hưng (command), Long (`api`, `cmdline`, `server`), Vân (test).
+1. Việc API và `cmdline` (QĐ-102): LLD (Lan, Dũng duyệt, Tú review) → code theo bước ở §7 của đề xuất: Hưng (command), Long (`api`, `cmdline`, mạng, `server`, `client`), Vân (test) → review Tú, Dũng → đủ bộ test, asan, tsan → đưa Lang duyệt cuối (G7).
 
 ## Backlog mang sang từ `ccplatform` (chưa xử lý)
 | # | Vấn đề | Ghi chú / cổng có thể chạm | Chủ đề xuất |
