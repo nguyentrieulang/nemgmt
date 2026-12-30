@@ -3,6 +3,7 @@
 #   make -j$(nproc) -C tests plain          build run_tests_plain (also: asan-bin, tsan-bin)
 #   make -j$(nproc) -C tests test           build and run (also: asan, tsan)
 #   make -C tests run CFG=plain T=<name>    build and run one test case (CFG: plain, asan, tsan)
+#   make -C tests api-header-check          the public headers as C99 and as C++17 (part of test)
 #   make -j$(nproc) -C tests demo           demo_server and demo_client
 #   make -j$(nproc) -C tests app-run        run the demo apps as processes (CFG: plain, asan, tsan).
 #                                           Fixed UDP ports 3388/3399: not part of test, one at a time.
@@ -127,13 +128,13 @@ APP_BINS_plain := $(B)/demo_server $(B)/demo_client
 APP_BINS_asan  := $(B)/demo_server_asan $(B)/demo_client_asan
 APP_BINS_tsan  := $(B)/demo_server_tsan $(B)/demo_client_tsan
 
-.PHONY: plain asan-bin tsan-bin test asan tsan run apps-check demo app-run clean
+.PHONY: plain asan-bin tsan-bin test asan tsan run apps-check api-header-check demo app-run clean
 
 plain: $(B)/run_tests_plain
 asan-bin: $(B)/run_tests_asan
 tsan-bin: $(B)/run_tests_tsan
 
-test: $(B)/run_tests_plain $(B)/run_ledger_oom
+test: api-header-check $(B)/run_tests_plain $(B)/run_ledger_oom
 	@rc=0; $(ENV_plain) $(B)/run_tests_plain || rc=1; $(B)/run_ledger_oom || rc=1; exit $$rc
 
 asan: $(B)/run_tests_asan
@@ -160,6 +161,11 @@ run: $(B)/run_tests_$(CFG)
 
 app-run: $(APP_BINS_$(CFG))
 	bash app_run.sh $(APP_BINS_$(CFG))
+
+# Syntax only; no -I, so the headers in include/ must stand on their own.
+api-header-check:
+	$(CC) -std=c99 -Wall -Wextra -Werror -fsyntax-only api_header_c.c
+	$(CXX) -std=c++17 -Wall -Wextra -Werror -fsyntax-only -x c++ api_header_c.c
 
 apps-check:
 	@rc=0; for f in ../server/server.cpp ../client/client.cpp; do \
