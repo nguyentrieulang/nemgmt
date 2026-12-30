@@ -1,0 +1,12 @@
+#ifndef STATEDEFINE_H_JKEKRDMNBMNBMNA
+#define STATEDEFINE_H_JKEKRDMNBMNBMNA
+#include <stdint.h>
+
+#define STATE_LOADING_ID	0x00
+#define STATE_CONFIGURE_ID	0x01 
+#define STATE_PROCESSING_ID	0x02
+#define STATE_FINISH_ID		0x03
+#endif
+
+
+

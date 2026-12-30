@@ -1,0 +1,2 @@
+# bash runs it in WSL: keep LF also in a Windows checkout with core.autocrlf=true.
+app_run.sh text eol=lf

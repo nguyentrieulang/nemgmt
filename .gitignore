@@ -1,0 +1,59 @@
+# Prerequisites
+*.d
+
+# Compiled Object files
+*.slo
+*.lo
+*.o
+*.obj
+
+# Precompiled Headers
+*.gch
+*.pch
+
+# Compiled Dynamic libraries
+*.so
+*.dylib
+*.dll
+
+# Fortran module files
+*.mod
+*.smod
+
+# Compiled Static libraries
+*.lai
+*.la
+*.a
+*.lib
+
+# Executables
+*.exe
+*.out
+*.app
+
+tags
+*.swo
+*.swp
+cscope.files
+
+# Office lock files
+~$*
+
+# spdlog: only include/ and LICENSE are needed (header-only build)
+/thirdparty/spdlog-1.17.0/*
+!/thirdparty/spdlog-1.17.0/include/
+!/thirdparty/spdlog-1.17.0/LICENSE
+
+# Design documents exported to web pages (00_quan-ly/scripts/xuat-web.py)
+docs/web/
+
+# In-tree build output of the root Makefile
+/lib/
+/platform/build/
+.deps/
+/server/server
+/client/client
+/m2m/client
+
+# Local tool state
+.superpowers/

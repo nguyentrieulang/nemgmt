@@ -1,0 +1,415 @@
+{
+  "$schema": "aibox-team/1",
+  "_ghiChu": "Đội ngũ AI của repo ccplatform. Extension 'Thành viên' đọc file này (.cursor/team.json). icon là tên codicon. rule là tên file trong .cursor/rules (không có đuôi .mdc). Sau khi sửa, chạy 00_quan-ly/scripts/sinh-agent.ps1.",
+  "owner": {
+    "id": "lang",
+    "name": "Lang",
+    "title": "Product Owner — nêu yêu cầu, chốt cổng PO, duyệt bước và cho phép merge"
+  },
+  "groups": [
+    {
+      "id": "quan-tri",
+      "title": "Quản trị dự án",
+      "icon": "organization"
+    },
+    {
+      "id": "dev",
+      "title": "Dev",
+      "icon": "code"
+    },
+    {
+      "id": "qc",
+      "title": "QC",
+      "icon": "beaker"
+    },
+    {
+      "id": "design",
+      "title": "Design (thiết kế phần mềm)",
+      "icon": "symbol-structure"
+    }
+  ],
+  "members": [
+    {
+      "id": "quan",
+      "name": "Quân",
+      "role": "Lead dự án / PM (chủ trì)",
+      "group": "quan-tri",
+      "icon": "tasklist",
+      "summary": "Chủ trì: nhận yêu cầu từ anh Lang (Product Owner), tự lập kế hoạch, chia bước, giao việc bằng subagent, tổ chức review theo mức, commit thẳng trên main, tự quyết ngoài cổng PO và tự chốt mức phức tạp M0–M4 của từng việc; chỉ hỏi anh Lang các điểm cần chốt và báo khi một chức năng cần duyệt cuối.",
+      "scope": "00_quan-ly/ (TRANG-THAI, CAN-PO-CHOT, quyet-dinh, ke-hoach, phan-cong, giao-viec/); docs/BAO-CAO-review-*.md; commit trên main cho việc Lang đã giao (không tách nhánh, không merge, không push).",
+      "reportsTo": "lang",
+      "rule": "00-core",
+      "call": "Quân ơi, ",
+      "commands": [
+        {
+          "text": "/yeu-cau",
+          "hint": "<mục tiêu một câu>"
+        },
+        {
+          "text": "/po-chot"
+        },
+        {
+          "text": "/tien-do"
+        },
+        {
+          "text": "/giao-viec",
+          "hint": "<việc> (công cụ nội bộ của Quân)"
+        }
+      ],
+      "examples": [
+        "/yeu-cau Sửa X1 và X3 để make gốc build được server",
+        "/po-chot",
+        "/tien-do"
+      ],
+      "agent": "quan",
+      "tier": "inherit",
+      "tools": {
+        "cursor": "inherit",
+        "claude": "inherit",
+        "antigravity": "inherit"
+      },
+      "runner": "cursor",
+      "readonly": false,
+      "dispatch": {
+        "allowedTools": [
+          "Bash(git status:*)",
+          "Bash(git diff:*)",
+          "Bash(git log:*)",
+          "Bash(git show:*)",
+          "Bash(git branch:*)",
+          "Bash(git add:*)",
+          "Bash(git commit:*)",
+          "Bash(git switch:*)",
+          "Bash(git merge:*)",
+          "Bash(wsl:*)"
+        ],
+        "denyEdit": [
+          "platform",
+          "tests",
+          "server",
+          "m2m",
+          "client",
+          "include"
+        ]
+      }
+    },
+    {
+      "id": "thao",
+      "name": "Thảo",
+      "role": "BA — phân tích yêu cầu",
+      "group": "quan-tri",
+      "icon": "note",
+      "summary": "Biến yêu cầu ngắn của PO thành phạm vi, ngoài phạm vi, kịch bản sử dụng và tiêu chí nghiệm thu kiểm chứng được; chỉ ra chỗ đụng quyết định đã chốt (G1) hoặc API công khai (G2).",
+      "scope": "docs/YEU-CAU-*.md; góp ý phần Phạm vi của LLD và tiêu chí của báo cáo bước.",
+      "reportsTo": "quan",
+      "rule": "00-core",
+      "call": "Thảo ơi, ",
+      "commands": [],
+      "examples": [
+        "Thảo ơi, phân tích yêu cầu thêm một bản tin thiết bị mới",
+        "Thảo ơi, viết tiêu chí nghiệm thu cho việc sửa X21"
+      ],
+      "agent": "thao",
+      "tier": "mid",
+      "tools": {
+        "cursor": "composer-2.5",
+        "claude": "sonnet",
+        "antigravity": "flash"
+      },
+      "runner": "cursor",
+      "readonly": false,
+      "dispatch": {
+        "allowedTools": [
+          "Bash(git status:*)",
+          "Bash(git diff:*)",
+          "Bash(git log:*)",
+          "Bash(git show:*)",
+          "Bash(git branch:*)",
+          "Bash(git add:*)",
+          "Bash(git commit:*)",
+          "Bash(git switch:*)"
+        ],
+        "denyEdit": [
+          "platform",
+          "tests",
+          "server",
+          "m2m",
+          "client",
+          "include"
+        ]
+      }
+    },
+    {
+      "id": "dung",
+      "name": "Dũng",
+      "role": "Tech lead / kiến trúc sư",
+      "group": "dev",
+      "icon": "circuit-board",
+      "summary": "Giữ kiến trúc: viết/cập nhật HLD (DESIGN, ARCHITECTURE), duyệt LLD, review thiết kế và layering trong code, phân xử tranh chấp kỹ thuật; nhận diện sớm thay đổi chạm G2/G5.",
+      "scope": "docs/DESIGN-*.md, docs/ARCHITECTURE.md; duyệt docs/LLD-*; review mọi thay đổi platform/.",
+      "reportsTo": "quan",
+      "rule": "00-core",
+      "call": "Dũng ơi, ",
+      "commands": [],
+      "examples": [
+        "Dũng ơi, thay đổi này có phá luật thread trong DESIGN §6 không?",
+        "Dũng ơi, duyệt LLD bước 1 giúp"
+      ],
+      "agent": "dung",
+      "tier": "strong",
+      "tools": {
+        "cursor": "claude-opus-5[effort=high]",
+        "claude": "opus",
+        "antigravity": "pro"
+      },
+      "runner": "cursor",
+      "readonly": false,
+      "dispatch": {
+        "allowedTools": [
+          "Bash(git status:*)",
+          "Bash(git diff:*)",
+          "Bash(git log:*)",
+          "Bash(git show:*)",
+          "Bash(git branch:*)",
+          "Bash(git add:*)",
+          "Bash(git commit:*)",
+          "Bash(git switch:*)"
+        ],
+        "denyEdit": [
+          "platform",
+          "tests",
+          "server",
+          "m2m",
+          "client",
+          "include"
+        ]
+      }
+    },
+    {
+      "id": "hung",
+      "name": "Hưng",
+      "role": "Dev lõi đồng thời",
+      "group": "dev",
+      "icon": "sync",
+      "summary": "Hiện thực lõi thực thi theo LLD đã duyệt: worker, command, thread, lock, timer, utils, log, ini, state, node; giữ luật thread/lock, chạy test trong WSL trước mỗi commit.",
+      "scope": "platform/worker, command, thread, lock, timer, utils, log, ini, state, node (và Makefile của chúng).",
+      "reportsTo": "dung",
+      "rule": "00-core",
+      "call": "Hưng ơi, ",
+      "commands": [],
+      "examples": [
+        "Hưng ơi, giải thích luồng dispatchTimers trong worker.cpp",
+        "Hưng ơi, vì sao worker_tx_test fail?"
+      ],
+      "agent": "hung",
+      "tier": "inherit",
+      "tools": {
+        "cursor": "inherit",
+        "claude": "sonnet",
+        "antigravity": "pro"
+      },
+      "runner": "cursor",
+      "readonly": false,
+      "dispatch": {
+        "allowedTools": [
+          "Bash(git status:*)",
+          "Bash(git diff:*)",
+          "Bash(git log:*)",
+          "Bash(git show:*)",
+          "Bash(git branch:*)",
+          "Bash(git add:*)",
+          "Bash(git commit:*)",
+          "Bash(git switch:*)",
+          "Bash(wsl:*)"
+        ],
+        "denyEdit": []
+      }
+    },
+    {
+      "id": "long",
+      "name": "Long",
+      "role": "Dev giao tiếp và tích hợp",
+      "group": "dev",
+      "icon": "plug",
+      "summary": "Hiện thực transport, messaging, message, JSON và các app mẫu; coi dữ liệu mạng là không tin cậy; lo build/tích hợp app (gộp vai DevOps).",
+      "scope": "platform/transport, messaging, message, json; include/; server, m2m, client (và Makefile của chúng).",
+      "reportsTo": "dung",
+      "rule": "00-core",
+      "call": "Long ơi, ",
+      "commands": [],
+      "examples": [
+        "Long ơi, client cần sửa gì để in đúng version khi chưa nhận được reply?",
+        "Long ơi, giải thích khung FIFO trong FifoEndpoint"
+      ],
+      "agent": "long",
+      "tier": "inherit",
+      "tools": {
+        "cursor": "inherit",
+        "claude": "sonnet",
+        "antigravity": "pro"
+      },
+      "runner": "cursor",
+      "readonly": false,
+      "dispatch": {
+        "allowedTools": [
+          "Bash(git status:*)",
+          "Bash(git diff:*)",
+          "Bash(git log:*)",
+          "Bash(git show:*)",
+          "Bash(git branch:*)",
+          "Bash(git add:*)",
+          "Bash(git commit:*)",
+          "Bash(git switch:*)",
+          "Bash(wsl:*)"
+        ],
+        "denyEdit": []
+      }
+    },
+    {
+      "id": "van",
+      "name": "Vân",
+      "role": "QC — kiểm thử và báo cáo bước",
+      "group": "qc",
+      "icon": "beaker",
+      "summary": "Viết test theo LLD, chạy test/asan/tsan/apps-check trong WSL, viết báo cáo bước BAO-CAO-buocN, review góc test/build; xác nhận build được và test qua (gộp vai release).",
+      "scope": "tests/ (kể cả tests/Makefile); docs/BAO-CAO-buocN-*.md.",
+      "reportsTo": "quan",
+      "rule": "00-core",
+      "call": "Vân ơi, ",
+      "commands": [],
+      "examples": [
+        "Vân ơi, chạy make -C tests test trên nhánh hiện tại và báo kết quả",
+        "Vân ơi, test nào đang phụ thuộc thời gian?"
+      ],
+      "agent": "van",
+      "tier": "mid",
+      "tools": {
+        "cursor": "composer-2.5",
+        "claude": "sonnet",
+        "antigravity": "flash"
+      },
+      "runner": "cursor",
+      "readonly": false,
+      "dispatch": {
+        "allowedTools": [
+          "Bash(git status:*)",
+          "Bash(git diff:*)",
+          "Bash(git log:*)",
+          "Bash(git show:*)",
+          "Bash(git branch:*)",
+          "Bash(git add:*)",
+          "Bash(git commit:*)",
+          "Bash(git switch:*)",
+          "Bash(wsl:*)"
+        ],
+        "denyEdit": [
+          "platform",
+          "server",
+          "m2m",
+          "client",
+          "include"
+        ]
+      }
+    },
+    {
+      "id": "tu",
+      "name": "Tú",
+      "role": "Reviewer độc lập: đồng thời + bảo mật",
+      "group": "qc",
+      "icon": "shield",
+      "summary": "Chỉ đọc. Review diff mỗi bước: race, deadlock, vòng đời, dừng hệ thống, 'đúng một kết quả'; bảo mật và dữ liệu mạng không tin cậy (bộ đệm, khung, FIFO, DoS, TID). Mỗi phát hiện có file:dòng và kịch bản.",
+      "scope": "Không sửa file. Trả báo cáo phát hiện cho Quân (Quân lưu vào docs/BAO-CAO-review-*.md).",
+      "reportsTo": "quan",
+      "rule": "00-core",
+      "call": "Tú ơi, ",
+      "commands": [],
+      "examples": [
+        "Tú ơi, review git diff main..HEAD góc đồng thời",
+        "Tú ơi, FifoEndpoint còn rủi ro bảo mật nào?"
+      ],
+      "agent": "tu",
+      "tier": "strong",
+      "tools": {
+        "cursor": "claude-opus-5[effort=high]",
+        "claude": "opus",
+        "antigravity": "pro"
+      },
+      "runner": "cursor",
+      "readonly": true,
+      "dispatch": {
+        "allowedTools": [
+          "Bash(git status:*)",
+          "Bash(git diff:*)",
+          "Bash(git log:*)",
+          "Bash(git show:*)",
+          "Bash(git branch:*)"
+        ],
+        "denyEdit": []
+      },
+      "toolList": {
+        "claude": [
+          "Read",
+          "Grep",
+          "Glob",
+          "Bash(git status:*)",
+          "Bash(git diff:*)",
+          "Bash(git log:*)",
+          "Bash(git show:*)",
+          "Bash(git branch:*)"
+        ],
+        "antigravity": [
+          "read_file",
+          "send_message"
+        ]
+      }
+    },
+    {
+      "id": "lan",
+      "name": "Lan",
+      "role": "Thiết kế phần mềm (API, bản tin, LLD)",
+      "group": "design",
+      "icon": "symbol-structure",
+      "summary": "Viết LLD từng bước theo khuôn các LLD hiện có: bối cảnh, phạm vi, chỗ khác HLD, ràng buộc, khai báo API, định dạng bản tin, sơ đồ mermaid, kế hoạch test; ghi rõ tương thích ngược hay không.",
+      "scope": "docs/LLD-*-stepN.md (sơ đồ, API, định dạng bản tin trong LLD).",
+      "reportsTo": "dung",
+      "rule": "00-core",
+      "call": "Lan ơi, ",
+      "commands": [],
+      "examples": [
+        "Lan ơi, phác LLD cho bước sửa X2",
+        "Lan ơi, vẽ sequence diagram request/reply với TID"
+      ],
+      "agent": "lan",
+      "tier": "inherit",
+      "tools": {
+        "cursor": "inherit",
+        "claude": "sonnet",
+        "antigravity": "pro"
+      },
+      "runner": "cursor",
+      "readonly": false,
+      "dispatch": {
+        "allowedTools": [
+          "Bash(git status:*)",
+          "Bash(git diff:*)",
+          "Bash(git log:*)",
+          "Bash(git show:*)",
+          "Bash(git branch:*)",
+          "Bash(git add:*)",
+          "Bash(git commit:*)",
+          "Bash(git switch:*)"
+        ],
+        "denyEdit": [
+          "platform",
+          "tests",
+          "server",
+          "m2m",
+          "client",
+          "include"
+        ]
+      }
+    }
+  ],
+  "_ghiChu2": "agent = mã ASCII (đọc 00_quan-ly/doi-ngu/<agent>.md); tools = model theo công cụ (cursor: inherit hoặc ID model Cursor; claude: opus|sonnet|haiku|inherit; antigravity: inherit|flash|pro); runner = công cụ khi giao liên công cụ bằng giao-viec.ps1 (hiện tại mọi người = cursor: Quân giao bằng subagent ngay trong Cursor); readonly = vai chỉ đọc; dispatch.allowedTools = công cụ Claude Code cho phép thêm; dispatch.denyEdit = thư mục cấm sửa thêm (thirdparty, .git, 00_quan-ly/doi-ngu, 00_quan-ly/scripts, .cursor, .claude, .agents luôn bị cấm; git push/remote luôn bị chặn).",
+  "_ghiChu3": "Mô hình Product Owner (14/12/2026): Lang là PO, Quân chủ trì. Xem 00_quan-ly/QUY-TRINH-PO.md. /yeu-cau, /po-chot, /tien-do dành cho Lang; /giao-viec là công cụ nội bộ của Quân."
+}
