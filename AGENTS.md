@@ -8,8 +8,10 @@ nemgmt là dự án tách từ repo `ccplatform` ngày 30/12/2026 (thư viện l
 
 | Thư mục | Nội dung |
 |---|---|
-| `platform/` | Thư viện lõi `libnemgmt.a`: `worker/ command/ thread/ lock/ log/ utils/ ini/ state/ node/` (lõi thực thi, hạ tầng), `peermgmt/ firmwaremgmt/ performancemgmt/` (module quản lý: giữ trạng thái và luật của từng chức năng) và `transport/ messaging/ message/ json/` (giao tiếp) |
-| `server/`, `client/` | App mẫu UDP |
+| `platform/` | Thư viện lõi `libnemgmt.a`: `worker/ command/ thread/ lock/ log/ utils/ ini/ state/ node/` (lõi thực thi, hạ tầng), `peermgmt/ firmwaremgmt/ performancemgmt/` (module quản lý: giữ trạng thái và luật của từng chức năng) `transport/ messaging/ message/ json/` (giao tiếp) và `api/` (API C công khai cho app client, cài đặt `include/nemgmt_api.h`; QĐ-102) |
+| `server/`, `client/` | App mẫu UDP dùng thẳng platform; địa chỉ đọc từ mục `[network]` của file ini (mặc định `127.0.0.1`, cổng 3388/3399) |
+| `cmdline/` | App menu dòng lệnh chỉ dùng API công khai (`-c <ini>`, `-s <server>`, `-l <local>`; cổng mặc định 3400), chạy được trên board khác server |
+| `include/` | Header công khai: `nemgmt_api.h`, `nemgmt_define.h`, `nemgmt_version.h` (API C); `nemgmt.h`, `app_log_config.h` cho app dùng thẳng platform |
 | `nemgmt.bb` | Recipe PetaLinux 2022.1 / Yocto, build chính cây nguồn chứa nó bằng `externalsrc`: chép cả cây nguồn vào `project-spec/meta-user/recipes-apps/nemgmt/` rồi `petalinux-build -c nemgmt` (Lang build đạt trên server 30/12/2026, gcc 12.2, aarch64) |
 | `tests/` | Bộ test riêng: `make -C tests test / asan / tsan / apps-check` |
 | `docs/` | `ARCHITECTURE.md`, `DESIGN-*.md` (HLD), `LLD-*-stepN.md`, `BAO-CAO-*.md` (báo cáo bước, báo cáo review) |
@@ -26,9 +28,9 @@ wsl -e bash -lc 'cd /mnt/c/Works/nemgmt && make -C tests run CFG=plain T=<tên c
 wsl -e bash -lc 'cd /mnt/c/Works/nemgmt && make -C tests apps-check'
 ```
 - Chỉ build: `plain`, `asan-bin`, `tsan-bin`, `demo`. Một ca: `make -C tests run CFG=plain|asan|tsan T=<tên ca>`. Object và binary nằm trong thư mục `BUILD` (checkout dưới `/mnt/` thì mặc định `$HOME/.cache/nemgmt/tests-build/<checkout>`, đổi bằng `BUILD=<thư mục>`), không còn ở `tests/build/`.
-- **Chạy `test`, `asan`, `tsan` cùng lúc được (X4 xong, QĐ-056). Người hoặc checkout thứ hai trên cùng máy đặt `CCTEST_PORT_BASE` cách ít nhất 1000 (ví dụ `make -C tests test CCTEST_PORT_BASE=24000`); hai người không dùng chung cổng gốc mặc định cùng lúc. Trên cùng một checkout, không chạy hai lệnh build cùng cấu hình cùng lúc (build trước bằng `plain`, `asan-bin`, `tsan-bin`, hoặc dùng `BUILD` riêng). Cổng 3388/3399 của `demo_server`/`demo_client` vẫn cố định: mỗi lúc một cặp demo.** Mỗi cấu hình có khối 100 cổng UDP riêng tính từ cổng gốc (`make` mặc định 23000 cho `test`, 23100 cho `asan`, 23200 cho `tsan`; chạy thẳng binary không đặt biến thì 39000 như trước); FIFO và file tạm nằm trong `/tmp/cctest-XXXXXX` riêng từng tiến trình.
+- **Chạy `test`, `asan`, `tsan` cùng lúc được (X4 xong, QĐ-056). Người hoặc checkout thứ hai trên cùng máy đặt `CCTEST_PORT_BASE` cách ít nhất 1000 (ví dụ `make -C tests test CCTEST_PORT_BASE=24000`); hai người không dùng chung cổng gốc mặc định cùng lúc. Trên cùng một checkout, không chạy hai lệnh build cùng cấu hình cùng lúc (build trước bằng `plain`, `asan-bin`, `tsan-bin`, hoặc dùng `BUILD` riêng). Cổng 3388/3399 của `demo_server`/`demo_client` vẫn cố định: mỗi lúc một cặp demo.** `tests/cmdline_run.sh` cũng dùng cổng cố định (3388, 3400, 3401): cùng luật; cổng đang bận thì chạy hai kịch bản trong network namespace riêng (`unshare -rn`, hướng dẫn ở đầu script). Mỗi cấu hình có khối 100 cổng UDP riêng tính từ cổng gốc (`make` mặc định 23000 cho `test`, 23100 cho `asan`, 23200 cho `tsan`; chạy thẳng binary không đặt biến thì 39000 như trước); FIFO và file tạm nằm trong `/tmp/cctest-XXXXXX` riêng từng tiến trình.
 - TSan: chạy lại thêm 4 lần (tổng 5/5) như các báo cáo trước: gọi lại `make -C tests tsan` (không build lại), hoặc `make -C tests run CFG=tsan T=<tên ca>` cho từng ca.
-- `make` ở thư mục gốc (chạy được cả với `-j`) build `libnemgmt.a`, `server/server`, `client/client` ngay trong cây nguồn (kiểm 30/12/2026: exit 0); `server` và `client` chờ `platform` build xong. Đừng tự sửa Makefile gốc nếu phiếu không giao.
+- `make` ở thư mục gốc (chạy được cả với `-j`) build `libnemgmt.a`, `server/server`, `client/client`, `cmdline/cmdline` ngay trong cây nguồn (kiểm 30/12/2026: exit 0); `server` và `client` chờ `platform` build xong. Đừng tự sửa Makefile gốc nếu phiếu không giao.
 
 ## 3. Quy ước code (giữ đúng thói quen của repo)
 - C++17, `-pthread`, không thêm thư viện ngoài. Trong `platform/`, thread/lock/condition chỉ qua `IThread`/`ILock`/`ICondition` (`ThreadFactory`, `LockFactory`, `LockGuard`).

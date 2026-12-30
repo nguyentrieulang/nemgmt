@@ -8,14 +8,17 @@
 ## Đang chạy
 | # | Việc | Người | Trạng thái |
 |---|---|---|---|
-| 1 | API thư viện, header công khai, app `cmdline` (yêu cầu của Lang 30/12/2026; M4) | Dũng, Lan, Hưng, Long, Vân, Tú | Lang duyệt đề xuất 30/12/2026 (QĐ-102). Đang: Dũng cập nhật `ARCHITECTURE`/`DESIGN`, Lan viết LLD. Chưa code |
+| 1 | API thư viện, header công khai, app `cmdline` (yêu cầu của Lang 30/12/2026; M4, code ở mức M3) | Dũng, Lan, Hưng, Long, Vân, Tú | **Xong, chờ Lang duyệt cuối (G7)**: `CAN-PO-CHOT.md` mục B. Commit `53bf953..ce817c9` trên `main`; review Tú, Dũng đạt; đủ bộ test, asan, tsan 5 lượt đạt (`docs/BAO-CAO-buoc-api-cmdline.md`). Chưa kiểm: bitbake với recipe mới, hai board thật |
 
 ## Cần Lang
 - **Q-006** (G2 a, mang sang): kênh xuống FPGA chở gì; chặn LLD bước 3a của bản tin thiết bị.
+- **Duyệt cuối (G7)** chức năng API và `cmdline`: `CAN-PO-CHOT.md` mục B.
+- `petalinux-build -c nemgmt` với recipe mới (gói `nemgmt-cmdline`), chạy thử trên hai board, hạn chờ lệnh thiết bị phía FPGA (1 s / 5 s / 15 s): mục C.
 - Thêm remote và push: Lang tự làm.
 
 ## Bước tiếp theo của Quân
-1. Việc API và `cmdline` (QĐ-102): LLD (Lan, Dũng duyệt, Tú review) → code theo bước ở §7 của đề xuất: Hưng (command), Long (`api`, `cmdline`, mạng, `server`, `client`), Vân (test) → review Tú, Dũng → đủ bộ test, asan, tsan → đưa Lang duyệt cuối (G7).
+1. Chờ Lang duyệt cuối việc API và `cmdline`; "Sửa: …" thì commit sửa tiếp trên `main`.
+2. Trước khi nối phần cứng thật hoặc kho firmware thật: xác thực (điều kiện của QĐ-102), chưa có việc nào mở.
 
 ## Backlog mang sang từ `ccplatform` (chưa xử lý)
 | # | Vấn đề | Ghi chú / cổng có thể chạm | Chủ đề xuất |
@@ -37,6 +40,11 @@
 | X34 | `server` demo: không in chế độ `[fwdemo]`; `keep_old` hết bộ nhớ lúc tạo kho thì exception ra `main` | Thấp, chỉ demo | Long |
 | X35 | Client nâng cấp firmware không có hạn tổng cho giai đoạn truyền | Thêm trước khi có app chạy không người trông hoặc mở cổng ra ngoài `127.0.0.1` | Long |
 | X36 | Sửa nhỏ: comment khóa kho, chữ in khi Ctrl+C lúc vừa thành công, ghi chú `server.ini` | Thấp; ghi chú `server.ini` phải xong trước khi dùng kho thật | Long |
+| X38 | Test tiêm lỗi cho `init` hỏng ở bước 3 (D9) và `teardown` không dừng được (L4) của `platform/api`; ca cho Ctrl-C lần hai và cho "sau Ctrl-C không dùng dòng còn trong bộ đệm" của `cmdline`; dòng nhắc firmware hết hạn chờ ở bước APPLY | Hiện chỉ kiểm bằng đọc code (A3, B1, B5, V2) | Vân, Long |
+| X39 | Makefile của `server`, `client`, `cmdline` không phụ thuộc `lib/libnemgmt.a`: sửa `platform` rồi `make` thì app không link lại | Thấp (S6) | Long |
+| X40 | API công khai: tên bước firmware, hàm hỏi "lệnh có thể đã chạy", ví dụ chờ kết quả đồng bộ | Thêm sau vẫn tương thích ngược (S7) | Lan, Long |
+| X41 | Log INFO mỗi request firmware phía server chưa giới hạn tần suất | Thấp (L10); xem lại trước khi dùng kho thật | Long |
+| X42 | Độ phủ test `platform/api`: vài ca không ép được đường `dropEvents`/`onDrop`, thread của callback firmware/notify, `has_* = 0`; ca 61 assert lỏng khi máy chậm | Thấp (V4–V7) | Vân |
 | X37 | Test còn thiếu: giá trị chuẩn CRC-32; `app-run` ngắt `client --fw` phải thoát 130 | Thấp | Vân |
 
 Các điểm "Giữ nguyên" cần nhớ khi động tới bảo mật: F17 (reply không kiểm tra nguồn), F18 (RxThread dừng khi `poll()` lỗi khác EINTR), F19 (`Context&` lưu lại bị dangling) — đổi cách xử lý có thể chạm G5.

@@ -18,6 +18,22 @@
 
 ---
 
+### QĐ-104 — Không xếp được việc đọc ảnh firmware là `Internal`, không phải `ImageError` — 30/12/2026
+- **Người quyết:** Dũng (trọng tài kỹ thuật), theo phát hiện A1 của Tú khi review bước 2b; thay phán quyết đầu của chính Dũng (giữ việc đổi mã ở tầng `api`).
+- **Quyết định:** `FwUpdateCommand` báo `Internal` khi `runBlocking` trả 0 (pool đã dừng lúc `Shutdown()`, đầy, hoặc không có). Tầng `api` bỏ nhánh riêng "đang dừng + `ImageError`"; luật sẵn có "`Internal` khi đang dừng thành `NEMGMT_ERR_CANCELLED`" lo trường hợp hủy lúc `deinit`. Đọc lỗi và đọc quá hạn vẫn là `ImageError`.
+- **Lý do và căn cứ:** lúc đó chưa ai mở file ảnh, trái định nghĩa `ImageError` ("the image file cannot be used"); không cần thêm API vào `Context`/`Worker`; ảnh hỏng thật đúng lúc `deinit` vẫn báo đúng; pool đầy không còn bị báo nhầm thành ảnh hỏng. Commit `5459eaf` (ca `fw2_client_load_not_queued` đỏ trên code cũ), `d394304`.
+- **Đã cân nhắc:** (a) giữ đổi mã ở tầng `api`: ảnh hỏng thật lúc `deinit` bị báo "bị hủy"; (b) cho command tự biết hệ thống đang tắt: phải chạm lõi worker.
+- **Ảnh hưởng:** `client --fw` thoát mã 2 thay vì 1 khi pool từ chối việc đọc ảnh; `docs/LLD-fw-update-v2-client.md` sửa ba chỗ (`4f168b7`). Không phải thay đổi kiến trúc: `ARCHITECTURE.md`, `DESIGN-*.md` không ghi nghĩa hai mã này.
+- **Đảo ngược được không:** có; đổi lại một dòng trong `FwUpdateCommand.cpp` và khôi phục nhánh ở `ApiQuery.cpp`.
+
+### QĐ-103 — Cách làm việc API và `cmdline`: mức M3 sau khi Lang duyệt, dev viết test của bước mình — 30/12/2026
+- **Người quyết:** Quân.
+- **Quyết định:** (1) Sau khi Lang duyệt đề xuất (QĐ-102), phần code làm ở mức M3: LLD đầy đủ Dũng duyệt, Tú và Dũng review code, asan và tsan 5 lượt trên các ca của chức năng, đủ bộ một lượt cuối. (2) Hưng và Long viết luôn ca test của bước mình; Vân soát test theo LLD và chạy đủ bộ ở bước cuối. (3) Hai dev làm song song trên cùng cây `main` với thư mục build và dải cổng riêng (`tb-hung` 25000, `tb-long` 26000, `tb-van` 27000). (4) Kịch bản app thật chạy trong network namespace riêng (`unshare -rn`) khi cổng 3388 của máy đang bận, không dừng tiến trình của người khác.
+- **Lý do và căn cứ:** (2) khác `QUY-TRINH-PO.md` §4 điểm 4 (Vân viết test cùng lúc dev code): ba người cùng sửa một cây làm việc dễ giẫm nhau, và `tests/Makefile` tự gom `*_test.cpp`. Bù lại bằng lượt soát độc lập của Vân (`docs/BAO-CAO-buoc-api-cmdline.md`, phát hiện V1–V7) và review test của Tú ở từng bước.
+- **Đã cân nhắc:** Vân viết test song song trong cùng cây (đúng quy trình, rủi ro giẫm file); dùng checkout thứ hai (tốn thời gian build lại từ đầu trên `/mnt/c`).
+- **Ảnh hưởng:** chỉ việc này. Lang nói khác thì các việc sau làm lại theo §4.
+- **Đảo ngược được không:** có.
+
 ### QĐ-102 — Duyệt đề xuất API thư viện, header công khai, app `cmdline`; mở cổng ra mạng (Q-101) — 30/12/2026
 - **Người quyết:** Lang (PO): "duyệt, chọn khuyến nghị cả sáu câu, mạng riêng, IP cố định". Trước đó cùng ngày: "cmdline chạy trên board khác server nên cần có cấu hình ip, port của server như trong client nhé".
 - **Quyết định:** Duyệt `docs/DE-XUAT-KT-api-cmdline.md`, phương án A. Sáu câu ở §8 đều chọn (a): (1) API C + callback; (2) tên hàm `NEMGMT_API_*`; (3) đợt đầu đủ lệnh ở §1.2, gồm 13 lệnh thiết bị chưa có command phía client; (4) `client/` giữ cách viết, thêm đọc `[network]`; (5) bản PetaLinux có `nemgmt-cmdline` là gói riêng, header ở gói `-dev`; (6, G5) mở cổng ra ngoài `127.0.0.1`, chấp nhận bốn rủi ro còn lại ở §6.3 kèm năm biện pháp bắt buộc (danh sách IP bắt buộc khi nghe ngoài loopback; lọc có hiệu lực trước khi mở cổng; phía client chặn hết khi chưa có peer; nâng cấp firmware qua mạng phải bật riêng; khóa lạ trong `[network]` là lỗi).
