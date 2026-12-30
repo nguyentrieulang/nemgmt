@@ -13,6 +13,7 @@
 > Cập nhật 2026-12-25 (QĐ-066): hàm load, stop, unload cho mỗi chức năng ở `platform/messaging` ([ARCHITECTURE.md](ARCHITECTURE.md) §3, [DE-XUAT-KT-module-load.md](DE-XUAT-KT-module-load.md)). §5.5: tên hàm trong thứ tự dừng. Thứ tự dừng, luật thread và các quyết định ở §11 không đổi.
 > Cập nhật 2026-12-28 (QĐ-071, Lang duyệt `KT-20261226-02`; code `acab153`..`f04d42c`): module `platform/peermgmt` ([ARCHITECTURE.md](ARCHITECTURE.md) §4.11, [DE-XUAT-KT-peermgmt.md](DE-XUAT-KT-peermgmt.md)) và cách command trả lời request. §4.2, §4.3: nguồn gốc của request nằm trong mục của command. §4.5: chữ ký mới, `ctx.reply`, `ctx.requestPeer`, `ctx.sendNotify`. §4.7, §4.9: đường nhận tạo đối tượng peer, `createFromRequest`. §5.2, §5.4, §5.5, §6, §7, §8, §10 bước 6 sửa theo. Các quyết định ở §11 không đổi.
 > Cập nhật 2026-12-28 (QĐ-071, Lang duyệt `KT-20261226-01`; code tới `98be8dc`): nâng cấp firmware version 2 ([ARCHITECTURE.md](ARCHITECTURE.md) §4.9, [DE-XUAT-KT-fw-update-v2.md](DE-XUAT-KT-fw-update-v2.md)), thay các đoạn về version 1 đã gỡ. §5.5: `stopFirmware`, `unloadFirmware` trong thứ tự dừng. §6: khóa, quyền dùng kho, thread dọn. §7: hàm nào của `FirmwareMgmt` gọi được trong callback. Các quyết định ở §11 không đổi.
+> Cập nhật 2026-12-30 (QĐ-102, Lang duyệt `KT-20261230-01`): luật thread và callback của API công khai `platform/api` ([ARCHITECTURE.md](ARCHITECTURE.md) §4.12, [DE-XUAT-KT-api-cmdline.md](DE-XUAT-KT-api-cmdline.md)). Thêm vào §6, §7 và quyết định 7 ở §11. **Đã duyệt, chưa có trong code.**
 
 ## 1. Bối cảnh
 
@@ -674,6 +675,8 @@ sequenceDiagram
 | `PerformanceMgmt`: vòng con trỏ bản chụp, vị trí ghi, cờ dừng | thread thu thập, worker, `main` | khóa riêng của module (`ILock`) |
 | Nội dung `PerfSnapshot` | mọi thread đọc | không đổi sau khi công bố |
 | Các `ICounterSource` | thread thu thập; `main` lúc `Init`, và lúc `Reset` sau khi đã `join` | không cần |
+| [ĐÃ DUYỆT, CHƯA CODE: QĐ-102] `platform/api`: trạng thái vòng đời, số lời gọi đang vào, bảng tay nắm peer | mọi thread của app; `main` (`init`, `deinit`) | khóa riêng của `api` (`ILock`) + `ICondition` |
+| [ĐÃ DUYỆT, CHƯA CODE: QĐ-102] Đối tượng bọc callback của một lời gọi API | thread gọi API, worker; thread gọi `deinit` khi dừng | một trạng thái `std::atomic`, đổi thất bại thì đọc lại và thử tiếp |
 | `SpdLog`: con trỏ pool, con trỏ logger, `closed` | mọi thread gọi `LogPrint`, `main` (`LogClose`) | khóa log (`ILock`) |
 | Hàng đợi log 8192 dòng | mọi thread gọi `LogPrint` (đưa vào), thread log (lấy ra) | mutex riêng bên trong spdlog |
 | `BackendSink`: sink stdout, sink file, trạng thái file hỏng | sau `LogInit`, chỉ thread log | không cần |
@@ -696,6 +699,12 @@ sequenceDiagram
 
 **Khóa của `PerformanceMgmt` cũng là khóa lá:** trong khóa chỉ đổi hoặc chép con trỏ; không cấp phát, không đọc file, không `LogPrint`, không hủy bản chụp cũ.
 
+**[ĐÃ DUYỆT, CHƯA CODE: QĐ-102]** **Khóa và cổng đếm của `platform/api`:**
+
+- Hàm lệnh kiểm trạng thái "Chạy" và tăng bộ đếm trong cùng một lần giữ khóa; giảm sau khi đã nhả mọi tham chiếu. `deinit` chuyển sang "Đang dừng", chờ bộ đếm về 0 rồi mới gọi `MessageRouter::Stop()`.
+- Khóa này là khóa lá: không giữ khi gọi `create`, `Shutdown`, `Close`, hay khi chạy callback của app.
+- Hàm lệnh không bao giờ chờ callback, nên việc chờ bộ đếm luôn kết thúc.
+
 **Thứ tự lock:** ngoài khóa log, không có chỗ nào giữ hai lock cùng lúc. `post` chỉ lấy `mLock` của một worker, còn `TidTable` lấy và nhả trước khi `post`. Vì vậy không thể deadlock.
 
 **Khóa log là khóa cuối cùng.** `LogPrint` có thể lấy khóa của `SpdLog` khi thread gọi đang giữ một lock khác; bên trong khóa đó nó chỉ chép dòng vào hàng đợi (lấy thêm mutex của hàng đợi), không ghi ra stdout hay đĩa. Module log không gọi ngược ra platform khi giữ hai khóa này, nên không tạo vòng chờ.
@@ -717,6 +726,13 @@ Dù vậy vẫn **không ghi log khi đang giữ lock**: khi chưa `LogInit`, sa
   onMessage    → READY
   onJobTimeout / onTimeout → thử lại hoặc CMD_STOP
   ```
+
+**[ĐÃ DUYỆT, CHƯA CODE: QĐ-102]** **Callback của app ngoài, qua `platform/api`**, theo cùng luật: ngắn, không chặn.
+
+- Callback kết quả chạy trên worker; notify firmware chạy trên thread nhận; callback "bị hủy" chạy trên worker, hoặc hiếm khi trên thread đang gọi `deinit`. Callback không bao giờ chạy trên thread đang gọi hàm lệnh.
+- Callback có thể chạy trước khi hàm lệnh trả về. Nó gọi lệnh khác được; `init` và `deinit` thì bị từ chối, nhận ra bằng một biến `thread_local` của `api`.
+- `api` bắt mọi exception của callback. Giám sát callback chậm không phủ notify và callback chạy từ destructor.
+- App không được giữ khóa mà callback cần khi gọi `deinit`.
 
 **`LogPrint` được gọi trong callback.** Sau `LogInit`, nó chỉ định dạng và đưa dòng vào hàng đợi; thread log mới ghi ra stdout và file, nên worker không còn chờ đĩa. Chi phí trên thread gọi chưa đo. Vẫn phải theo các điều kiện sau:
 
@@ -826,3 +842,4 @@ Chốt ngày 2026-12-11.
 | 4 | MQTT và oneM2M | **Chưa đưa** vào mô hình mới (phần MQTT/oneM2M/REST đã bỏ khỏi dự án này) | §8 |
 | 5 | Dừng hệ thống | Có `onShutdown(ctx)`, mặc định không làm gì. Được gửi bản tin nhưng không chờ reply | §4.5, §5.5 |
 | 6 | Ghi log (chốt 2026-12-23, QĐ-038; cách ghi đổi cùng ngày, QĐ-039) | Giữ `LogPrint` kiểu `printf`; spdlog nằm sau `ILog`; có cấu hình bật/tắt. **Ghi qua một thread riêng của spdlog**, thay cho "ghi đồng bộ, không thêm thread" của QĐ-038. Hàng đợi 8192 dòng; đầy thì bỏ dòng mới và đếm, không chặn thread gọi [GIẢ ĐỊNH Quân, ghi trong QĐ-039]. `LogClose` chờ ghi hết hàng đợi. Chấp nhận mất dòng khi hàng đợi đầy, khi crash hoặc khi không gọi `LogClose` | §5.4, §5.5, §6, §7; ARCHITECTURE §4.8 |
+| 7 | API công khai cho app ngoài (chốt 2026-12-30, QĐ-102; **chưa có trong code**) | API C bất đồng bộ ở `platform/api`, đúng một callback cho mỗi lời gọi được nhận, không thêm thread. Cổng UDP được mở ra ngoài `127.0.0.1` với danh sách IP bắt buộc; phải có xác thực trước khi nối phần cứng thật hoặc dùng kho firmware thật | §6, §7; ARCHITECTURE §4.9, §4.12 |

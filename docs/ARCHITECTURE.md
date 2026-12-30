@@ -8,6 +8,7 @@
 > Cập nhật 2026-12-28 (QĐ-071, Lang duyệt `KT-20261226-02`): module mới `platform/peermgmt` và cách command trả lời request (`ctx.reply`). Thêm §4.11; sửa §2, §3, §4.3, §4.5, §4.7, §5, §6, §8 cho khớp code tại `f04d42c`.
 > Cập nhật 2026-12-28 (QĐ-071, Lang duyệt `KT-20261226-01`): nâng cấp firmware version 2, thay version 1 đã gỡ (`a3c0382`). Viết lại §4.9; sửa §2, §3, §4.5, §4.7, §4.11, §5, §6, §8 cho khớp code tại `98be8dc`.
 > Cập nhật 2026-12-30: phần tích hợp MQTT/oneM2M/REST (các thư mục `mqtt*`, `rest*` của `platform/`, app `cmdline` và `mqttclient`, các thư viện ngoài đi kèm) đã bỏ khỏi dự án này. Sửa §1, §2, §3, §4.5, §5, §6, §7 cho khớp cây nguồn; số mục và số lỗi giữ nguyên.
+> Cập nhật 2026-12-30 (QĐ-102, Lang duyệt `KT-20261230-01`): API công khai `platform/api`, header trong `include/`, app `cmdline`, cấu hình mạng `[network]`. Đây là thiết kế **đã duyệt, chưa có trong code**: mọi đoạn thuộc phần này mang nhãn **[ĐÃ DUYỆT, CHƯA CODE: QĐ-102]**. Thêm §4.12; sửa §2, §3, §4.5, §4.7, §4.9, §4.11, §6. Cùng lần này sửa hai chỗ sai có sẵn ở §6 (request mẫu của `client`, firmware trong `server.ini` mẫu).
 
 ## 1. Mục tiêu
 
@@ -24,7 +25,8 @@ Kênh nội bộ giữa các tiến trình là UDP (`UdpEndpoint`) hoặc named 
 ```
 nemgmt/
 ├── Makefile, Makefile.inc     # build gốc: platform → client, server
-├── include/general_define.h   # SUCCESS_RT / FAIL_RT
+├── include/                   # general_define.h (SUCCESS_RT / FAIL_RT), app_log_config.h (đọc mục [log], cho app trong repo)
+│                              # [ĐÃ DUYỆT, CHƯA CODE: QĐ-102] nemgmt_api.h, nemgmt_define.h, nemgmt_version.h: header công khai (§4.12)
 ├── platform/                  # thư viện lõi → libnemgmt.a
 │   ├── include/nemgmt.h   # header tổng, ứng dụng chỉ cần include file này
 │   ├── thread/   lock/  log/  utils/        # hạ tầng
@@ -34,9 +36,11 @@ nemgmt/
 │   ├── peermgmt/                            # peer: thông tin của mình, danh sách peer online, lớp IPeer (§4.11)
 │   ├── firmwaremgmt/                        # nâng cấp firmware: trạng thái, luật, kho lưu (§4.9)
 │   ├── performancemgmt/                     # đo CPU, RAM định kỳ, giữ các lượt gần nhất (§4.10)
+│   ├── api/                                 # [ĐÃ DUYỆT, CHƯA CODE: QĐ-102] API C cho app ngoài (§4.12)
 │   └── json/                                # nlohmann/json (json.hpp) và hàm tiện ích JSON
 ├── server/      # app mẫu (mô hình mới): UDP 127.0.0.1:3388, nhận nâng cấp firmware
-├── client/      # app mẫu (mô hình mới): UDP 127.0.0.1:3399, heartbeat, getdeviceinfo, request mẫu và SET_GPIO tới server; --fw để nâng cấp firmware
+├── client/      # app mẫu (mô hình mới): UDP 127.0.0.1:3399, heartbeat, getdeviceinfo, hỏi CPU/RAM và SET_GPIO tới server; --fw để nâng cấp firmware
+├── cmdline/     # [ĐÃ DUYỆT, CHƯA CODE: QĐ-102] app menu, chỉ dùng API công khai (§4.12)
 ├── tests/       # bộ test: make -C tests test / asan / tsan / apps-check
 └── thirdparty/  # spdlog 1.17.0 (chỉ platform/log dùng, §4.8)
 ```
@@ -51,6 +55,8 @@ Hình dưới là các thành phần trên `main` và chiều phụ thuộc (mũ
 
 Thiết kế theo layer (QĐ-059): mỗi layer làm việc của mình, không làm thay layer khác. Ví dụ đầy đủ ở §4.9, §4.10, §4.11.
 
+**[ĐÃ DUYỆT, CHƯA CODE: QĐ-102]** `platform/api` là layer trên cùng của thư viện. Nó được include `messaging`, `command`, `worker`, `message`, `peermgmt`, `performancemgmt/PerfCounterIds.h`, `lock`, `log`, `ini`; không include `transport`, `firmwaremgmt`. **Không module nào trong `platform/` include `api`**, và `platform/include/nemgmt.h` cũng không. `cmdline` và app ngoài chỉ include header công khai trong `include/`.
+
 **Layer `messaging` có ba phần, ở file riêng** (QĐ-066):
 
 | Phần | File | Làm | Không làm |
@@ -64,7 +70,9 @@ flowchart TB
   subgraph Apps["Ứng dụng"]
     server["server<br/>UDP 127.0.0.1:3388"]
     client["client<br/>UDP 127.0.0.1:3399"]
+    cmdl["cmdline, app ngoài<br/>(đã duyệt, chưa code)"]
   end
+  api["api: API C công khai<br/>(đã duyệt, chưa code)"]
   subgraph Comm["Giao tiếp"]
     router["messaging<br/>MessageRouter, PeerMessages, PerfMessages,<br/>FwUpdateMessages<br/>load chức năng, đọc cấu hình"]
     transport["transport<br/>IEndpoint, UdpEndpoint, FifoEndpoint, RxThread"]
@@ -84,6 +92,14 @@ flowchart TB
   server --> router
   client --> wm
   client --> router
+  cmdl -.->|"include/nemgmt_api.h"| api
+  api -.-> router
+  api -.-> wm
+  api -.-> cmd
+  api -.-> msg
+  api -.->|"hỏi online"| peer
+  api -.->|"chỉ id counter"| perf
+  api -.-> infra
   router --> wm
   router --> cmd
   router --> transport
@@ -181,6 +197,7 @@ Dải MsgID theo nhóm: `0x11xx`/`0x21xx` là lệnh thiết bị (`platform/mes
 
 **`MessageRouter`** (`platform/messaging`): mở endpoint (`openUdp`, `openFifo`), nhận gói trên thread nhận, kiểm kích thước, giải mã header, rồi:
 - kiểm kích thước: bỏ gói dài hơn `MessageRouter::maxMsgSize()` (đếm `droppedTooLong`) hoặc ngắn hơn 14 byte (đếm `droppedShort`), và bỏ gói có `len != 14 + Len` (đếm `droppedBadLength`), trên mọi transport. `maxMsgSize()` là giới hạn lúc chạy (header + VALUE), mặc định bằng trần biên dịch `kMaxMsgSize = 2048`, đổi bằng `setMaxMsgSize(bytes)` (kẹp trong [14, 2048], gọi trước `openUdp`/`openFifo`); endpoint không bị ảnh hưởng, luôn dùng trần 2048;
+- **[ĐÃ DUYỆT, CHƯA CODE: QĐ-102]** kênh UDP mở ở chế độ "chỉ cho danh sách" bỏ gói từ địa chỉ nguồn lạ, trước cả bước kiểm kích thước (§4.12);
 - reply: `TidTable::find(tid)` → `WorkerManagement::deliverReply` (event `Reply` về đúng worker); không thấy thì bỏ;
 - request/notify: có handler đã đăng ký thì tạo đối tượng peer của bên gửi (ngoài khóa) rồi gọi handler, thường `registerCommand<T>` tạo command mới; không có handler thì bỏ;
 - gửi: cài `ISender` cho worker; `send(peer, msg)` mã hóa trong giới hạn `maxMsgSize()` (quá thì trả -1), đóng dấu `Len = n - 14` và `SEQ = 0` lên bộ đệm rồi gửi qua endpoint của kênh (giá trị `setMsgLen`/`setSeq` của bản tin bị ghi đè). Peer không có địa chỉ gửi được, hoặc loại peer không khớp loại kênh, thì trả -1 và đếm `RouterStats::droppedNotSendable`;
@@ -257,6 +274,8 @@ Phần lõi của thứ tự dừng: `MessageRouter::Stop(); WorkerManagement::S
 `server` có nâng cấp firmware (§4.9): `stopFirmware()` phải đứng **trước** `Shutdown()`. `Shutdown()` chờ việc đang chạy trong pool rồi mới gọi `onShutdown`, nên command không tự ngắt được việc kiểm CRC dài. `client --fw` không có bước dừng riêng: `Shutdown()` gọi `onShutdown` của `FwUpdateCommand`, command gửi lệnh hủy một lần rồi báo kết quả.
 
 `server` có module đo CPU, RAM (§4.10): `stopPerformance()` dừng và `join` thread thu thập. `client` không có module này, `Shutdown()` hủy `PerfPollCommand`. Cả ba app có `PeerMgmt` (§4.11): `stopPeerMgmt()` dừng và `join` thread kiểm tra peer; `HeartbeatCommand` do `Shutdown()` hủy.
+
+**[ĐÃ DUYỆT, CHƯA CODE: QĐ-102]** App dùng API công khai không tự gọi các hàm trên: `NEMGMT_API_init` và `NEMGMT_API_deinit` làm đúng hai bảng này, có thêm máy trạng thái và cổng đếm lời gọi (§4.12).
 
 ### 4.8 Ghi log (`platform/log`)
 
@@ -523,10 +542,13 @@ sequenceDiagram
 - ⚠️ **Notify giả, reply không kiểm nguồn (F17).** App chỉ hiển thị notify, không dựa vào nó để quyết định.
 - Các rủi ro về danh sách peer: §4.11. Bảng đầy đủ: `DE-XUAT-KT-fw-update-v2.md` §12.1.
 
-**Hai điều kiện dừng.** Gặp một trong hai thì phải đưa lại bảng rủi ro cho Lang và xử lý trước:
+**Ba điều kiện dừng.** Gặp điều kiện 1 hoặc 2 thì phải đưa lại bảng rủi ro cho Lang và xử lý trước:
 
-1. **Mở cổng ra ngoài `127.0.0.1`.**
+1. **Mở cổng ra ngoài `127.0.0.1`.** Lang đã duyệt ngày 30/12/2026 (QĐ-102), chỉ với các biện pháp bắt buộc ở §4.12, khóa `allow_network` bên dưới, và khi hai board nằm trên mạng riêng, IP cố định. Khác điều đó thì điều kiện này còn nguyên.
 2. **Dùng kho cài đặt thật**, kể cả khi vẫn chỉ nghe `127.0.0.1`: mọi tài khoản trên cùng máy đều gửi được gói tới cổng.
+3. **Nối phần cứng thật, hoặc dùng kho firmware thật: phải có xác thực trước** (QĐ-102). Xác thực gói kèm chống phát lại, mã hóa và chữ ký ảnh là đề xuất riêng, chưa làm.
+
+**[ĐÃ DUYỆT, CHƯA CODE: QĐ-102]** `server` nghe ngoài loopback thì chỉ nạp chức năng firmware khi `[fwupdate]` có `allow_network = true`; thiếu thì tắt và in lý do.
 
 ⚠️ `FileFirmwareStore` không cài gì vào máy nhưng vẫn báo áp dụng thành công, và có dòng WARN lúc nạp và mỗi lần áp dụng. Thiết bị thật phải đưa kho riêng vào `FirmwareConfig::store`.
 
@@ -902,7 +924,69 @@ sequenceDiagram
 - ⚠️ **Reply không kiểm nguồn (F17).** Command không còn biết reply đến từ địa chỉ nào, chỉ TID bảo vệ. Xem lại trước khi mở cổng.
 - Hai đầu cấu hình `heartbeat_period_s` khác nhau nhiều thì peer vào ra danh sách liên tục. Không có kiểm tra tự động.
 
-**Điều kiện dừng:** phải đưa lại bảng rủi ro (`DE-XUAT-KT-peermgmt.md` §8) cho Lang trước khi nghe trên địa chỉ khác `127.0.0.1`, hoặc trước khi dùng kho cài đặt firmware thật. `peer_id`, `requestPeer()` và `sameAddress()` không phải là xác thực. "Chỉ nghe `127.0.0.1`" cũng không phải tin cậy hoàn toàn: mọi tài khoản trên cùng máy đều gửi được gói.
+**Điều kiện dừng:** việc nghe trên địa chỉ khác `127.0.0.1` đã được Lang duyệt có điều kiện (QĐ-102, §4.12); ngoài các điều kiện đó thì phải đưa lại bảng rủi ro (`DE-XUAT-KT-peermgmt.md` §8) cho Lang. Cũng phải đưa lại trước khi dùng kho cài đặt firmware thật. `peer_id`, `requestPeer()` và `sameAddress()` không phải là xác thực. "Chỉ nghe `127.0.0.1`" cũng không phải tin cậy hoàn toàn: mọi tài khoản trên cùng máy đều gửi được gói.
+
+### 4.12 API công khai, `cmdline` và cấu hình mạng
+
+> **[ĐÃ DUYỆT, CHƯA CODE: QĐ-102]** Cả mục này là thiết kế, chưa có trong code. Code hiện tại vẫn chỉ nghe và gửi trên `127.0.0.1`, địa chỉ viết cứng.
+> Chi tiết: `docs/DE-XUAT-KT-api-cmdline.md`, `docs/LLD-api-cmdline.md`.
+
+`platform/api` cho app ngoài gọi các lệnh phía client qua API C (`NEMGMT_API_*`), không cần biết worker, command hay bản tin. App chỉ cần ba header trong `include/` và `libnemgmt.a`.
+
+| Layer | Làm | Không làm |
+|---|---|---|
+| `cmdline` | menu, đọc số người dùng gõ, chờ và in kết quả | không include `platform/`, không giữ luật của lệnh |
+| `platform/api` | khởi động và dừng đúng thứ tự, đổi tay nắm sang `PeerPtr`, tạo command, đổi kết quả sang struct C, chặn exception | không gửi gói, không đặt timer, không quyết online, không áp luật firmware |
+| `messaging` | thêm: đọc `[network]`, lọc địa chỉ nguồn theo kênh | không biết có `api` |
+| `command` | thêm: `DeviceRequestCommand` cho cả 15 lệnh thiết bị, `PerfGetCommand` hỏi một lần | không biết có `api` |
+
+#### Vòng đời
+
+```mermaid
+stateDiagram-v2
+  state "Chưa init" as U
+  state "Đang init" as I
+  state "Chạy" as R
+  state "Đang dừng" as S
+  [*] --> U
+  U --> I: NEMGMT_API_init
+  I --> R: xong
+  I --> U: hỏng, đã dọn sạch
+  R --> S: NEMGMT_API_deinit
+  S --> U: hết lời gọi đang vào, đã dừng hết
+```
+
+- **Mỗi tiến trình một bản.** `init` và `deinit` gọi từ thread `main`.
+- **Thứ tự `deinit`:** từ chối lời gọi mới và chờ các lời gọi đang vào ra hết; `MessageRouter::Stop`; `stopPeerMgmt`; `WorkerManagement::Shutdown`; `MessageRouter::Close`; `unloadPeerMgmt`; `MessageRouter::Reset`; xóa bảng tay nắm; `LogClose`. Sau đó `init` lại được.
+- **Đúng một callback** cho mỗi lời gọi trả `NEMGMT_OK`, kể cả khi dừng (mã "bị hủy"). Không còn callback nào sau khi `deinit` trả `NEMGMT_OK`. Luật thread của callback: `DESIGN-worker-event.md` §6, §7.
+- **Trạng thái online chỉ có hàm hỏi**, đúng luật ở §4.11.
+
+#### Cấu hình mạng
+
+Mục `[network]` dùng chung cho `server`, `client`, `cmdline`. Không có mục này thì địa chỉ như hiện nay. Giá trị sai hoặc khóa lạ thì app báo lỗi và thoát.
+
+| Khóa | Bên đọc | Mặc định |
+|---|---|---|
+| `local_ip`, `local_port` | cả ba | `127.0.0.1`; `server` 3388, `client` 3399, `cmdline` 3400 |
+| `server_ip`, `server_port` | `client`, `cmdline` | `127.0.0.1`, 3388 |
+| `allowed_clients` | `server` | trống |
+
+**Lọc địa chỉ nguồn** làm trong `MessageRouter`, theo từng kênh UDP, có hiệu lực từ trước khi mở cổng:
+
+- **Không lọc:** `server` nghe loopback mà không có `allowed_clients`.
+- **Chỉ cho danh sách** (danh sách trống là chặn hết): `server` so IP với `allowed_clients`; app dùng API và `client` so cả IP và cổng của server.
+- `server` nghe ngoài loopback mà thiếu `allowed_clients` thì không khởi động.
+
+⚠️ **Lọc IP không phải là xác thực.** Nó không chặn được kẻ giả địa chỉ nguồn.
+
+**Bốn rủi ro Lang đã chấp nhận (QĐ-102)**, cho hai board trên mạng riêng, IP cố định, khi `server` chưa nối phần cứng và kho firmware chỉ ghi file:
+
+1. Máy cùng mạng giả được IP thì RESET, SET_GPIO được ngay bằng một gói, và phát lại được gói cũ.
+2. Ai bắt được gói thì đọc được hết, kể cả ảnh firmware.
+3. Firmware không xác thực nguồn gốc: khi bật, kẻ nghe được mạng nạp được ảnh của họ.
+4. Máy cùng mạng làm nghẽn được server, làm giả được notify và trạng thái online.
+
+Bảng đầy đủ: `DE-XUAT-KT-api-cmdline.md` §6.3. Đổi một trong các giả định trên thì theo điều kiện dừng ở §4.9.
 
 ## 5. Các module khác
 
@@ -924,13 +1008,15 @@ make                   # ở thư mục gốc: platform → client, server
 
 - Biên dịch: `g++ -std=c++17 -lpthread` (`Makefile.inc`; `tests/Makefile` dùng `-pthread`). Ứng dụng link `-lnemgmt`; `client` thêm `-lstdc++fs` (Makefile của từng app).
 - `SUBDIRS` của Makefile gốc là `platform client server`. App mẫu `m2m/` đã bỏ khỏi dự án này (30/12/2026).
+- **[ĐÃ DUYỆT, CHƯA CODE: QĐ-102]** Thêm `cmdline` vào `SUBDIRS` gốc (chờ `platform` như `client`, `server`) và `api` vào `SUBDIRS` của `platform/Makefile`. `cmdline/Makefile` chỉ thấy `include/`. `nemgmt.bb` có gói riêng `nemgmt-cmdline`, và cài ba header công khai vào gói `-dev`.
 - `make` ở thư mục gốc (chạy được cả với `-j`) build được thư viện, `server` và `client` (kiểm 30/12/2026); trong Makefile gốc `client` và `server` phụ thuộc `platform`. `make -C tests apps-check` kiểm cú pháp `server/server.cpp` và `client/client.cpp` (`-fsyntax-only`); `make -C tests demo` build `server` và `client` thành `demo_server`, `demo_client` trong thư mục `BUILD` mà make in ra (chạy từ `/mnt/...` thì nằm trong `~/.cache/nemgmt/tests-build/`). Cả hai cách không qua `client/Makefile`: ⚠️ chưa kiểm app `client` build được bằng Makefile riêng của nó.
 - spdlog là header-only; đường include chỉ gắn cho `SpdLog.o` (`platform/log/Makefile`, `tests/Makefile`), nên app và module khác không thấy spdlog.
 
 | App | Làm gì |
 |---|---|
 | `server` | `WorkerManagement::Init(cfg)` (6 worker, hoặc file ini ở đối số 1), `MessageRouter::Init()`, `loadPeerMgmt` (trả lời heartbeat và `getdeviceinfo`, giữ danh sách client online, §4.11); `registerCommand<SampleResponderCommand>(MSG_SAMPLE_ID)`, `registerDeviceResponders()`; nghe UDP 127.0.0.1:3388. Nâng cấp firmware: `loadFirmware`, chỉ bật khi cấu hình có `dir` (§4.9). Đo CPU, RAM: `loadPerformance`, mặc định bật (§4.10) |
-| `client` | Khởi tạo như `server` (không có `registerCommand`), nghe UDP 127.0.0.1:3399; gửi heartbeat tới `server` và in ra khi trạng thái đổi; mỗi lần server online thì hỏi `getdeviceinfo` và in firmware version (§4.11); chạy `SamplePeriodicRequestCommand` và gửi `SET_GPIO` (`SetGpioCommand`) lúc khởi động rồi mỗi 5 s. Hỏi CPU, RAM của `server` mỗi 60 s bằng `PerfPollCommand` và in log (§4.10). In notify firmware nhận được. Có `--fw` thì chỉ gửi heartbeat và nâng cấp firmware cho `server` rồi thoát (§4.9) |
+| `client` | Khởi tạo như `server` (không có `registerCommand`), nghe UDP 127.0.0.1:3399; gửi heartbeat tới `server` và in ra khi trạng thái đổi; mỗi lần server online thì hỏi `getdeviceinfo` và in firmware version (§4.11); gửi `SET_GPIO` (`SetGpioCommand`) lúc khởi động rồi mỗi 5 s. Hỏi CPU, RAM của `server` mỗi 60 s bằng `PerfPollCommand` và in log (§4.10). In notify firmware nhận được. Có `--fw` thì chỉ gửi heartbeat và nâng cấp firmware cho `server` rồi thoát (§4.9) |
+| `cmdline` | **[ĐÃ DUYỆT, CHƯA CODE: QĐ-102]** Menu tương tác gửi các lệnh ở §4.12 tới `server`, thường ở board khác. `cmdline [-c file.ini] [-s ip[:port]] [-l ip[:port]]`; đọc được lệnh từ pipe |
 
 Cả ba app theo mô hình mới nhận một file ini ở đối số 1: mục `[log]` cho ghi log (§4.8, mẫu ở `server/log.example.ini`), các mục còn lại cho worker. Không có mục `[log]` thì log ra stdout.
 
@@ -949,7 +1035,7 @@ Nâng cấp firmware (§4.9) trong hai app: mục `[fwupdate]` của file ini. H
 | `max_resends` | `client` | 0–100 | 3 |
 | `block_size` | `client` | 1–2020 | 1024 |
 
-- `server`: không có file ini hoặc không có `dir` thì firmware tắt. Cấu hình sai, thiếu blocking pool, `PeerMgmt` không bật hoặc không mở được kho thì chỉ chức năng này bị tắt (log ERROR), `server` vẫn chạy. Mẫu `server/server.ini` để `dir` dạng comment, nên mặc định tắt. `server` bỏ qua tín hiệu `SIGXFSZ` để giới hạn cỡ file chỉ làm hỏng lần ghi.
+- `server`: không có file ini hoặc không có `dir` thì firmware tắt. Cấu hình sai, thiếu blocking pool, `PeerMgmt` không bật hoặc không mở được kho thì chỉ chức năng này bị tắt (log ERROR), `server` vẫn chạy. ⚠️ Mẫu `server/server.ini` đang đặt `dir = /tmp/ccdemo/fw`, nên chạy với file mẫu là firmware **bật**; QĐ-102 sẽ đổi `dir` thành comment. `server` bỏ qua tín hiệu `SIGXFSZ` để giới hạn cỡ file chỉ làm hỏng lần ghi.
 - `client [config.ini] --fw <file> <major.minor.patch>`: mục `[fwupdate]` sai thì thoát, không chạy bằng giá trị mặc định.
 
 | Mã thoát của `client --fw` | Nghĩa |
