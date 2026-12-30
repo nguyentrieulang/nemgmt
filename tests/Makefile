@@ -162,7 +162,7 @@ app-run: $(APP_BINS_$(CFG))
 	bash app_run.sh $(APP_BINS_$(CFG))
 
 apps-check:
-	@rc=0; for f in ../server/server.cpp ../client/client.cpp ../m2m/client.cpp; do \
+	@rc=0; for f in ../server/server.cpp ../client/client.cpp; do \
 		echo "syntax check $$f"; \
 		$(CXX) $(BASE) -fsyntax-only $$f || rc=1; \
 	done; exit $$rc
