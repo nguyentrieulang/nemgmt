@@ -8,19 +8,6 @@ using namespace nlohmann;
 
 
 
-int jsonGetAeId (const  char*  messResp, char* aeId, int size) {
-	int rtn = FAIL_RT ;
-	json messJsonResp = json::parse(messResp);
-	bool isaeId = messJsonResp.contains("aeId");
-	if ( isaeId == 1)
-	{
-		string AE_ID = messJsonResp["aeId"];
-		strncpy (aeId, AE_ID.c_str(), size);
-		rtn = SUCCESS_RT ;
-	}
-	return rtn ;
-}
-
 int jsonGetStringField (const  char*  messResp,char* fieldName, char* fieldValue, int size) {
 	int rtn = FAIL_RT ;
 	if ( messResp == nullptr || fieldName == nullptr || fieldValue == nullptr ) 
