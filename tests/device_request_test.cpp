@@ -368,8 +368,8 @@ TEST(perfget_once) {
 	rsp.add(3, 800);
 	rsp.add(40, 5);                        // unknown counter: kept
 	rig.answer(0, rsp);
-	REQUIRE(log.wait(1));
 	rig.answer(0, rsp);                    // the same reply again
+	REQUIRE(log.wait(1));
 	CHECK(log.released());                 // the command stopped
 	const auto got = log.at(0);
 	CHECK(got.first == PerfPollResult::Ok);

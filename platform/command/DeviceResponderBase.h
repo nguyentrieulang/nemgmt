@@ -27,7 +27,8 @@ namespace CCCommand {
 	std::string hwToHex(const uint8_t* p, size_t n);
 
 	// Limits how many device requests are printed: at most kMaxPerWindow per 1 s window, so that a
-	// flood of requests does not flood stdout. Not thread safe: the caller serialises.
+	// flood of requests does not flood stdout. Demo output, not an audit trail: requests over the
+	// limit leave no trace but a count. Not thread safe: the caller serialises.
 	class DevPrintWindow {
 		public:
 			static constexpr uint32_t kMaxPerWindow = 20;

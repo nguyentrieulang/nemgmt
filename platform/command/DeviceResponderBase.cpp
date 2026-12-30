@@ -55,7 +55,7 @@ namespace CCCommand {
 		// One window for all responders, whatever worker they run on. The lock is released before
 		// anything is printed.
 		bool allowDevPrint(uint64_t& skipped) {
-			static const std::unique_ptr<CCLock::ILock> lock(CCLock::LockFactory::createLock(STD_MUTEX_LOCK));
+			static CCLock::ILock* const lock = CCLock::LockFactory::createLock(STD_MUTEX_LOCK);   // never destroyed: workers use it
 			static DevPrintWindow window;
 			CCLock::LockGuard guard(*lock);
 			return window.allow(std::chrono::steady_clock::now(), skipped);
