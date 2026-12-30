@@ -8,7 +8,7 @@
 #include <memory>
 #include <string>
 #include "../include/app_log_config.h"
-#include "ccplatform.h"
+#include "nemgmt.h"
 #include "command/FwUpdateCommand.h"
 #include "command/GetDeviceInfoCommand.h"
 #include "command/HeartbeatCommand.h"

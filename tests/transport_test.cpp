@@ -212,7 +212,7 @@ TEST(fifo_send_without_reader_fails) {
     auto ep = CCTransport::createFifoEndpoint(path);
     REQUIRE(ep->open(noRx));
     uint8_t msg[4] = {1, 2, 3, 4};
-    CHECK(ep->sendTo(msg, 4, CCTransport::fifoAddress("/tmp/ccplatform-khong-ton-tai")) == -1);
+    CHECK(ep->sendTo(msg, 4, CCTransport::fifoAddress("/tmp/nemgmt-khong-ton-tai")) == -1);
     CHECK(ep->sendTo(msg, 4, 0) == -1);
     CHECK(ep->sendTo(msg, 4, 0xFFFFFFFFull) == -1);   // never registered
     // A FIFO that exists but has nobody reading it.

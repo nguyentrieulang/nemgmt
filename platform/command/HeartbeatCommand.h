@@ -1,5 +1,5 @@
-#ifndef HEARTBEAT_COMMAND_H_CCPLATFORM
-#define HEARTBEAT_COMMAND_H_CCPLATFORM
+#ifndef HEARTBEAT_COMMAND_H_NEMGMT
+#define HEARTBEAT_COMMAND_H_NEMGMT
 #include <stdint.h>
 #include "CommandTypes.h"
 #include "ICommand.h"

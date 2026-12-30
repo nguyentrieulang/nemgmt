@@ -1,5 +1,5 @@
-#ifndef FIRMWARE_UPDATE_SESSION_H_CCPLATFORM
-#define FIRMWARE_UPDATE_SESSION_H_CCPLATFORM
+#ifndef FIRMWARE_UPDATE_SESSION_H_NEMGMT
+#define FIRMWARE_UPDATE_SESSION_H_NEMGMT
 #include <stddef.h>
 #include <stdint.h>
 #include <chrono>

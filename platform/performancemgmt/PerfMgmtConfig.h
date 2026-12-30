@@ -1,5 +1,5 @@
-#ifndef PERF_MGMT_CONFIG_H_CCPLATFORM
-#define PERF_MGMT_CONFIG_H_CCPLATFORM
+#ifndef PERF_MGMT_CONFIG_H_NEMGMT
+#define PERF_MGMT_CONFIG_H_NEMGMT
 #include <memory>
 #include <stdint.h>
 #include <vector>

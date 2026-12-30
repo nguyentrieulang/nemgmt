@@ -1,5 +1,5 @@
-#ifndef PEERMGMT_H_CCPLATFORM
-#define PEERMGMT_H_CCPLATFORM
+#ifndef PEERMGMT_H_NEMGMT
+#define PEERMGMT_H_NEMGMT
 #include "RemotePeerMgmt.h"
 
 namespace CCPeer {

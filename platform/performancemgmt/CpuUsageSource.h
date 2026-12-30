@@ -1,5 +1,5 @@
-#ifndef CPU_USAGE_SOURCE_H_CCPLATFORM
-#define CPU_USAGE_SOURCE_H_CCPLATFORM
+#ifndef CPU_USAGE_SOURCE_H_NEMGMT
+#define CPU_USAGE_SOURCE_H_NEMGMT
 #include <stdint.h>
 #include <string>
 #include <vector>

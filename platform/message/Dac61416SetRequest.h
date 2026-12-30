@@ -1,5 +1,5 @@
-#ifndef DAC61416_SET_REQUEST_H_CCPLATFORM
-#define DAC61416_SET_REQUEST_H_CCPLATFORM
+#ifndef DAC61416_SET_REQUEST_H_NEMGMT
+#define DAC61416_SET_REQUEST_H_NEMGMT
 #include <stdint.h>
 #include "DeviceRequest.h"
 

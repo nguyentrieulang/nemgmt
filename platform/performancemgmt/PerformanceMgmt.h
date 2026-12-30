@@ -1,5 +1,5 @@
-#ifndef PERFORMANCE_MGMT_H_CCPLATFORM
-#define PERFORMANCE_MGMT_H_CCPLATFORM
+#ifndef PERFORMANCE_MGMT_H_NEMGMT
+#define PERFORMANCE_MGMT_H_NEMGMT
 #include <memory>
 #include <vector>
 

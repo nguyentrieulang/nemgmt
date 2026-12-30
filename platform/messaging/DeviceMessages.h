@@ -1,5 +1,5 @@
-#ifndef DEVICE_MESSAGES_H_CCPLATFORM
-#define DEVICE_MESSAGES_H_CCPLATFORM
+#ifndef DEVICE_MESSAGES_H_NEMGMT
+#define DEVICE_MESSAGES_H_NEMGMT
 
 namespace CCMessaging {
 	// Registers a factory for each of the 30 device MsgIDs (MessageRouter::registerMessage).

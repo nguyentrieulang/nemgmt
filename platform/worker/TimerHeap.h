@@ -1,5 +1,5 @@
-#ifndef TIMER_HEAP_H_CCPLATFORM
-#define TIMER_HEAP_H_CCPLATFORM
+#ifndef TIMER_HEAP_H_NEMGMT
+#define TIMER_HEAP_H_NEMGMT
 #include <stdint.h>
 #include <chrono>
 #include <queue>

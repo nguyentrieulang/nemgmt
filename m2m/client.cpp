@@ -4,7 +4,7 @@
 #include <unistd.h>
 #include <atomic>
 #include "../include/app_log_config.h"
-#include "ccplatform.h"
+#include "nemgmt.h"
 #include "command/HeartbeatCommand.h"
 #include "command/SampleRequestCommand.h"
 #include "message/sample_msg.h"

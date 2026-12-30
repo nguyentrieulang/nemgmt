@@ -1,5 +1,5 @@
-#ifndef PERF_QUERY_COMMAND_H_CCPLATFORM
-#define PERF_QUERY_COMMAND_H_CCPLATFORM
+#ifndef PERF_QUERY_COMMAND_H_NEMGMT
+#define PERF_QUERY_COMMAND_H_NEMGMT
 #include <stdint.h>
 #include "ICommand.h"
 

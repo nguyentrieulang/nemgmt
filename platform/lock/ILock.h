@@ -1,5 +1,5 @@
-#ifndef ILOCK_H_CCPLATFORM
-#define ILOCK_H_CCPLATFORM
+#ifndef ILOCK_H_NEMGMT
+#define ILOCK_H_NEMGMT
 #include <chrono>
 
 

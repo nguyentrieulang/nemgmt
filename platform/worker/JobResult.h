@@ -1,5 +1,5 @@
-#ifndef JOB_RESULT_H_CCPLATFORM
-#define JOB_RESULT_H_CCPLATFORM
+#ifndef JOB_RESULT_H_NEMGMT
+#define JOB_RESULT_H_NEMGMT
 #include <functional>
 #include <memory>
 #include <string>

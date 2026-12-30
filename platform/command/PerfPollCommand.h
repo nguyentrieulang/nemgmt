@@ -1,5 +1,5 @@
-#ifndef PERF_POLL_COMMAND_H_CCPLATFORM
-#define PERF_POLL_COMMAND_H_CCPLATFORM
+#ifndef PERF_POLL_COMMAND_H_NEMGMT
+#define PERF_POLL_COMMAND_H_NEMGMT
 #include <stdint.h>
 #include <functional>
 #include <vector>

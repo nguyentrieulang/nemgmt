@@ -1,5 +1,5 @@
-#ifndef FW_UPDATE_COMMAND_H_CCPLATFORM
-#define FW_UPDATE_COMMAND_H_CCPLATFORM
+#ifndef FW_UPDATE_COMMAND_H_NEMGMT
+#define FW_UPDATE_COMMAND_H_NEMGMT
 #include <stdint.h>
 #include <chrono>
 #include <functional>

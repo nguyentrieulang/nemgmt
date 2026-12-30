@@ -1,5 +1,5 @@
-#ifndef DEVICE_RESPONDER_BASE_H_CCPLATFORM
-#define DEVICE_RESPONDER_BASE_H_CCPLATFORM
+#ifndef DEVICE_RESPONDER_BASE_H_NEMGMT
+#define DEVICE_RESPONDER_BASE_H_NEMGMT
 #include <stddef.h>
 #include <stdint.h>
 #include <string>

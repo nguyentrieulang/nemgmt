@@ -1,5 +1,5 @@
-#ifndef WORKER_H_CCPLATFORM
-#define WORKER_H_CCPLATFORM
+#ifndef WORKER_H_NEMGMT
+#define WORKER_H_NEMGMT
 #include <stdint.h>
 #include <atomic>
 #include <chrono>

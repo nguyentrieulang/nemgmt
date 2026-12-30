@@ -1,5 +1,5 @@
-#ifndef FIFO_ENDPOINT_H_CCPLATFORM
-#define FIFO_ENDPOINT_H_CCPLATFORM
+#ifndef FIFO_ENDPOINT_H_NEMGMT
+#define FIFO_ENDPOINT_H_NEMGMT
 #include <memory>
 #include <string>
 #include <vector>

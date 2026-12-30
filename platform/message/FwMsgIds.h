@@ -1,5 +1,5 @@
-#ifndef FW_MSG_IDS_H_CCPLATFORM
-#define FW_MSG_IDS_H_CCPLATFORM
+#ifndef FW_MSG_IDS_H_NEMGMT
+#define FW_MSG_IDS_H_NEMGMT
 #include <stddef.h>
 #include <stdint.h>
 #include "IMessage.h"

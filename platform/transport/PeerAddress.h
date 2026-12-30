@@ -1,5 +1,5 @@
-#ifndef PEER_ADDRESS_H_CCPLATFORM
-#define PEER_ADDRESS_H_CCPLATFORM
+#ifndef PEER_ADDRESS_H_NEMGMT
+#define PEER_ADDRESS_H_NEMGMT
 #include <stdint.h>
 #include <string>
 

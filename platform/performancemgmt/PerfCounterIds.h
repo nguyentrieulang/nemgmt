@@ -1,5 +1,5 @@
-#ifndef PERF_COUNTER_IDS_H_CCPLATFORM
-#define PERF_COUNTER_IDS_H_CCPLATFORM
+#ifndef PERF_COUNTER_IDS_H_NEMGMT
+#define PERF_COUNTER_IDS_H_NEMGMT
 #include <stddef.h>
 #include <stdint.h>
 

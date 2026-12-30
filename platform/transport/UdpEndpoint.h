@@ -1,5 +1,5 @@
-#ifndef UDP_ENDPOINT_H_CCPLATFORM
-#define UDP_ENDPOINT_H_CCPLATFORM
+#ifndef UDP_ENDPOINT_H_NEMGMT
+#define UDP_ENDPOINT_H_NEMGMT
 #include <memory>
 #include <string>
 #include "../lock/ILock.h"

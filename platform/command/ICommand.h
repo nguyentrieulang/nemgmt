@@ -1,5 +1,5 @@
-#ifndef ICOMMAND_H_CCPLATFORM
-#define ICOMMAND_H_CCPLATFORM
+#ifndef ICOMMAND_H_NEMGMT
+#define ICOMMAND_H_NEMGMT
 #include <stdint.h>
 #include <memory>
 #include "CommandTypes.h"

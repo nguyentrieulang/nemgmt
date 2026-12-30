@@ -1,5 +1,5 @@
-#ifndef MANUAL_GPIO_MASK_RESPONDER_COMMAND_H_CCPLATFORM
-#define MANUAL_GPIO_MASK_RESPONDER_COMMAND_H_CCPLATFORM
+#ifndef MANUAL_GPIO_MASK_RESPONDER_COMMAND_H_NEMGMT
+#define MANUAL_GPIO_MASK_RESPONDER_COMMAND_H_NEMGMT
 #include "DeviceResponderBase.h"
 #include "../message/DeviceMsgIds.h"
 #include "../message/ManualGpioMaskRequest.h"

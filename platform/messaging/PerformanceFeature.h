@@ -1,5 +1,5 @@
-#ifndef PERFORMANCE_FEATURE_H_CCPLATFORM
-#define PERFORMANCE_FEATURE_H_CCPLATFORM
+#ifndef PERFORMANCE_FEATURE_H_NEMGMT
+#define PERFORMANCE_FEATURE_H_NEMGMT
 #include "FeatureLoad.h"
 #include "../performancemgmt/PerfMgmtConfig.h"
 

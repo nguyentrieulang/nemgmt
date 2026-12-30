@@ -1,5 +1,5 @@
-#ifndef FW_CLIENT_INI_H_CCPLATFORM
-#define FW_CLIENT_INI_H_CCPLATFORM
+#ifndef FW_CLIENT_INI_H_NEMGMT
+#define FW_CLIENT_INI_H_NEMGMT
 #include <string>
 #include "../command/FwUpdateCommand.h"
 

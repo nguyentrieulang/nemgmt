@@ -1,5 +1,5 @@
-#ifndef EVENT_H_CCPLATFORM
-#define EVENT_H_CCPLATFORM
+#ifndef EVENT_H_NEMGMT
+#define EVENT_H_NEMGMT
 #include <stdint.h>
 #include <functional>
 #include <memory>

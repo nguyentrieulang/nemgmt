@@ -1,5 +1,5 @@
-#ifndef CONTEXT_H_CCPLATFORM
-#define CONTEXT_H_CCPLATFORM
+#ifndef CONTEXT_H_NEMGMT
+#define CONTEXT_H_NEMGMT
 #include <stdint.h>
 #include <memory>
 #include "../command/CommandTypes.h"

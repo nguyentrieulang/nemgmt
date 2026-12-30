@@ -1,5 +1,5 @@
-#ifndef DEVICE_EMPTY_REQUEST_H_CCPLATFORM
-#define DEVICE_EMPTY_REQUEST_H_CCPLATFORM
+#ifndef DEVICE_EMPTY_REQUEST_H_NEMGMT
+#define DEVICE_EMPTY_REQUEST_H_NEMGMT
 #include <stdint.h>
 #include "DeviceRequest.h"
 

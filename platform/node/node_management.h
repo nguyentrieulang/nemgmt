@@ -1,5 +1,5 @@
-#ifndef NODE_MANAGEMENT_H_CCPLATFORM
-#define NODE_MANAGEMENT_H_CCPLATFORM
+#ifndef NODE_MANAGEMENT_H_NEMGMT
+#define NODE_MANAGEMENT_H_NEMGMT
 #include "../lock/ILock.h"
 #include "../thread/IThread.h"
 #include "Node.h"

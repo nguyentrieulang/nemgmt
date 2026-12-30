@@ -1,5 +1,5 @@
-#ifndef FW_RESPONDER_COMMANDS_H_CCPLATFORM
-#define FW_RESPONDER_COMMANDS_H_CCPLATFORM
+#ifndef FW_RESPONDER_COMMANDS_H_NEMGMT
+#define FW_RESPONDER_COMMANDS_H_NEMGMT
 #include <stddef.h>
 #include <stdint.h>
 #include <memory>

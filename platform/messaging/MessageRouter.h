@@ -1,5 +1,5 @@
-#ifndef MESSAGE_ROUTER_H_CCPLATFORM
-#define MESSAGE_ROUTER_H_CCPLATFORM
+#ifndef MESSAGE_ROUTER_H_NEMGMT
+#define MESSAGE_ROUTER_H_NEMGMT
 #include <stdint.h>
 #include <functional>
 #include <memory>

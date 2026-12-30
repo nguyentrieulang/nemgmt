@@ -1,5 +1,5 @@
-#ifndef BLOCKING_POOL_H_CCPLATFORM
-#define BLOCKING_POOL_H_CCPLATFORM
+#ifndef BLOCKING_POOL_H_NEMGMT
+#define BLOCKING_POOL_H_NEMGMT
 #include <stddef.h>
 #include <deque>
 #include <functional>

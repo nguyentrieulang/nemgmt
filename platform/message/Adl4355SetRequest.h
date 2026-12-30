@@ -1,5 +1,5 @@
-#ifndef ADL4355_SET_REQUEST_H_CCPLATFORM
-#define ADL4355_SET_REQUEST_H_CCPLATFORM
+#ifndef ADL4355_SET_REQUEST_H_NEMGMT
+#define ADL4355_SET_REQUEST_H_NEMGMT
 #include <stdint.h>
 #include "DeviceRequest.h"
 

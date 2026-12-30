@@ -1,5 +1,5 @@
-#ifndef NODE_H_CCPLATFORM
-#define NODE_H_CCPLATFORM 
+#ifndef NODE_H_NEMGMT
+#define NODE_H_NEMGMT 
 #include <stdint.h>
 #include "INode.h"
 

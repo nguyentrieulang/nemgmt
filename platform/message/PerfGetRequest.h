@@ -1,5 +1,5 @@
-#ifndef PERF_GET_REQUEST_H_CCPLATFORM
-#define PERF_GET_REQUEST_H_CCPLATFORM
+#ifndef PERF_GET_REQUEST_H_NEMGMT
+#define PERF_GET_REQUEST_H_NEMGMT
 #include <stdint.h>
 #include "IMessage.h"
 #include "PerfMsgIds.h"

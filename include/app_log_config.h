@@ -1,5 +1,5 @@
-#ifndef APP_LOG_CONFIG_H_CCPLATFORM
-#define APP_LOG_CONFIG_H_CCPLATFORM
+#ifndef APP_LOG_CONFIG_H_NEMGMT
+#define APP_LOG_CONFIG_H_NEMGMT
 #include <exception>
 #include <fstream>
 #include <string>

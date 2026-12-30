@@ -1,5 +1,5 @@
-#ifndef STDOUT_LOG_H_CCPLATFORM
-#define STDOUT_LOG_H_CCPLATFORM
+#ifndef STDOUT_LOG_H_NEMGMT
+#define STDOUT_LOG_H_NEMGMT
 #include <atomic>
 #include "ILog.h"
 

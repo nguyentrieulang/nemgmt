@@ -1,5 +1,5 @@
-#ifndef DEVICE_MSG_CODEC_H_CCPLATFORM
-#define DEVICE_MSG_CODEC_H_CCPLATFORM
+#ifndef DEVICE_MSG_CODEC_H_NEMGMT
+#define DEVICE_MSG_CODEC_H_NEMGMT
 #include <stdint.h>
 #include <string.h>
 #include <arpa/inet.h>

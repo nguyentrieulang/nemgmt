@@ -1,5 +1,5 @@
-#ifndef LOG_RATE_LIMIT_H_CCPLATFORM
-#define LOG_RATE_LIMIT_H_CCPLATFORM
+#ifndef LOG_RATE_LIMIT_H_NEMGMT
+#define LOG_RATE_LIMIT_H_NEMGMT
 #include <stdint.h>
 #include <chrono>
 

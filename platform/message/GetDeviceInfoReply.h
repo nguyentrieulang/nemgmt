@@ -1,5 +1,5 @@
-#ifndef GET_DEVICE_INFO_REPLY_H_CCPLATFORM
-#define GET_DEVICE_INFO_REPLY_H_CCPLATFORM
+#ifndef GET_DEVICE_INFO_REPLY_H_NEMGMT
+#define GET_DEVICE_INFO_REPLY_H_NEMGMT
 #include <string>
 #include "IMessage.h"
 #include "PeerMsgIds.h"

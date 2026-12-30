@@ -1,5 +1,5 @@
-#ifndef REMOTEPEERMGMT_H_CCPLATFORM
-#define REMOTEPEERMGMT_H_CCPLATFORM
+#ifndef REMOTEPEERMGMT_H_NEMGMT
+#define REMOTEPEERMGMT_H_NEMGMT
 #include <stddef.h>
 #include <stdint.h>
 #include <chrono>

@@ -1,5 +1,5 @@
-#ifndef INI_SECTION_H_CCPLATFORM
-#define INI_SECTION_H_CCPLATFORM
+#ifndef INI_SECTION_H_NEMGMT
+#define INI_SECTION_H_NEMGMT
 #include <sys/stat.h>
 #include <stddef.h>
 #include <exception>

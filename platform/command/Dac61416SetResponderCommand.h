@@ -1,5 +1,5 @@
-#ifndef DAC61416_SET_RESPONDER_COMMAND_H_CCPLATFORM
-#define DAC61416_SET_RESPONDER_COMMAND_H_CCPLATFORM
+#ifndef DAC61416_SET_RESPONDER_COMMAND_H_NEMGMT
+#define DAC61416_SET_RESPONDER_COMMAND_H_NEMGMT
 #include "DeviceResponderBase.h"
 #include "../message/DeviceMsgIds.h"
 #include "../message/Dac61416SetRequest.h"

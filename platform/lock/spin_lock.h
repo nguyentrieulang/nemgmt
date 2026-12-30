@@ -1,5 +1,5 @@
-#ifndef SPINX_LOCK_H_CCPLATFORM
-#define SPINX_LOCK_H_CCPLATFORM
+#ifndef SPINX_LOCK_H_NEMGMT
+#define SPINX_LOCK_H_NEMGMT
 #include <pthread.h>
 #include "ILock.h"
 

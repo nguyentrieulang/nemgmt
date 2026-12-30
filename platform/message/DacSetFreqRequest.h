@@ -1,5 +1,5 @@
-#ifndef DAC_SET_FREQ_REQUEST_H_CCPLATFORM
-#define DAC_SET_FREQ_REQUEST_H_CCPLATFORM
+#ifndef DAC_SET_FREQ_REQUEST_H_NEMGMT
+#define DAC_SET_FREQ_REQUEST_H_NEMGMT
 #include <stdint.h>
 #include "DeviceRequest.h"
 

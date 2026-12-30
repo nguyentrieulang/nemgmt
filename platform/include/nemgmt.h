@@ -1,5 +1,5 @@
-#ifndef CCPLATFORM_H_CCPLATFORM
-#define CCPLATFORM_H_CCPLATFORM
+#ifndef NEMGMT_H_NEMGMT
+#define NEMGMT_H_NEMGMT
 #include "thread/IThread.h"
 #include "lock/ILock.h"
 #include "command/ICommand.h"

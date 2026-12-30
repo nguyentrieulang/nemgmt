@@ -1,5 +1,5 @@
-#ifndef MSG_NAMES_H_CCPLATFORM
-#define MSG_NAMES_H_CCPLATFORM
+#ifndef MSG_NAMES_H_NEMGMT
+#define MSG_NAMES_H_NEMGMT
 #include <stdint.h>
 #include "IMessage.h"
 

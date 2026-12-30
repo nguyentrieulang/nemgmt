@@ -1,4 +1,4 @@
-// The only translation unit of ccplatform that includes spdlog. Callers only put the line in a
+// The only translation unit of nemgmt that includes spdlog. Callers only put the line in a
 // bounded queue; one spdlog thread (async_logger + thread_pool) drives the single threaded sinks.
 // A full queue drops the new line and counts it: LogPrint never waits for stdout or the disk.
 #define SPDLOG_PREVENT_CHILD_FD

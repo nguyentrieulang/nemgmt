@@ -1,4 +1,4 @@
-#ifndef COMMAND_H_CCPLATFORM
-#define COMMAND_H_CCPLATFORM
+#ifndef COMMAND_H_NEMGMT
+#define COMMAND_H_NEMGMT
 #include "SampleCommand.h"
 #endif

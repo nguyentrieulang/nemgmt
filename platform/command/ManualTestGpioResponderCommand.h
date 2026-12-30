@@ -1,5 +1,5 @@
-#ifndef MANUAL_TEST_GPIO_RESPONDER_COMMAND_H_CCPLATFORM
-#define MANUAL_TEST_GPIO_RESPONDER_COMMAND_H_CCPLATFORM
+#ifndef MANUAL_TEST_GPIO_RESPONDER_COMMAND_H_NEMGMT
+#define MANUAL_TEST_GPIO_RESPONDER_COMMAND_H_NEMGMT
 #include "DeviceResponderBase.h"
 #include "../message/DeviceMsgIds.h"
 #include "../message/ManualTestGpioRequest.h"

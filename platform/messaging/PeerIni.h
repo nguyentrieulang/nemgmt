@@ -1,5 +1,5 @@
-#ifndef PEER_INI_H_CCPLATFORM
-#define PEER_INI_H_CCPLATFORM
+#ifndef PEER_INI_H_NEMGMT
+#define PEER_INI_H_NEMGMT
 #include <string>
 #include "PeerFeature.h"
 

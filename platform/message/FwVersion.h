@@ -1,5 +1,5 @@
-#ifndef FW_VERSION_H_CCPLATFORM
-#define FW_VERSION_H_CCPLATFORM
+#ifndef FW_VERSION_H_NEMGMT
+#define FW_VERSION_H_NEMGMT
 #include <stddef.h>
 #include <stdint.h>
 #include <string>

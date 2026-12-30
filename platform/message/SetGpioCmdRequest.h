@@ -1,5 +1,5 @@
-#ifndef SET_GPIO_CMD_REQUEST_H_CCPLATFORM
-#define SET_GPIO_CMD_REQUEST_H_CCPLATFORM
+#ifndef SET_GPIO_CMD_REQUEST_H_NEMGMT
+#define SET_GPIO_CMD_REQUEST_H_NEMGMT
 #include <stdint.h>
 #include "DeviceRequest.h"
 

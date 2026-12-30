@@ -6,7 +6,7 @@
 #include <memory>
 #include <utility>
 #include "../include/app_log_config.h"
-#include "ccplatform.h"
+#include "nemgmt.h"
 #include "command/SampleResponderCommand.h"
 #include "firmwaremgmt/FirmwareMgmt.h"
 #include "log/ILog.h"

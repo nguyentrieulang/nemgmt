@@ -1,5 +1,5 @@
-#ifndef SPD_LOG_H_CCPLATFORM
-#define SPD_LOG_H_CCPLATFORM
+#ifndef SPD_LOG_H_NEMGMT
+#define SPD_LOG_H_NEMGMT
 #include <memory>
 #include <string>
 #include "ILog.h"

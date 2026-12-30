@@ -1,5 +1,5 @@
-#ifndef CRC32_H_CCPLATFORM
-#define CRC32_H_CCPLATFORM
+#ifndef CRC32_H_NEMGMT
+#define CRC32_H_NEMGMT
 #include <stddef.h>
 #include <stdint.h>
 

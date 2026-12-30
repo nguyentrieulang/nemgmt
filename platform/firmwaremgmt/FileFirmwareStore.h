@@ -1,5 +1,5 @@
-#ifndef FILE_FIRMWARE_STORE_H_CCPLATFORM
-#define FILE_FIRMWARE_STORE_H_CCPLATFORM
+#ifndef FILE_FIRMWARE_STORE_H_NEMGMT
+#define FILE_FIRMWARE_STORE_H_NEMGMT
 #include <stddef.h>
 #include <stdint.h>
 #include <atomic>

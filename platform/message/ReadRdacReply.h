@@ -1,5 +1,5 @@
-#ifndef READ_RDAC_REPLY_H_CCPLATFORM
-#define READ_RDAC_REPLY_H_CCPLATFORM
+#ifndef READ_RDAC_REPLY_H_NEMGMT
+#define READ_RDAC_REPLY_H_NEMGMT
 #include <stdint.h>
 #include "DeviceReply.h"
 

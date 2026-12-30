@@ -1,7 +1,7 @@
 -include $(ROOT_DIR)/Makefile.inc
 include platform.inc
 SUBDIRS=thread utils log lock command worker message transport messaging node state performancemgmt peermgmt firmwaremgmt json ini 
-LIB_NAME=libccplatform.a
+LIB_NAME=libnemgmt.a
 RM=rm
 
 all: check_env $(LIB_NAME) 

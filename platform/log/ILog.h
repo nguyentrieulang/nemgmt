@@ -1,5 +1,5 @@
-#ifndef ILOG_H_CCPLATFORM
-#define ILOG_H_CCPLATFORM
+#ifndef ILOG_H_NEMGMT
+#define ILOG_H_NEMGMT
 #include <stddef.h>
 #include <stdint.h>
 #include <stdio.h>

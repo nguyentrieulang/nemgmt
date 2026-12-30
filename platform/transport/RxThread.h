@@ -1,5 +1,5 @@
-#ifndef RX_THREAD_H_CCPLATFORM
-#define RX_THREAD_H_CCPLATFORM
+#ifndef RX_THREAD_H_NEMGMT
+#define RX_THREAD_H_NEMGMT
 #include <atomic>
 #include <functional>
 #include <memory>

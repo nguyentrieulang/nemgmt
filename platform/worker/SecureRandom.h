@@ -1,5 +1,5 @@
-#ifndef SECURE_RANDOM_H_CCPLATFORM
-#define SECURE_RANDOM_H_CCPLATFORM
+#ifndef SECURE_RANDOM_H_NEMGMT
+#define SECURE_RANDOM_H_NEMGMT
 #include <stdint.h>
 
 namespace CCWorker {

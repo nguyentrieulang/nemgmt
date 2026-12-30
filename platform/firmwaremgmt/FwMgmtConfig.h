@@ -1,5 +1,5 @@
-#ifndef FW_MGMT_CONFIG_H_CCPLATFORM
-#define FW_MGMT_CONFIG_H_CCPLATFORM
+#ifndef FW_MGMT_CONFIG_H_NEMGMT
+#define FW_MGMT_CONFIG_H_NEMGMT
 #include <stdint.h>
 #include <functional>
 #include <memory>

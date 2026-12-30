@@ -1,5 +1,5 @@
-#ifndef READ_GPIO_REPLY_H_CCPLATFORM
-#define READ_GPIO_REPLY_H_CCPLATFORM
+#ifndef READ_GPIO_REPLY_H_NEMGMT
+#define READ_GPIO_REPLY_H_NEMGMT
 #include <stdint.h>
 #include <stddef.h>
 #include <vector>

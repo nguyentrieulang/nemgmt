@@ -1,5 +1,5 @@
-#ifndef MUTEX_LOCK_H_CCPLATFORM
-#define MUTEX_LOCK_H_CCPLATFORM
+#ifndef MUTEX_LOCK_H_NEMGMT
+#define MUTEX_LOCK_H_NEMGMT
 #include <pthread.h>
 #include "ILock.h"
 

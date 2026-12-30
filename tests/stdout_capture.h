@@ -1,5 +1,5 @@
-#ifndef STDOUT_CAPTURE_H_CCPLATFORM
-#define STDOUT_CAPTURE_H_CCPLATFORM
+#ifndef STDOUT_CAPTURE_H_NEMGMT
+#define STDOUT_CAPTURE_H_NEMGMT
 #include <stdio.h>
 #include <unistd.h>
 #include <string>

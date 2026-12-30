@@ -1,5 +1,5 @@
-#ifndef ICOUNTER_SOURCE_H_CCPLATFORM
-#define ICOUNTER_SOURCE_H_CCPLATFORM
+#ifndef ICOUNTER_SOURCE_H_NEMGMT
+#define ICOUNTER_SOURCE_H_NEMGMT
 #include <stdint.h>
 #include <vector>
 

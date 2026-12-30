@@ -1,5 +1,5 @@
-#ifndef PEER_MSG_IDS_H_CCPLATFORM
-#define PEER_MSG_IDS_H_CCPLATFORM
+#ifndef PEER_MSG_IDS_H_NEMGMT
+#define PEER_MSG_IDS_H_NEMGMT
 #include <stdint.h>
 #include "IMessage.h"
 

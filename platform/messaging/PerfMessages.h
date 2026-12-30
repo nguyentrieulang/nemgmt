@@ -1,5 +1,5 @@
-#ifndef PERF_MESSAGES_H_CCPLATFORM
-#define PERF_MESSAGES_H_CCPLATFORM
+#ifndef PERF_MESSAGES_H_NEMGMT
+#define PERF_MESSAGES_H_NEMGMT
 
 namespace CCMessaging {
 	// Registers the factories of PERF_GET and its reply (both sides need them). Call after

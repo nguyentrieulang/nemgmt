@@ -1,5 +1,5 @@
-#ifndef DEVICE_REQUESTS_H_CCPLATFORM
-#define DEVICE_REQUESTS_H_CCPLATFORM
+#ifndef DEVICE_REQUESTS_H_NEMGMT
+#define DEVICE_REQUESTS_H_NEMGMT
 // Umbrella header: one include for every device request class (each lives in its own file).
 #include "DeviceEmptyRequest.h"
 #include "GpioTiming.h"

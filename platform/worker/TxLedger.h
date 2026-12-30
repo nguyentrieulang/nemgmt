@@ -1,5 +1,5 @@
-#ifndef TX_LEDGER_H_CCPLATFORM
-#define TX_LEDGER_H_CCPLATFORM
+#ifndef TX_LEDGER_H_NEMGMT
+#define TX_LEDGER_H_NEMGMT
 #include <stddef.h>
 #include <stdint.h>
 #include <unordered_map>

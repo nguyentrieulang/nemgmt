@@ -1,5 +1,5 @@
-#ifndef SET_GPIO_CMD_RESPONDER_COMMAND_H_CCPLATFORM
-#define SET_GPIO_CMD_RESPONDER_COMMAND_H_CCPLATFORM
+#ifndef SET_GPIO_CMD_RESPONDER_COMMAND_H_NEMGMT
+#define SET_GPIO_CMD_RESPONDER_COMMAND_H_NEMGMT
 #include "DeviceResponderBase.h"
 #include "../message/DeviceMsgIds.h"
 #include "../message/SetGpioCmdRequest.h"

@@ -1,5 +1,5 @@
-#ifndef FW_MESSAGES_H_CCPLATFORM
-#define FW_MESSAGES_H_CCPLATFORM
+#ifndef FW_MESSAGES_H_NEMGMT
+#define FW_MESSAGES_H_NEMGMT
 #include <stddef.h>
 #include <stdint.h>
 #include <vector>

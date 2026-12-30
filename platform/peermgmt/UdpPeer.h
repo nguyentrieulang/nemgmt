@@ -1,5 +1,5 @@
-#ifndef UDPPEER_H_CCPLATFORM
-#define UDPPEER_H_CCPLATFORM
+#ifndef UDPPEER_H_NEMGMT
+#define UDPPEER_H_NEMGMT
 #include "IPeer.h"
 
 namespace CCPeer {

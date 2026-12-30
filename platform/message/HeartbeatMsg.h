@@ -1,5 +1,5 @@
-#ifndef HEARTBEAT_MSG_H_CCPLATFORM
-#define HEARTBEAT_MSG_H_CCPLATFORM
+#ifndef HEARTBEAT_MSG_H_NEMGMT
+#define HEARTBEAT_MSG_H_NEMGMT
 #include <stdint.h>
 #include "IMessage.h"
 

@@ -1,5 +1,5 @@
-#ifndef FIRMWARE_MGMT_H_CCPLATFORM
-#define FIRMWARE_MGMT_H_CCPLATFORM
+#ifndef FIRMWARE_MGMT_H_NEMGMT
+#define FIRMWARE_MGMT_H_NEMGMT
 #include <stddef.h>
 #include <stdint.h>
 #include <memory>

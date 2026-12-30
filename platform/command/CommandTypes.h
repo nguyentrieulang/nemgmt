@@ -1,5 +1,5 @@
-#ifndef COMMANDTYPES_H_CCPLATFORM
-#define COMMANDTYPES_H_CCPLATFORM
+#ifndef COMMANDTYPES_H_NEMGMT
+#define COMMANDTYPES_H_NEMGMT
 #include <stdint.h>
 
 // Return values of ICommand callbacks. Any value other than CMD_STOP keeps the command alive.

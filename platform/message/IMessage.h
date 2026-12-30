@@ -1,5 +1,5 @@
-#ifndef IMESSAGE_H_CCPLATFORM
-#define IMESSAGE_H_CCPLATFORM
+#ifndef IMESSAGE_H_NEMGMT
+#define IMESSAGE_H_NEMGMT
 #include <stdint.h>
 #include <arpa/inet.h>
 #include <stddef.h>   // offsetof

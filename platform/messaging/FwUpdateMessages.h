@@ -1,5 +1,5 @@
-#ifndef FW_UPDATE_MESSAGES_H_CCPLATFORM
-#define FW_UPDATE_MESSAGES_H_CCPLATFORM
+#ifndef FW_UPDATE_MESSAGES_H_NEMGMT
+#define FW_UPDATE_MESSAGES_H_NEMGMT
 #include <stdint.h>
 #include <functional>
 #include "../message/FwMsgIds.h"

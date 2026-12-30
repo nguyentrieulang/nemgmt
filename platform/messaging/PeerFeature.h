@@ -1,5 +1,5 @@
-#ifndef PEER_FEATURE_H_CCPLATFORM
-#define PEER_FEATURE_H_CCPLATFORM
+#ifndef PEER_FEATURE_H_NEMGMT
+#define PEER_FEATURE_H_NEMGMT
 #include <stdint.h>
 #include "FeatureLoad.h"
 #include "../peermgmt/RemotePeerMgmt.h"

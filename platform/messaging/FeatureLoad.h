@@ -1,5 +1,5 @@
-#ifndef FEATURE_LOAD_H_CCPLATFORM
-#define FEATURE_LOAD_H_CCPLATFORM
+#ifndef FEATURE_LOAD_H_NEMGMT
+#define FEATURE_LOAD_H_NEMGMT
 #include <stdint.h>
 
 namespace CCMessaging {

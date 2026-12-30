@@ -1,5 +1,5 @@
-#ifndef IENDPOINT_H_CCPLATFORM
-#define IENDPOINT_H_CCPLATFORM
+#ifndef IENDPOINT_H_NEMGMT
+#define IENDPOINT_H_NEMGMT
 #include <stdint.h>
 #include <functional>
 #include <memory>

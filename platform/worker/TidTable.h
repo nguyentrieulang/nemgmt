@@ -1,5 +1,5 @@
-#ifndef TID_TABLE_H_CCPLATFORM
-#define TID_TABLE_H_CCPLATFORM
+#ifndef TID_TABLE_H_NEMGMT
+#define TID_TABLE_H_NEMGMT
 #include <stddef.h>
 #include <stdint.h>
 #include <optional>

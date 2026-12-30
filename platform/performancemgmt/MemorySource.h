@@ -1,5 +1,5 @@
-#ifndef MEMORY_SOURCE_H_CCPLATFORM
-#define MEMORY_SOURCE_H_CCPLATFORM
+#ifndef MEMORY_SOURCE_H_NEMGMT
+#define MEMORY_SOURCE_H_NEMGMT
 #include <stdint.h>
 #include <string>
 #include <vector>

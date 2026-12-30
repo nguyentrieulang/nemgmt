@@ -1,5 +1,5 @@
-#ifndef GPIO_TIMING_H_CCPLATFORM
-#define GPIO_TIMING_H_CCPLATFORM
+#ifndef GPIO_TIMING_H_NEMGMT
+#define GPIO_TIMING_H_NEMGMT
 #include <stdint.h>
 #include "DeviceMsgCodec.h"
 

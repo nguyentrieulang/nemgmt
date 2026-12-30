@@ -1,5 +1,5 @@
-#ifndef READ_FLASH_ID_REPLY_H_CCPLATFORM
-#define READ_FLASH_ID_REPLY_H_CCPLATFORM
+#ifndef READ_FLASH_ID_REPLY_H_NEMGMT
+#define READ_FLASH_ID_REPLY_H_NEMGMT
 #include <stdint.h>
 #include "DeviceReply.h"
 

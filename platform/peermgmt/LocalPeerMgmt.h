@@ -1,5 +1,5 @@
-#ifndef LOCALPEERMGMT_H_CCPLATFORM
-#define LOCALPEERMGMT_H_CCPLATFORM
+#ifndef LOCALPEERMGMT_H_NEMGMT
+#define LOCALPEERMGMT_H_NEMGMT
 #include <stdint.h>
 
 namespace CCPeer {

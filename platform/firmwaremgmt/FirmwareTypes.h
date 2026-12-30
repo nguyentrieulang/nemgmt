@@ -1,5 +1,5 @@
-#ifndef FIRMWARE_TYPES_H_CCPLATFORM
-#define FIRMWARE_TYPES_H_CCPLATFORM
+#ifndef FIRMWARE_TYPES_H_NEMGMT
+#define FIRMWARE_TYPES_H_NEMGMT
 #include <stdint.h>
 #include <atomic>
 #include <memory>

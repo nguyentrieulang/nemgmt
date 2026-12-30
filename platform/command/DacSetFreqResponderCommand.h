@@ -1,5 +1,5 @@
-#ifndef DAC_SET_FREQ_RESPONDER_COMMAND_H_CCPLATFORM
-#define DAC_SET_FREQ_RESPONDER_COMMAND_H_CCPLATFORM
+#ifndef DAC_SET_FREQ_RESPONDER_COMMAND_H_NEMGMT
+#define DAC_SET_FREQ_RESPONDER_COMMAND_H_NEMGMT
 #include "DeviceResponderBase.h"
 #include "../message/DeviceMsgIds.h"
 #include "../message/DacSetFreqRequest.h"

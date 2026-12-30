@@ -1,4 +1,4 @@
-# ccplatform test suite. Build and run in WSL.
+# nemgmt test suite. Build and run in WSL.
 #
 #   make -j$(nproc) -C tests plain          build run_tests_plain (also: asan-bin, tsan-bin)
 #   make -j$(nproc) -C tests test           build and run (also: asan, tsan)
@@ -23,7 +23,7 @@ BASE := -std=c++17 -g -pthread -I../platform -I../platform/include
 COMMA := ,
 
 ifneq ($(filter /mnt/%,$(CURDIR)),)
-BUILD ?= $(HOME)/.cache/ccplatform/tests-build/$(subst /,_,$(patsubst /mnt/%,%,$(CURDIR)))
+BUILD ?= $(HOME)/.cache/nemgmt/tests-build/$(subst /,_,$(patsubst /mnt/%,%,$(CURDIR)))
 else
 BUILD ?= build
 endif

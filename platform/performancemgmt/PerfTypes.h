@@ -1,5 +1,5 @@
-#ifndef PERF_TYPES_H_CCPLATFORM
-#define PERF_TYPES_H_CCPLATFORM
+#ifndef PERF_TYPES_H_NEMGMT
+#define PERF_TYPES_H_NEMGMT
 #include <chrono>
 #include <stdint.h>
 #include <vector>

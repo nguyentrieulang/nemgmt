@@ -6,7 +6,7 @@
 
 DEPFLAGS = -MT $@ -MMD -MP -MF $(DEPDIR)/$*.d
 
-CXXFLAGS+=-lccplatform
+CXXFLAGS+=-lnemgmt
 LIBS+=-L$(ROOT_DIR)/lib/
 
 DEPDIR   = .deps

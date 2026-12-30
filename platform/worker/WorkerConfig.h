@@ -1,5 +1,5 @@
-#ifndef WORKER_CONFIG_H_CCPLATFORM
-#define WORKER_CONFIG_H_CCPLATFORM
+#ifndef WORKER_CONFIG_H_NEMGMT
+#define WORKER_CONFIG_H_NEMGMT
 #include <stddef.h>
 #include <stdint.h>
 #include <map>

@@ -1,5 +1,5 @@
-#ifndef PERFORMANCE_INI_H_CCPLATFORM
-#define PERFORMANCE_INI_H_CCPLATFORM
+#ifndef PERFORMANCE_INI_H_NEMGMT
+#define PERFORMANCE_INI_H_NEMGMT
 #include <stdint.h>
 #include <string>
 

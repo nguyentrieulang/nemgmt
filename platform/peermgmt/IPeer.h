@@ -1,5 +1,5 @@
-#ifndef IPEER_H_CCPLATFORM
-#define IPEER_H_CCPLATFORM
+#ifndef IPEER_H_NEMGMT
+#define IPEER_H_NEMGMT
 #include <stdint.h>
 #include <memory>
 #include <string>

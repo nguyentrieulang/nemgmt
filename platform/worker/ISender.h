@@ -1,5 +1,5 @@
-#ifndef ISENDER_H_CCPLATFORM
-#define ISENDER_H_CCPLATFORM
+#ifndef ISENDER_H_NEMGMT
+#define ISENDER_H_NEMGMT
 #include "../message/IMessage.h"
 #include "../peermgmt/IPeer.h"
 

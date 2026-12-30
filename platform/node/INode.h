@@ -1,5 +1,5 @@
-#ifndef INODE_H_CCPLATFORM
-#define INODE_H_CCPLATFORM
+#ifndef INODE_H_NEMGMT
+#define INODE_H_NEMGMT
 #include <stdint.h>
 
 typedef enum {

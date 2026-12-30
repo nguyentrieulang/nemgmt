@@ -1,5 +1,5 @@
-#ifndef READ_FLASH_ID_COMMAND_H_CCPLATFORM
-#define READ_FLASH_ID_COMMAND_H_CCPLATFORM
+#ifndef READ_FLASH_ID_COMMAND_H_NEMGMT
+#define READ_FLASH_ID_COMMAND_H_NEMGMT
 #include <functional>
 #include "ICommand.h"
 #include "../peermgmt/IPeer.h"

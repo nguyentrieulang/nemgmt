@@ -1,5 +1,5 @@
-#ifndef DEVICE_REQUEST_H_CCPLATFORM
-#define DEVICE_REQUEST_H_CCPLATFORM
+#ifndef DEVICE_REQUEST_H_NEMGMT
+#define DEVICE_REQUEST_H_NEMGMT
 #include <stdint.h>
 #include "IMessage.h"
 #include "DeviceMsgIds.h"

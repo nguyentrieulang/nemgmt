@@ -1,5 +1,5 @@
-#ifndef FIFOPEER_H_CCPLATFORM
-#define FIFOPEER_H_CCPLATFORM
+#ifndef FIFOPEER_H_NEMGMT
+#define FIFOPEER_H_NEMGMT
 #include "IPeer.h"
 
 namespace CCPeer {

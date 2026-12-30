@@ -1,5 +1,5 @@
-#ifndef DEVICE_COMMAND_TYPES_H_CCPLATFORM
-#define DEVICE_COMMAND_TYPES_H_CCPLATFORM
+#ifndef DEVICE_COMMAND_TYPES_H_NEMGMT
+#define DEVICE_COMMAND_TYPES_H_NEMGMT
 #include <stdint.h>
 #include "../message/DeviceReply.h"
 

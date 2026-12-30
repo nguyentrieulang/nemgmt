@@ -1,5 +1,5 @@
-#ifndef ADL4355_SET_RESPONDER_COMMAND_H_CCPLATFORM
-#define ADL4355_SET_RESPONDER_COMMAND_H_CCPLATFORM
+#ifndef ADL4355_SET_RESPONDER_COMMAND_H_NEMGMT
+#define ADL4355_SET_RESPONDER_COMMAND_H_NEMGMT
 #include "DeviceResponderBase.h"
 #include "../message/DeviceMsgIds.h"
 #include "../message/Adl4355SetRequest.h"

@@ -1,5 +1,5 @@
-#ifndef PEER_MESSAGES_H_CCPLATFORM
-#define PEER_MESSAGES_H_CCPLATFORM
+#ifndef PEER_MESSAGES_H_NEMGMT
+#define PEER_MESSAGES_H_NEMGMT
 
 namespace CCMessaging {
 	// Factories of heartbeat, getdeviceinfo and their replies. After MessageRouter::Init. Idempotent.

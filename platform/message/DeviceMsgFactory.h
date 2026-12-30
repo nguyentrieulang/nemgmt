@@ -1,5 +1,5 @@
-#ifndef DEVICE_MSG_FACTORY_H_CCPLATFORM
-#define DEVICE_MSG_FACTORY_H_CCPLATFORM
+#ifndef DEVICE_MSG_FACTORY_H_NEMGMT
+#define DEVICE_MSG_FACTORY_H_NEMGMT
 #include <stdint.h>
 #include <memory>
 #include "IMessage.h"

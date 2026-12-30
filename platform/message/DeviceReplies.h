@@ -1,5 +1,5 @@
-#ifndef DEVICE_REPLIES_H_CCPLATFORM
-#define DEVICE_REPLIES_H_CCPLATFORM
+#ifndef DEVICE_REPLIES_H_NEMGMT
+#define DEVICE_REPLIES_H_NEMGMT
 // Umbrella header: one include for every device reply class (each lives in its own file).
 #include "DeviceStatusReply.h"
 #include "ReadGpioReply.h"

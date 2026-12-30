@@ -1,5 +1,5 @@
-#ifndef PERF_GET_REPLY_H_CCPLATFORM
-#define PERF_GET_REPLY_H_CCPLATFORM
+#ifndef PERF_GET_REPLY_H_NEMGMT
+#define PERF_GET_REPLY_H_NEMGMT
 #include <stddef.h>
 #include <stdint.h>
 #include <vector>
