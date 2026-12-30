@@ -8,7 +8,8 @@
 #include "../message/PerfGetReply.h"
 
 namespace CCCommand {
-	enum class PerfPollResult : uint8_t { Ok, Timeout, SendFailed, BadReply };
+	// Cancelled: reported by PerfGetCommand only (shutdown).
+	enum class PerfPollResult : uint8_t { Ok, Timeout, SendFailed, BadReply, Cancelled };
 
 	// One answer of the server. Empty (all zero) unless the result is Ok.
 	struct PerfPollSample {
@@ -22,6 +23,10 @@ namespace CCCommand {
 		uint64_t periodMs = 60000;                    // 0: the default
 		uint64_t replyTimeoutMs = 2000;               // 0: the default; at most half of periodMs
 	};
+
+	// The values come from the network: drops the ones that cannot be true, so that the app can
+	// use what it gets (divide by ram_total, for one).
+	void dropImplausiblePerfValues(std::vector<CCMessage::PerfEntry>& values);
 
 	// Asks `to` for its counters right away and then every periodMs. Lives until shutdown.
 	class PerfPollCommand : public ICommand {

@@ -9,7 +9,8 @@ namespace CCCommand {
 		Timeout,                           // no reply within the timeout
 		SendFailed,                        // ctx.sendRequest returned 0
 		InvalidArgument,                   // request.isValid() was false: nothing was sent
-		BadReply                           // reply of an unexpected type or MsgID
+		BadReply,                          // reply of an unexpected type or MsgID
+		Cancelled                          // shutdown before a result
 	};
 
 	// Maps the STATUS byte of a decoded reply to a result.

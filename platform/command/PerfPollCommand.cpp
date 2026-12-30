@@ -12,23 +12,19 @@
 #include "../worker/worker.h"
 
 namespace CCCommand {
-	namespace {
-		// The values come from the network: drop the ones that cannot be true, so that the app can
-		// use what it gets (divide by ram_total, for one).
-		void dropImplausible(std::vector<CCMessage::PerfEntry>& values) {
-			using CCMessage::PerfEntry;
-			const PerfEntry* used = nullptr;
-			const PerfEntry* total = nullptr;
-			for (const PerfEntry& e : values) {
-				if (e.id == CCPerformance::kPerfRamUsed) used = &e;
-				if (e.id == CCPerformance::kPerfRamTotal) total = &e;
-			}
-			const bool badRam = total != nullptr && (total->value == 0 || (used != nullptr && used->value > total->value));
-			values.erase(std::remove_if(values.begin(), values.end(), [badRam](const PerfEntry& e) {
-				if (e.id == CCPerformance::kPerfCpuUsage) return e.value > 10000;
-				return badRam && (e.id == CCPerformance::kPerfRamUsed || e.id == CCPerformance::kPerfRamTotal);
-			}), values.end());
+	void dropImplausiblePerfValues(std::vector<CCMessage::PerfEntry>& values) {
+		using CCMessage::PerfEntry;
+		const PerfEntry* used = nullptr;
+		const PerfEntry* total = nullptr;
+		for (const PerfEntry& e : values) {
+			if (e.id == CCPerformance::kPerfRamUsed) used = &e;
+			if (e.id == CCPerformance::kPerfRamTotal) total = &e;
 		}
+		const bool badRam = total != nullptr && (total->value == 0 || (used != nullptr && used->value > total->value));
+		values.erase(std::remove_if(values.begin(), values.end(), [badRam](const PerfEntry& e) {
+			if (e.id == CCPerformance::kPerfCpuUsage) return e.value > 10000;
+			return badRam && (e.id == CCPerformance::kPerfRamUsed || e.id == CCPerformance::kPerfRamTotal);
+		}), values.end());
 	}
 
 	PerfPollCommand::PerfPollCommand(CCPeer::PeerPtr to, PerfPollConfig config, SampleCallback onSample)
@@ -92,7 +88,7 @@ namespace CCCommand {
 			sample.ageMs = rsp->ageMs();
 			sample.intervalMs = rsp->intervalMs();
 			sample.values = rsp->entries();
-			dropImplausible(sample.values);
+			dropImplausiblePerfValues(sample.values);
 			report(PerfPollResult::Ok, sample);
 		} catch (const std::exception& e) {
 			LogPrint(ERROR_LOG, "perf: cannot use the reply: %s", e.what());
