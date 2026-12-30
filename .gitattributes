@@ -1,0 +1,2 @@
+# BitBake recipes must keep LF line endings, also in a Windows checkout.
+*.bb text eol=lf

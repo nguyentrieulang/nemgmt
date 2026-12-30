@@ -10,7 +10,7 @@ nemgmt là dự án tách từ repo `ccplatform` ngày 30/12/2026 (thư viện l
 |---|---|
 | `platform/` | Thư viện lõi `libnemgmt.a`: `worker/ command/ thread/ lock/ log/ utils/ ini/ state/ node/` (lõi thực thi, hạ tầng), `peermgmt/ firmwaremgmt/ performancemgmt/` (module quản lý: giữ trạng thái và luật của từng chức năng) và `transport/ messaging/ message/ json/` (giao tiếp) |
 | `server/`, `client/` | App mẫu UDP |
-| `nemgmt.bb` | Recipe PetaLinux 2022.1 / Yocto, build chính cây nguồn chứa nó bằng `externalsrc` (chưa chạy qua bitbake) |
+| `nemgmt.bb` | Recipe PetaLinux 2022.1 / Yocto, build chính cây nguồn chứa nó bằng `externalsrc`: chép cả cây nguồn vào `project-spec/meta-user/recipes-apps/nemgmt/` rồi `petalinux-build -c nemgmt` (Lang build đạt trên server 30/12/2026, gcc 12.2, aarch64) |
 | `tests/` | Bộ test riêng: `make -C tests test / asan / tsan / apps-check` |
 | `docs/` | `ARCHITECTURE.md`, `DESIGN-*.md` (HLD), `LLD-*-stepN.md`, `BAO-CAO-*.md` (báo cáo bước, báo cáo review) |
 | `thirdparty/` | spdlog 1.17.0 (chỉ dùng header) — **không sửa** (cổng PO G4) |
