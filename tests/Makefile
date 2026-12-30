@@ -4,9 +4,9 @@
 #   make -j$(nproc) -C tests test           build and run (also: asan, tsan)
 #   make -C tests run CFG=plain T=<name>    build and run one test case (CFG: plain, asan, tsan)
 #   make -C tests api-header-check          the public headers as C99 and as C++17 (part of test)
-#   make -j$(nproc) -C tests demo           demo_server and demo_client
+#   make -j$(nproc) -C tests demo           demo_server, demo_client and demo_cmdline
 #   make -j$(nproc) -C tests app-run        run the demo apps as processes (CFG: plain, asan, tsan).
-#                                           Fixed UDP ports 3388/3399: not part of test, one at a time.
+#                                           Fixed UDP ports 3388/3399/3400: not part of test, one at a time.
 #
 # -j is not forced here.
 # test, asan and tsan may run at the same time: each gets its own block of 100 UDP ports
@@ -92,6 +92,13 @@ DEMO_FLAGS := $(BASE)
 
 DEMO_SERVER_SRCS := ../server/server.cpp
 DEMO_CLIENT_SRCS := ../client/client.cpp
+# The menu app: the public headers only, so no -I../platform.
+CMDLINE_SRCS  := $(wildcard ../cmdline/*.cpp)
+CMDLINE_FLAGS := -std=c++17 -g -pthread -I../include
+CMDLINE_OBJS  := $(addprefix $(B)/demo/,$(foreach s,$(CMDLINE_SRCS),$(call objname,$(s))))
+$(foreach s,$(CMDLINE_SRCS),$(eval $(B)/demo/$(call objname,$(s)): $(s) | $(B)/demo ; \
+	$$(CXX) $$(CMDLINE_FLAGS) -MMD -MP -c $$< -o $$@))
+
 DEMO_SERVER_OBJS := $(addprefix $(B)/demo/,$(foreach s,$(DEMO_SERVER_SRCS),$(call objname,$(s))))
 DEMO_CLIENT_OBJS := $(addprefix $(B)/demo/,$(foreach s,$(DEMO_CLIENT_SRCS),$(call objname,$(s))))
 
@@ -104,7 +111,10 @@ $(B)/demo_server: $(DEMO_SERVER_OBJS) $(DEMO_PLAT)
 $(B)/demo_client: $(DEMO_CLIENT_OBJS) $(DEMO_PLAT)
 	$(CXX) $(DEMO_FLAGS) $^ -o $@
 
-demo: $(B)/demo_server $(B)/demo_client
+$(B)/demo_cmdline: $(CMDLINE_OBJS) $(DEMO_PLAT)
+	$(CXX) $(CMDLINE_FLAGS) $^ -o $@
+
+demo: $(B)/demo_server $(B)/demo_client $(B)/demo_cmdline
 
 # app-run: the same two apps built with the flags of a sanitizer (plain: the demo binaries).
 # $(1)=config name, $(2)=extra flags
@@ -114,6 +124,11 @@ APP_SERVER_OBJS_$(1) := $$(addprefix $$(B)/demo-$(1)/,$$(foreach s,$$(DEMO_SERVE
 APP_CLIENT_OBJS_$(1) := $$(addprefix $$(B)/demo-$(1)/,$$(foreach s,$$(DEMO_CLIENT_SRCS),$$(call objname,$$(s))))
 $$(foreach s,$$(DEMO_SERVER_SRCS) $$(DEMO_CLIENT_SRCS),$$(eval $$(B)/demo-$(1)/$$(call objname,$$(s)): $$(s) | $$(B)/demo-$(1) ; \
 	$$$$(CXX) $$$$(DEMO_FLAGS) $(2) -MMD -MP -c $$$$< -o $$$$@))
+APP_CMDLINE_OBJS_$(1) := $$(addprefix $$(B)/demo-$(1)/,$$(foreach s,$$(CMDLINE_SRCS),$$(call objname,$$(s))))
+$$(foreach s,$$(CMDLINE_SRCS),$$(eval $$(B)/demo-$(1)/$$(call objname,$$(s)): $$(s) | $$(B)/demo-$(1) ; \
+	$$$$(CXX) $$$$(CMDLINE_FLAGS) $(2) -MMD -MP -c $$$$< -o $$$$@))
+$$(B)/demo_cmdline_$(1): $$(APP_CMDLINE_OBJS_$(1)) $$(APP_PLAT_$(1))
+	$$(CXX) $$(CMDLINE_FLAGS) $(2) $$^ -o $$@
 $$(B)/demo-$(1):
 	@mkdir -p $$@
 $$(B)/demo_server_$(1): $$(APP_SERVER_OBJS_$(1)) $$(APP_PLAT_$(1))
@@ -124,9 +139,9 @@ endef
 
 $(eval $(call APPS,asan,-fsanitize=address$(COMMA)undefined))
 $(eval $(call APPS,tsan,-fsanitize=thread))
-APP_BINS_plain := $(B)/demo_server $(B)/demo_client
-APP_BINS_asan  := $(B)/demo_server_asan $(B)/demo_client_asan
-APP_BINS_tsan  := $(B)/demo_server_tsan $(B)/demo_client_tsan
+APP_BINS_plain := $(B)/demo_server $(B)/demo_client $(B)/demo_cmdline
+APP_BINS_asan  := $(B)/demo_server_asan $(B)/demo_client_asan $(B)/demo_cmdline_asan
+APP_BINS_tsan  := $(B)/demo_server_tsan $(B)/demo_client_tsan $(B)/demo_cmdline_tsan
 
 .PHONY: plain asan-bin tsan-bin test asan tsan run apps-check api-header-check api-c-check demo app-run clean
 
@@ -160,7 +175,8 @@ run: $(B)/run_tests_$(CFG)
 	$(RUN_ENV_$(CFG)) $(B)/run_tests_$(CFG) $(T)
 
 app-run: $(APP_BINS_$(CFG))
-	bash app_run.sh $(APP_BINS_$(CFG))
+	bash app_run.sh $(wordlist 1,2,$(APP_BINS_$(CFG)))
+	bash cmdline_run.sh $(word 1,$(APP_BINS_$(CFG))) $(word 3,$(APP_BINS_$(CFG)))
 
 # Syntax only; no -I, so the headers in include/ must stand on their own.
 api-header-check:
@@ -181,12 +197,16 @@ apps-check:
 	@rc=0; for f in ../server/server.cpp ../client/client.cpp; do \
 		echo "syntax check $$f"; \
 		$(CXX) $(BASE) -fsyntax-only $$f || rc=1; \
+	done; \
+	for f in $(CMDLINE_SRCS); do \
+		echo "syntax check $$f"; \
+		$(CXX) $(CMDLINE_FLAGS) -fsyntax-only $$f || rc=1; \
 	done; exit $$rc
 
 # Removes only what this Makefile creates, so a BUILD that holds other files is safe.
 clean:
 	$(RM) -r $(B)/plain $(B)/asan $(B)/tsan $(B)/oom $(B)/demo $(B)/demo-asan $(B)/demo-tsan build
-	$(RM) $(B)/run_tests_plain $(B)/run_tests_asan $(B)/run_tests_tsan $(B)/run_ledger_oom $(B)/run_api_c $(B)/demo_server $(B)/demo_client \
+	$(RM) $(B)/run_tests_plain $(B)/run_tests_asan $(B)/run_tests_tsan $(B)/run_ledger_oom $(B)/run_api_c $(B)/demo_server $(B)/demo_client $(B)/demo_cmdline \
 		$(APP_BINS_asan) $(APP_BINS_tsan)
 
 -include $(wildcard $(B)/*/*.d)

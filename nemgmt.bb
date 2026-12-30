@@ -1,5 +1,6 @@
 #
-# nemgmt: libnemgmt.a plus the sample server and client (UDP 3388 / 3399).
+# nemgmt: libnemgmt.a plus the sample server and client (UDP 3388 / 3399) and the menu app
+# cmdline (UDP 3400) over the client API.
 #
 # The recipe builds the source tree it sits in (externalsrc): keep this file at the top
 # of the nemgmt tree, next to Makefile.
@@ -8,6 +9,11 @@
 #   <project>/project-spec/meta-user/recipes-apps/nemgmt/
 # add  IMAGE_INSTALL:append = " nemgmt"  to project-spec/meta-user/conf/petalinuxbsp.conf
 # (or CONFIG_nemgmt in user-rootfsconfig), then:
+#
+# The menu app is its own package, nemgmt-cmdline, for the board that controls the server:
+# add it the same way, IMAGE_INSTALL:append = " nemgmt-cmdline". The public headers go to
+# the -dev package (${includedir}/nemgmt).
+#
 #   petalinux-build -c nemgmt
 #
 # Plain Yocto: put the tree in a layer as recipes-apps/nemgmt/, add
@@ -59,23 +65,36 @@ do_compile() {
 	oe_runmake
 }
 
+PACKAGES =+ "${PN}-cmdline"
+
 do_install() {
 	# Programs. The Makefiles name them "server" and "client"; installed under clearer names.
 	install -d ${D}${bindir}
 	install -m 0755 ${S}/server/server ${D}${bindir}/nemgmt-server
 	install -m 0755 ${S}/client/client ${D}${bindir}/nemgmt-client
 
-	# Sample configuration. Edit [log] file and [fwupdate] dir for the target before use.
+	install -m 0755 ${S}/cmdline/cmdline ${D}${bindir}/nemgmt-cmdline
+
+	# Sample configuration. Before use, edit for the target: [log] file, [fwupdate] dir, and the
+	# board addresses in [network] (without them every program stays on 127.0.0.1).
 	install -d ${D}${sysconfdir}/nemgmt
 	install -m 0644 ${S}/server/server.ini ${D}${sysconfdir}/nemgmt/server.ini
 	install -m 0644 ${S}/client/client.ini ${D}${sysconfdir}/nemgmt/client.ini
+	install -m 0644 ${S}/cmdline/cmdline.ini ${D}${sysconfdir}/nemgmt/cmdline.ini
+
+	# Public headers of the client API, for the -dev package.
+	install -d ${D}${includedir}/nemgmt
+	install -m 0644 ${S}/include/nemgmt_api.h ${S}/include/nemgmt_define.h \
+		${S}/include/nemgmt_version.h ${D}${includedir}/nemgmt/
 
 	# Static library, for the -staticdev package.
 	install -d ${D}${libdir}
 	install -m 0644 ${S}/lib/libnemgmt.a ${D}${libdir}/libnemgmt.a
 }
 
-FILES:${PN} += "${sysconfdir}/nemgmt"
+FILES:${PN}-cmdline = "${bindir}/nemgmt-cmdline ${sysconfdir}/nemgmt/cmdline.ini"
+CONFFILES:${PN}-cmdline = "${sysconfdir}/nemgmt/cmdline.ini"
+FILES:${PN} += "${sysconfdir}/nemgmt/server.ini ${sysconfdir}/nemgmt/client.ini"
 CONFFILES:${PN} += "\
     ${sysconfdir}/nemgmt/server.ini \
     ${sysconfdir}/nemgmt/client.ini \
@@ -85,3 +104,4 @@ CONFFILES:${PN} += "\
 #   nemgmt-server /etc/nemgmt/server.ini
 #   nemgmt-client /etc/nemgmt/client.ini
 #   nemgmt-client /etc/nemgmt/client.ini --fw <image file> <version>
+#   nemgmt-cmdline -c /etc/nemgmt/cmdline.ini

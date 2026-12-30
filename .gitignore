@@ -53,6 +53,7 @@ docs/web/
 .deps/
 /server/server
 /client/client
+/cmdline/cmdline
 
 # Local tool state
 .superpowers/
