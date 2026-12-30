@@ -1148,7 +1148,7 @@ grep -rnE 'DeviceHwEncoder|DeviceResponderCommand|encodeDeviceHw|isDeviceReadTag
 ls platform/command/DeviceHwEncoder.* platform/command/DeviceResponderCommand.*
 
 # MsgIDs 0x11xx / 0x21xx unused before this step (after: only the new Device* files and tests)
-grep -rnE '0x(11|21)[0-9A-Fa-f]{2}' platform server client m2m tests --include=*.cpp --include=*.h
+grep -rnE '0x(11|21)[0-9A-Fa-f]{2}' platform server client tests --include=*.cpp --include=*.h
 
 # test ports 39081-39084 unused before this step
 grep -rnE '3908[1-4]' tests --include=*.cpp --include=*.h

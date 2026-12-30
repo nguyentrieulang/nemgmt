@@ -31,7 +31,7 @@ Hình hiện trạng: `messaging` đang ôm cả trạng thái peer, và địa 
 ```mermaid
 flowchart TB
   subgraph APP["Ứng dụng"]
-    A1["client, m2m: watch, info, subscribe<br/>server: Init"]
+    A1["client: watch, info, subscribe<br/>server: Init"]
   end
   subgraph MSG["messaging"]
     R["MessageRouter<br/>gọi noteReceived cho mọi gói"]
@@ -71,7 +71,7 @@ Có **85 file** nhắc tới kiểu `Peer` (đếm bằng `grep -rlE '\bPeer\b'`
 | `platform/command` | 50 | 74 | 36 file phía trả lời (15 responder thiết bị, lớp cơ sở `DeviceResponderBase`, `PerfQueryCommand`, `SampleResponderCommand`): constructor nhận `Peer from`. 10 file phía gửi (`PerfPollCommand`, `ReadFlashIdCommand`, `SetGpioCommand`, `SampleRequestCommand`, `SamplePeriodicRequestCommand`): giữ `mTo`. `SampleCommand` (2 file): chỉ có `onMessage`. `ICommand.h`, `CommandTypes.h` | Phía trả lời: bỏ tham số và trường, dùng `ctx.reply`. Phía gửi: đổi kiểu `mTo`. Mọi command: bỏ tham số `from` của `onMessage` |
 | `platform/worker` | 8 | 18 | `Context`, `Event`, `ISender`, `TxLedger`, `worker` | Thêm nguồn gốc của request, đổi kiểu nơi gửi |
 | `platform/messaging` | 6 | 40 | `MessageRouter`, `PeerMonitor`, `HeartbeatCommand` | Đổi `MessageRouter`; bỏ `PeerMonitor`; dời `HeartbeatCommand` |
-| `client`, `m2m` | 2 | 4 | Lấy `Peer` từ `udpPeer` rồi truyền cho command | Đổi kiểu biến |
+| `client` (lúc đếm còn app `m2m`, đã bỏ khỏi dự án này) | 2 | 4 | Lấy `Peer` từ `udpPeer` rồi truyền cho command | Đổi kiểu biến |
 | `tests` | 19 | 96 | Hook của `Probe`, sender giả, handler của router | Sửa máy móc theo chữ ký mới |
 
 Ngoài 85 file trên còn phải sửa: `server/server.cpp` (gọi `PeerMonitor::Init`), `platform/message/HeartbeatMsg.*`, `tests/message_test.cpp` (ca heartbeat 14 byte), và các Makefile. Có 8 chỗ `registerCommand<` và 18 chỗ `sendReply(`, tính cả khai báo.
@@ -82,7 +82,7 @@ Hình đích, vẽ theo layer. Mũi tên là "dùng"; mọi phụ thuộc chỉ 
 
 ```mermaid
 flowchart TB
-  APP["Ứng dụng: server, client, m2m<br/>gọi hàm load, hỏi danh sách peer"]
+  APP["Ứng dụng: server, client<br/>gọi hàm load, hỏi danh sách peer"]
   subgraph L4["Layer messaging"]
     LOAD["Lắp ráp: PeerFeature, PeerIni<br/>đọc cấu hình, nạp, khởi động, dừng"]
     ROUTE["Định tuyến: MessageRouter, PeerMessages<br/>giải mã, tạo đối tượng peer, trả lời heartbeat"]
@@ -386,7 +386,7 @@ Luật của danh sách. **Bất biến: mỗi `peer_id` có tối đa một dò
 - Quá 3 chu kỳ không có heartbeat thì thread kiểm tra xóa dòng.
 - **Có trong danh sách nghĩa là online.** Không lưu trạng thái `Offline`. Thời hạn là 15 giây, kiểm 5 giây một lần, nên dòng bị xóa trong khoảng 15 đến 20 giây sau heartbeat cuối. Trong khoảng chờ xóa đó, `listOnline`, `find` và `findByAddress` đã bỏ qua dòng quá hạn (P11), nên bên hỏi không nhận peer đã quá hạn. Dòng quá hạn mà có heartbeat trở lại thì tính là vào mới.
 - **Cả hai phía dùng một danh sách và một luật.** Phía gửi heartbeat ghi nhận server khi nhận reply. Địa chỉ ghi vào danh sách là địa chỉ nó đang theo dõi, không lấy từ nguồn của gói reply.
-- App muốn biết "server của tôi có online không" thì không cần biết `peer_id` của server: gọi `findByAddress(*to)`. `client` và `m2m` dùng cách này thay cho `info` và `subscribe`.
+- App muốn biết "server của tôi có online không" thì không cần biết `peer_id` của server: gọi `findByAddress(*to)`. `client` dùng cách này thay cho `info` và `subscribe`.
 - **Không còn luồng subscribe.** Không có bản tin nội bộ báo peer vào hay ra danh sách.
 
 ### 5.6 Khóa và thread
@@ -584,7 +584,7 @@ Khởi động hỏng giữa chừng (ví dụ cổng bận) thì chạy đủ c
 | `registerCommand<T>` đòi `T` dựng được không tham số | Bỏ `Peer` khỏi constructor |
 | Bỏ `PeerMonitor`, `PeerInfo`, `PeerState`, `PeerStatusMsg` | Dùng `loadPeerMgmt`, `startHeartbeat`, `RemotePeerMgmt` |
 
-**File bị xóa (G4, cần Lang duyệt cùng đề xuất):** `platform/messaging/PeerMonitor.h`, `PeerMonitor.cpp`; `platform/messaging/HeartbeatCommand.h`, `HeartbeatCommand.cpp` (dời sang `platform/command`); `tests/peer_monitor_test.cpp` (thay bằng `tests/peer_mgmt_test.cpp` và `tests/peer_heartbeat_test.cpp`). Luồng subscribe nằm trong các file này và trong `HeartbeatMsg.h` (`MSG_PEER_STATUS_TYPE`), `m2m/client.cpp` (`PeerStatusLogger`).
+**File bị xóa (G4, cần Lang duyệt cùng đề xuất):** `platform/messaging/PeerMonitor.h`, `PeerMonitor.cpp`; `platform/messaging/HeartbeatCommand.h`, `HeartbeatCommand.cpp` (dời sang `platform/command`); `tests/peer_monitor_test.cpp` (thay bằng `tests/peer_mgmt_test.cpp` và `tests/peer_heartbeat_test.cpp`). Luồng subscribe nằm trong các file này và trong `HeartbeatMsg.h` (`MSG_PEER_STATUS_TYPE`), và `PeerStatusLogger` của app `m2m` (app này đã bỏ khỏi dự án này).
 
 **Build:** `platform/Makefile` thêm `peermgmt` vào `SUBDIRS` (giữ CRLF); `platform/peermgmt/Makefile` mới theo khuôn các module khác; `tests/Makefile` thêm `peermgmt` vào `PLATFORM_DIRS`. Không thêm thư viện ngoài.
 

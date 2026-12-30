@@ -28,7 +28,7 @@ Heartbeat là một **request có timeout**, nên dựng hoàn toàn trên bư�
 2. `PeerMonitor` (`platform/messaging`): bật trả lời heartbeat, `watch`/`unwatch` peer, `subscribe`/`unsubscribe`, truy vấn trạng thái, `lastSeen`.
 3. `HeartbeatCommand`.
 4. `MessageRouter::onReceive` cập nhật `lastSeen` cho peer đang được theo dõi.
-5. App: `server` bật trả lời; `m2m` theo dõi `server` và log khi trạng thái đổi.
+5. App: `server` bật trả lời; app phía client theo dõi `server` và log khi trạng thái đổi (lúc đó là app `m2m`, đã bỏ khỏi dự án này).
 6. Cập nhật `DESIGN-worker-event.md` §10 (bước giám sát peer đã xong).
 
 ### 2.2 Ngoài phạm vi
@@ -162,7 +162,7 @@ Sau khi gói qua mọi kiểm tra kênh/độ dài/loại và decode thành côn
 
 ### 4.5 App
 - `server/server.cpp`: sau `MessageRouter::Init()` gọi `PeerMonitor::Init()`.
-- `m2m/client.cpp`: `PeerMonitor::Init()`; một command nhỏ `PeerStatusLogger` (trong `m2m/client.cpp` hoặc `platform/command`) đăng ký `subscribe` trong `onStart` và log mỗi `PeerStatusMsg`; `watch(serverPeer, {5000, 2000, 3})`.
+- App phía client (lúc đó là `m2m/client.cpp`, đã bỏ khỏi dự án này): `PeerMonitor::Init()`; một command nhỏ `PeerStatusLogger` (trong app hoặc `platform/command`) đăng ký `subscribe` trong `onStart` và log mỗi `PeerStatusMsg`; `watch(serverPeer, {5000, 2000, 3})`.
 
 ---
 

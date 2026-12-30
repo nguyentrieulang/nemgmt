@@ -180,7 +180,7 @@ destroyAllCommands()
 
 `MessageRouter::Stop()` (static, thread bất kỳ, idempotent): đặt `std::atomic<bool> gStopped = true`; `onReceive` kiểm tra đầu tiên, bỏ gói và đếm `droppedStopped`. `Reset()` xoá cờ.
 
-**Thứ tự dừng chuẩn trong app** (ghi vào comment `Shutdown()` và vào `server.cpp`/`m2m/client.cpp` dưới dạng hàm dừng khi nhận `SIGINT`/`SIGTERM`, xem §4.7):
+**Thứ tự dừng chuẩn trong app** (ghi vào comment `Shutdown()` và vào `server.cpp` dưới dạng hàm dừng khi nhận `SIGINT`/`SIGTERM`, xem §4.7):
 ```text
 MessageRouter::Stop()            // 1. no new events from the network
 WorkerManagement::Shutdown()     // 2. monitor → pool (drop queued, wait running) → workers (onShutdown, destroy)
@@ -188,7 +188,7 @@ WorkerManagement::Shutdown()     // 2. monitor → pool (drop queued, wait runni
 
 ### 4.7 App
 
-`server/server.cpp`, `m2m/client.cpp`: vòng `while(1) sleep(1)` đổi thành vòng chờ cờ `std::atomic<bool> gStop` do handler `SIGINT`/`SIGTERM` đặt (`signal()`); khi thoát vòng: `MessageRouter::Stop(); WorkerManagement::Shutdown(); return 0;` (từ bước 7: `Stop(); Shutdown(); Close();`). Đọc cấu hình: nếu có đối số dòng lệnh thứ nhất thì `loadWorkerConfig(argv[1], cfg)`; `cfg.numberWorker` mặc định 6 như hiện nay.
+`server/server.cpp`: vòng `while(1) sleep(1)` đổi thành vòng chờ cờ `std::atomic<bool> gStop` do handler `SIGINT`/`SIGTERM` đặt (`signal()`); khi thoát vòng: `MessageRouter::Stop(); WorkerManagement::Shutdown(); return 0;` (từ bước 7: `Stop(); Shutdown(); Close();`). Đọc cấu hình: nếu có đối số dòng lệnh thứ nhất thì `loadWorkerConfig(argv[1], cfg)`; `cfg.numberWorker` mặc định 6 như hiện nay.
 
 ---
 

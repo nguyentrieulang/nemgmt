@@ -151,7 +151,7 @@ static CCCommand::Peer fifoPeer(uint32_t channel, const std::string& path);     
 
 ### 4.6 App
 
-`server`, `m2m` dùng `openUdp` như cũ (API không đổi). Nếu `openUdp` trả 0 (cổng bận) thì log ERROR và thoát với mã 1 thay vì `abort`.
+`server` dùng `openUdp` như cũ (API không đổi). Nếu `openUdp` trả 0 (cổng bận) thì log ERROR và thoát với mã 1 thay vì `abort`.
 
 ---
 

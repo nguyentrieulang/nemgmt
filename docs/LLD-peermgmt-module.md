@@ -34,7 +34,7 @@
 
 ### 2.1 Trong phạm vi
 
-`transport/PeerAddress.h`; `IPeer`, `UdpPeer`, `FifoPeer`; `LocalPeerMgmt` (gồm `setFwVersion`), `RemotePeerMgmt`, `PeerMgmt`; bản tin heartbeat mới và `getdeviceinfo`, `PeerMsgIds.h`, `FwVersion.h`; `HeartbeatCommand`, `GetDeviceInfoCommand`, `GetDeviceInfoResponderCommand`; `PeerMessages`, `PeerFeature`, `PeerIni`; phần thêm vào `MessageRouter` để tạo đối tượng peer; xóa `PeerMonitor`; `server`, `client`, `m2m`; test của các phần trên.
+`transport/PeerAddress.h`; `IPeer`, `UdpPeer`, `FifoPeer`; `LocalPeerMgmt` (gồm `setFwVersion`), `RemotePeerMgmt`, `PeerMgmt`; bản tin heartbeat mới và `getdeviceinfo`, `PeerMsgIds.h`, `FwVersion.h`; `HeartbeatCommand`, `GetDeviceInfoCommand`, `GetDeviceInfoResponderCommand`; `PeerMessages`, `PeerFeature`, `PeerIni`; phần thêm vào `MessageRouter` để tạo đối tượng peer; xóa `PeerMonitor`; `server`, `client`; test của các phần trên.
 
 **P1:** module `PeerMgmt` là chủ của `LocalPeerMgmt::setFwVersion`, `Context::sendNotify` và `platform/message/FwVersion.h`. Cả ba làm trong lượt PeerMgmt; LLD firmware chỉ dùng. `sendNotify` được thiết kế trong `LLD-peermgmt-worker.md`.
 
@@ -920,7 +920,6 @@ Phần của PeerMgmt:
 |---|---|---|
 | `server/server.cpp` | Bỏ `PeerMonitor::Init`. `readPeerIni` cạnh `readPerformanceIni`; sau `MessageRouter::Init` gọi `loadPeerMgmt` (file ini sai thì coi là `kFailed`), in qua `reportOff("peer management", r)`, thành công in `[server] peer management: ON`. `stopAll` theo thứ tự ở HLD 5.13 | Không đổi mã (responder đi trong `registerPeerResponders`) |
 | `client/client.cpp` | `loadPeerMgmt` (giữ `periodMs` trước khi chuyển `cfg` đi); `server = MessageRouter::peerOf(to)`; `startHeartbeat(server, to, {periodMs})`. Heartbeat hỏng chỉ log, **không thoát** (khác hiện nay). Vòng chính in `[client] server is online/offline` theo `RemotePeerMgmt::findByAddress(*server).has_value()`, lúc đầu là `offline`; `PeerMgmt` tắt thì không in. Đường thoát thêm `stopPeerMgmt`, `unloadPeerMgmt` | Mỗi lần chuyển sang online tạo một `GetDeviceInfoCommand(server, ...)`, in `[client] server fwVersion 1.2.3`, `unknown`, hoặc lý do lỗi |
-| `m2m/client.cpp` | Xóa `PeerStatusLogger` và `PeerMonitor`. `loadPeerMgmt` (đọc `argv[1]` nếu có), `startHeartbeat`, in online/offline như `client`; thêm `stop`/`unload` | Không đổi |
 | `server/server.ini` | thêm `[peer]`, `fw_version = 1.0.0` | |
 | `client/client.ini` | thêm `[peer]`, `peer_id` để trong comment | |
 

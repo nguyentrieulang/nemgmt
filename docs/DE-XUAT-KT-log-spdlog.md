@@ -21,7 +21,7 @@ Lang yêu cầu dùng `ILog` để gói thư viện log mã nguồn mở `thirdp
 ```mermaid
 flowchart TB
   subgraph goi["Nơi gọi log"]
-    app["App: server, client, m2m"]
+    app["App: server, client"]
     plat["platform: worker, transport, messaging, command, message"]
   end
   macro["platform/log/ILog.h: chỉ có 5 số mức và macro LogPrint. Tham số mức bị bỏ qua"]
@@ -44,7 +44,7 @@ flowchart TB
 ```mermaid
 flowchart TB
   subgraph goi["Nơi gọi log: không sửa"]
-    app["App: server, client, m2m"]
+    app["App: server, client"]
     plat["platform: worker, transport, messaging, command, message"]
   end
   subgraph logmod["platform/log"]
@@ -174,7 +174,7 @@ Chỉ `platform/log/SpdLog.cpp` được include spdlog. `apps-check` biên dị
 ### 3.2 `LogPrint`: kiểu `printf` hay kiểu `fmt`
 
 - **Kiểu `fmt` (`{}`):** an toàn kiểu hơn, nhưng phải sửa 98 chỗ gọi và code app bên ngoài (G2 b).
-- **Khuyến nghị: giữ `printf`.** Đã thử thay macro mới vào bản sao của repo: toàn bộ file mà `tests/Makefile` biên dịch, cùng `server`, `client`, `m2m`, đều qua, **không lỗi, không cảnh báo** [ĐÃ ĐO].
+- **Khuyến nghị: giữ `printf`.** Đã thử thay macro mới vào bản sao của repo: toàn bộ file mà `tests/Makefile` biên dịch, cùng `server`, `client`, đều qua, **không lỗi, không cảnh báo** [ĐÃ ĐO].
 - Trình biên dịch vẫn kiểm chuỗi định dạng nhờ thuộc tính `format(printf)`.
 - Chuỗi đã định dạng được đưa sang spdlog như dữ liệu thuần, spdlog không diễn giải lại. Dòng chứa `{}` hay `%s` lấy từ mạng ra file đúng nguyên văn [ĐÃ ĐO].
 - **Khác hôm nay:** một dòng dài tối đa 1024 byte, dài hơn thì cắt và thêm `...`. Ký tự điều khiển (0x00–0x1F và 0x7F, kể cả xuống dòng) bị thay, để dữ liệu từ mạng không giả được một dòng log mới [GIẢ ĐỊNH]. Nếu `vsnprintf` báo lỗi (trả số âm) thì ghi nguyên chuỗi định dạng gốc, không bỏ dòng.
@@ -427,7 +427,7 @@ Chọn **(b)**, với các lựa chọn ở mục 3.1 đến 3.11. Lý do: đáp
 | Mặt | Ảnh hưởng |
 |---|---|
 | File mới | `platform/log/Log.cpp`, `SpdLog.cpp`, `SpdLog.h`, `tests/log_test.cpp` |
-| File sửa | `platform/log/ILog.h`, `platform/log/Makefile`, `tests/Makefile`, `server/server.cpp`, `client/client.cpp`, `m2m/client.cpp` (gọi `LogInit`, `LogClose`), `platform/transport/UdpEndpoint.cpp`, `FifoEndpoint.cpp` (đưa log ra ngoài khóa, giới hạn tần suất), `platform/message/sample_msg.cpp` (hạ mức) |
+| File sửa | `platform/log/ILog.h`, `platform/log/Makefile`, `tests/Makefile`, `server/server.cpp`, `client/client.cpp` (gọi `LogInit`, `LogClose`), `platform/transport/UdpEndpoint.cpp`, `FifoEndpoint.cpp` (đưa log ra ngoài khóa, giới hạn tần suất), `platform/message/sample_msg.cpp` (hạ mức) |
 | API công khai | Chỉ thêm. `LogPrint` và năm hằng mức giữ nguyên. App phải biên dịch lại |
 | Hành vi đổi | Có lọc mức sau `LogInit`; dòng log có thời gian, mức, thread; dòng quá 1024 byte bị cắt |
 | Tài liệu sửa sau khi duyệt | `ARCHITECTURE.md` dòng 274 và phần mô tả `platform/log`; `DESIGN-worker-event.md` dòng 505, dòng 547 (khóa log là khóa cuối cùng, có thể lấy khi đang giữ một khóa khác), §7 (log đồng bộ được phép trong callback) và thứ tự dừng (`LogClose` sau cùng) |
@@ -491,7 +491,7 @@ Ngày 23/12/2026, WSL2 Ubuntu 26.04.1, g++ 15.2.0, glibc 2.43, thư mục tạm 
 1. **Biên dịch:** `g++ -std=c++17 -g -pthread -isystem <spdlog>/include -c proto.cpp`, thêm `-fsanitize=address,undefined` hoặc `-fsanitize=thread`. Tất cả qua. `proto.cpp` gồm `logger.h`, sink file xoay vòng và sink stdout. Mỗi thời gian ở mục 3.7 là **một lần đo**, chỉ dùng để so cỡ. Lần đo 7 file `src/` trên `/mnt/c` bị dừng giữa chừng vì quá lâu.
 2. **Cấp phát:** link với `-Wl,--wrap=malloc` và thay `operator new` để đếm, rồi cho cả hai thất bại để thử hết bộ nhớ. Kết quả ở mục 3.6, giống nhau ở `-O0` và `-O2`. Lần này đo qua lớp `logger`.
 3. **Thời gian ghi, bản 1:** 200 000 dòng ngắn ra file, `-O0`, một thread. Trung bình đo được là 57 micro giây (không flush) và 62 micro giây (flush từng dòng). Số này gồm hai lần đọc đồng hồ của chính bài đo; một lần đọc tốn 17,8 micro giây trên máy này. Trừ đi còn khoảng 22 và 26 micro giây. Dòng chậm nhất khoảng 8 đến 14 ms; chưa tách được phần nào do spdlog, phần nào do WSL lập lịch. `fprintf` ra file có bộ đệm: khoảng 0,4 micro giây, không đọc đồng hồ, không flush.
-4. **Macro mới:** chép `platform`, `server`, `client`, `m2m` ra thư mục tạm, thay `ILog.h` bằng macro gọi `logWrite`, biên dịch bằng `-fsyntax-only -Wformat -Wformat-security`. Trước và sau khi thay đều 0 lỗi, 0 cảnh báo. Gồm 8 thư mục trong `tests/Makefile`, ba app và `node_management.cpp`.
+4. **Macro mới:** chép `platform`, `server`, `client` ra thư mục tạm, thay `ILog.h` bằng macro gọi `logWrite`, biên dịch bằng `-fsyntax-only -Wformat -Wformat-security`. Trước và sau khi thay đều 0 lỗi, 0 cảnh báo. Gồm 8 thư mục trong `tests/Makefile`, ba app và `node_management.cpp`.
 5. **Đường dẫn hỏng:** mở `/proc/x/y.log` thì spdlog ném exception lúc tạo sink, nên `LogInit` phải bắt.
 
 6. **Bản 2, gọi thẳng sink `_st`:** cùng cờ biên dịch.

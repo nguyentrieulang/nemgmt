@@ -826,7 +826,7 @@ end
 grep -nE '#include .*(messaging|transport|worker|command|firmwaremgmt|peermgmt|utils|log)/' platform/message/Fw*           # không có dòng nào
 grep -nE '#include .*(messaging|transport|firmwaremgmt)/' platform/command/FwUpdateCommand.*                                # không có dòng nào
 grep -nE '#include .*firmwaremgmt/' platform/messaging/FwUpdateMessages.* platform/messaging/FwClientIni.*                  # không có dòng nào
-grep -rnE '0x(12|22|32)0[0-9A-F]\b' platform include server client m2m tests | grep -vE 'Fw(MsgIds|Messages)|fw2_'          # không ai dùng trùng
+grep -rnE '0x(12|22|32)0[0-9A-F]\b' platform include server client tests | grep -vE 'Fw(MsgIds|Messages)|fw2_'          # không ai dùng trùng
 ```
 
 ## 7. Chỗ giáp ranh, các LLD khác phải khớp

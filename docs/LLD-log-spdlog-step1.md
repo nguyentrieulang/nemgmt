@@ -651,7 +651,7 @@ max_size_mb = 10
 max_files = 3
 ```
 
-Ba app (`server/server.cpp`, `client/client.cpp`, `m2m/client.cpp`; `m2m` theo đề xuất mục 5), mục `[log]` nằm trong cùng file `argv[1]` với cấu hình worker, đọc **trước** `loadWorkerConfig`:
+Hai app (`server/server.cpp`, `client/client.cpp`), mục `[log]` nằm trong cùng file `argv[1]` với cấu hình worker, đọc **trước** `loadWorkerConfig`:
 
 ```cpp
 CCLog::LogConfig logCfg;
@@ -661,7 +661,7 @@ if (argc > 1 && CCApp::loadLogConfig(argv[1], logCfg, logPresent) && logPresent)
 ```
 
 - Không có `ini` hoặc không có `[log]` thì không gọi `LogInit`: app chạy như hôm nay [GIẢ ĐỊNH].
-- Gọi `CCLog::LogClose()` trước **mọi** `return`, sau `MessageRouter::Close()`: `server.cpp` hai chỗ (dòng 44, 55), `client.cpp` ba chỗ (62, 73, 117), `m2m/client.cpp` mọi `return` của `main` (dòng 64, 78).
+- Gọi `CCLog::LogClose()` trước **mọi** `return`, sau `MessageRouter::Close()`: `server.cpp` hai chỗ (dòng 44, 55), `client.cpp` ba chỗ (62, 73, 117).
 - Client và server không được dùng chung một đường dẫn file.
 - `enabled = false` không tắt các `printf` trực tiếp của app.
 
@@ -750,7 +750,7 @@ make -C tests demo
 
 ```bash
 # (1) only SpdLog.cpp includes spdlog
-grep -rnE '#include.*spdlog/' platform include server client m2m tests | grep -v '^platform/log/SpdLog.cpp:'   # expect: none
+grep -rnE '#include.*spdlog/' platform include server client tests | grep -v '^platform/log/SpdLog.cpp:'   # expect: none
 # (2) no plain logger / registry / global pool / factory / mt sinks (async_logger and details::thread_pool are allowed)
 grep -rnE 'spdlog/(spdlog|async)\.h|spdlog::(logger|get|register|create_async|init_thread_pool|thread_pool|flush_every)|_sink_mt' platform   # expect: none
 # (3) platform/log depends only on lock
@@ -758,7 +758,7 @@ grep -rnE '#include "\.\./' platform/log | grep -v '\.\./lock/ILock\.h'         
 # (4) no raw thread or mutex in platform/log (the log thread belongs to spdlog; pthread_sigmask only blocks its signals)
 grep -rnE 'std::(mutex|thread|lock_guard|condition_variable)|pthread_' platform/log | grep -v 'pthread_sigmask'  # expect: none
 # (5) untouched
-git diff --stat HEAD -- thirdparty Makefile.inc platform/Makefile server/Makefile client/Makefile m2m/Makefile  # expect: none
+git diff --stat HEAD -- thirdparty Makefile.inc platform/Makefile server/Makefile client/Makefile  # expect: none
 ```
 
 `thirdparty/spdlog-1.17.0` hiện chưa vào git nên lệnh (5) không thấy được việc sửa trong đó: người làm không mở file ở đó để ghi.
@@ -771,7 +771,7 @@ git diff --stat HEAD -- thirdparty Makefile.inc platform/Makefile server/Makefil
 | Hưng | `platform/log/ILog.h`, `StdoutLog.h`, `Log.cpp`, `SpdLog.h`, `SpdLog.cpp`, `LogRateLimit.h`, `Makefile` | 4.2–4.8, 4.11 |
 | Long | `platform/transport/UdpEndpoint.h`, `UdpEndpoint.cpp`, `FifoEndpoint.h`, `FifoEndpoint.cpp` | 4.9 |
 | Long | `platform/message/sample_msg.cpp` | hạ mức |
-| Long | `include/app_log_config.h`, `server/server.cpp`, `client/client.cpp`, `m2m/client.cpp` | 4.10; không ghi đè thay đổi `SET_GPIO` chưa commit |
+| Long | `include/app_log_config.h`, `server/server.cpp`, `client/client.cpp` | 4.10; không ghi đè thay đổi `SET_GPIO` chưa commit |
 | Vân | `tests/Makefile`, `tests/log_test.cpp` | 4.11, mục 5 |
 
 ## 7. Thứ tự làm và kiểm
@@ -815,7 +815,6 @@ Trong lúc làm, nếu thấy cần thêm thread, phụ thuộc mới giữa mod
 | `include/app_log_config.h` | Đồng ý, **không phải G2 a**. Header của app, nằm ngoài `platform/`, không vào `libnemgmt.a`; chiều phụ thuộc là app dùng `platform/ini` và `platform/log`. Không file nào trong `platform/` được include nó |
 | `-isystem` chỉ cho `SpdLog.o` | Đồng ý. Đã thử hai Makefile trên bản sao rút gọn: build được |
 | 12 ca test | Đồng ý. Không ca nào kiểm lại spdlog: ca 2 và 4 kiểm quyền file và bảng mức của lớp gói |
-| `m2m/client.cpp` gọi `LogInit` | Đồng ý, đã có trong đề xuất mục 5 |
 | Không có `[log]` thì không gọi `LogInit`; tên khóa `ini`; thay bằng `?`; tối đa 1023 byte | Đồng ý |
 | `StdoutLog` không `fflush` từng dòng | **Sửa:** đúng cho đường mặc định, nhưng phải flush khi chạy thay backend lỗi |
 | Kiểm đường dẫn chỉ xét thư mục cha | **Sửa:** kiểm cả chuỗi tổ tiên trong đợt này. App chạy root, và việc kiểm chỉ thêm một vòng lặp |

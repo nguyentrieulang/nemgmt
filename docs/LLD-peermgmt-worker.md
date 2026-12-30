@@ -488,7 +488,7 @@ K5 đổi hành vi, chưa đổi kiểu:
 | | `ISender` | mục 4.7 | Hưng | K6 |
 | `platform/messaging` | `MessageRouter.h` `registerCommand` | T1 | Long | K5 |
 | | `MessageRouter.h/.cpp`, `PeerMessages.cpp` | mục 4.8 | Long | K6 |
-| `client`, `m2m` | `udpPeer`, biến `to` | T6 | Long | K6 |
+| `client` | `udpPeer`, biến `to` | T6 | Long | K6 |
 | `server` | không dùng `Peer` | | | |
 | `tests` | mục 8 | T7 đến T11 | Vân | K5, K6 |
 
@@ -633,7 +633,7 @@ CCWorker::WorkerManagement::createFromRequest<ProbeCmd>(
 | Hưng, `platform/worker` | 8 | `Context.h`, `Context.cpp`, `Event.h`, `ISender.h`, `TxLedger.h`, `TxLedger.cpp`, `worker.h`, `worker.cpp` |
 | Hưng, `platform/command` | 22 | `CommandTypes.h`, `ICommand.h`; `.h` và `.cpp` của `DeviceResponderBase`, `SampleResponderCommand`, `PerfQueryCommand`, `PerfPollCommand`, `SetGpioCommand`, `ReadFlashIdCommand`, `SampleRequestCommand`, `SamplePeriodicRequestCommand`, `SampleCommand`, `HeartbeatCommand` |
 | Long, `platform/messaging` | 3 | `MessageRouter.h`, `MessageRouter.cpp` (xóa chỗ nối `peerOf` của K4), `PeerMessages.cpp` (handler heartbeat nhận `PeerPtr`) |
-| Long, app | 2 | `client/client.cpp`, `m2m/client.cpp` |
+| Long, app | 2 | `client/client.cpp`, `m2m/client.cpp` (app `m2m` đã bỏ khỏi dự án này) |
 | `platform/peermgmt`, `platform/message` | 3 | `UdpPeer.h`, `UdpPeer.cpp`, `GetDeviceInfoReply.cpp` |
 | Vân, `tests` | 23 | `test_helpers.h`, `device_sim.h`, `ledger_oom_main.cpp`, `router_test.cpp`, `router_exception_test.cpp`, `worker_test.cpp`, `worker_tx_test.cpp`, `worker_ledger_test.cpp`, `worker_shutdown_test.cpp`, `worker_job_test.cpp`, `worker_limits_test.cpp`, `worker_monitor_test.cpp`, `worker_reentry_test.cpp`, `worker_timer_test.cpp`, `stress_test.cpp`, `device_cmd_test.cpp`, `device_hw_test.cpp`, `perf_poll_test.cpp`, `ctx_reply_test.cpp`, `peer_heartbeat_test.cpp` (test của K4, chạm chỗ nối), `peer_feature_test.cpp`, `peer_address_test.cpp`, `worker_stop_test.cpp` (test đã có trước K6) |
 
@@ -714,7 +714,7 @@ make -C tests run CFG=plain|asan|tsan T=ctx_reply_after_peer_removed
 
 | Lệnh | Mong đợi |
 |---|---|
-| `git grep -nE 'CCCommand::Peer\|struct Peer\b' -- platform server client m2m tests` | rỗng |
+| `git grep -nE 'CCCommand::Peer\|struct Peer\b' -- platform server client tests` | rỗng |
 | `git grep -nE '\bsendReply\(' -- platform/command platform/worker/Context.h tests` | chỉ còn `TxLedger::sendReply` trong `worker_ledger_test` |
 | `git grep -nE '#include .*(transport\|messaging)/' -- platform/worker platform/command` | rỗng |
 | `git grep -n 'peermgmt/' -- platform/worker` | chỉ `IPeer.h` |

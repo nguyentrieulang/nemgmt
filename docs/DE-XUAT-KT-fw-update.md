@@ -44,7 +44,7 @@ flowchart LR
   D -- "0x21xx" --> C1
 ```
 
-Hôm nay mỗi request tạo một command ngắn (`MessageRouter.h:77-89`), trả lời rồi dừng. Chưa có gì cho việc kéo dài nhiều phút, chưa có CRC-32 và chưa có hàm khởi động lại trong `platform/`, `server/`, `client/`, `m2m/`.
+Hôm nay mỗi request tạo một command ngắn (`MessageRouter.h:77-89`), trả lời rồi dừng. Chưa có gì cho việc kéo dài nhiều phút, chưa có CRC-32 và chưa có hàm khởi động lại trong `platform/`, `server/`, `client/`.
 
 Những thứ dùng lại được, đã đọc trong code:
 

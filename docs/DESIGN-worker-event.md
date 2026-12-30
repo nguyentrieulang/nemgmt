@@ -766,7 +766,7 @@ Ngoài phạm vi tài liệu này:
 
 ## 10. Kế hoạch chuyển đổi
 
-Mỗi bước build và chạy được độc lập, kiểm tra bằng `server`, `m2m` và `SampleCommand`.
+Mỗi bước build và chạy được độc lập, kiểm tra bằng `server`, app phía client và `SampleCommand`.
 
 1. **Đã xong** (nhánh `feature/worker-event-step1`, commit code cuối `5ec2395`). **Hàng đợi sự kiện và vòng đời.** `Event` với `unique_ptr`, `std::deque` cùng `condition_variable`, `CmdId` và `WorkerManagement::create<T>()`, xử lý `CMD_STOP`, bỏ `destroy()` và `DESTROY_JOB`, thêm destructor ảo cho `IMessage`. Ở bước này timer cũ vẫn chạy tạm qua một adapter: timer cũ gọi `post` theo ID thay vì giữ `ICommand*`.
    Ghi chú thực tế của bước 1:
@@ -797,12 +797,12 @@ Mỗi bước build và chạy được độc lập, kiểm tra bằng `server`
    Ghi chú thực tế của bước 6:
    - Trạng thái chỉ do heartbeat quyết định; `lastSeen` (mọi gói nhận được) chỉ để tham khảo.
    - Gửi thất bại tính là một lần miss. Mỗi peer (kênh và địa chỉ) có tối đa một `HeartbeatCommand`.
-   - `server` bật trả lời heartbeat; `m2m` theo dõi `server` và log khi trạng thái đổi.
+   - `server` bật trả lời heartbeat; app phía client theo dõi `server` và log khi trạng thái đổi.
    - LLD: `docs/LLD-peer-monitor-step6.md`; báo cáo: `docs/BAO-CAO-buoc6-heartbeat.md`.
 7. **Đã xong** (nhánh `feature/worker-event-step7`). **Viết lại transport (UDP, FIFO).** `IEndpoint`, `RxThread`, `UdpEndpoint`, `FifoEndpoint` (§4.7); `MessageRouter` dùng endpoint, bỏ 8 trampoline và giới hạn 8 kênh; `Close()` (mới) và `Reset()` đóng endpoint thật, `Stop()` chỉ chặn gói nhận và vẫn cho gửi.
    Ghi chú thực tế của bước 7:
    - `UdpEndpoint` không đặt `SO_REUSEADDR`: trên Linux cờ này cho hai socket UDP bind cùng cổng, và cổng bận phải làm `open` thất bại.
-   - `server`/`m2m`: dừng theo `Stop(); Shutdown(); Close();`; `openUdp` trả 0 thì log ERROR và thoát mã 1 (sau cùng thứ tự đó).
+   - `server` và app phía client: dừng theo `Stop(); Shutdown(); Close();`; `openUdp` trả 0 thì log ERROR và thoát mã 1 (sau cùng thứ tự đó).
    - Một endpoint chỉ mở một lần. Huỷ endpoint (hay `MessageRouter::Reset()`) từ chính thread nhận của nó là không hợp lệ.
    - LLD: `docs/LLD-transport-step7.md`; báo cáo: `docs/BAO-CAO-buoc7-transport.md`.
    - Sửa sau hội đồng review `main..HEAD` (báo cáo: `docs/BAO-CAO-review-buoc3-7.md`): heartbeat coi mọi reply đúng TID là xong lượt (sai msgId là miss); `HeartbeatCommand` tự dừng khi không còn là monitor và báo `PeerMonitor` khi bị huỷ; `Close()`/`Reset()` trên thread nhận chỉ `Stop()`; FIFO chỉ một reader mỗi path, từ chối symlink và FIFO không phải 0600 của mình, giới hạn 4096 path học từ gói nhận; header bản tin khởi tạo bằng 0; `blocking_queue_limit = 0` là không giới hạn.

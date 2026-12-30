@@ -20,7 +20,7 @@
 - `decode` của `DeviceRequest`/`DeviceReply` chép header trước rồi mới so MsgID, nên đối tượng giữ header lạ khi hỏng. Lớp FW kiểm trên byte thô trước rồi mới chép.
 - Trần một bản tin: `MessageRouter::kMaxMsgSize = 2048`. `platform/message` không include `messaging`/`transport`.
 - `DeviceMsgCodec.h` mới có `get/putU16`, `get/putU32`; chưa có u64.
-- Dải `0x12xx`/`0x22xx`: đã grep `platform`, `server`, `client`, `m2m`, `tests`, `include`, chưa ai dùng làm MsgID. Chưa có hàm CRC-32 nào trong `platform/`.
+- Dải `0x12xx`/`0x22xx`: đã grep `platform`, `server`, `client`, `tests`, `include`, chưa ai dùng làm MsgID. Chưa có hàm CRC-32 nào trong `platform/`.
 - `platform/*/*.cpp` được gom bằng `wildcard`, object nằm phẳng một thư mục: tên `.cpp` mới phải không trùng.
 
 ```mermaid

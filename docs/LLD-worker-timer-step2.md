@@ -64,7 +64,7 @@ Tài liệu này đủ để code mà không cần đọc lại lịch sử th�
   - `make -C tests test`: build thường.
   - `make -C tests asan`: AddressSanitizer + UBSan.
   - `make -C tests tsan`: ThreadSanitizer.
-  - `make -C tests apps-check`: kiểm tra cú pháp `server/server.cpp` và `m2m/client.cpp`.
+  - `make -C tests apps-check`: kiểm tra cú pháp `server/server.cpp`.
 - Chạy một test: `tests/build/run_tests_plain <tên_test>`.
 - Makefile tự lấy mọi file `tests/*_test.cpp` và mọi `.cpp` trong các thư mục ở `PLATFORM_DIRS`.
 
@@ -78,7 +78,7 @@ Tài liệu này đủ để code mà không cần đọc lại lịch sử th�
 3. Worker tự quản lý timer: vòng lặp chờ tới deadline gần nhất; xử lý event trước rồi mới tới timer.
 4. `Context::startTimer/cancelTimer` gọi thẳng worker.
 5. Bỏ `EventType::CommandTimeout` và `Event::timerId`.
-6. Xoá `platform/timer/`; bỏ `TimerManagement::Init()` trong `server` và `m2m`; sửa Makefile và `nemgmt.h`.
+6. Xoá `platform/timer/`; bỏ `TimerManagement::Init()` trong `server`; sửa Makefile và `nemgmt.h`.
 7. Cập nhật `docs/DESIGN-worker-event.md`.
 
 **Ngoài phạm vi, không làm**
@@ -381,7 +381,6 @@ void     Context::cancelTimer(uint64_t timerId)  { mWorker.cancelTimer(mId, time
 | `platform/Makefile` | bỏ `timer` khỏi `SUBDIRS` | **CRLF** |
 | `tests/Makefile` | bỏ `timer` khỏi `PLATFORM_DIRS` | LF |
 | `server/server.cpp` | bỏ dòng `CCTimer::TimerManagement::Init () ;` | LF |
-| `m2m/client.cpp` | bỏ dòng `CCTimer::TimerManagement::Init () ;` | LF |
 | `tests/timer_adapter_test.cpp` | `git rm`, thay bằng `tests/worker_timer_test.cpp` | — |
 
 `platform/utils/time_utils.*` giữ nguyên, vì code khác còn dùng.
@@ -543,7 +542,7 @@ Mỗi commit message kết thúc bằng một dòng trailer mô tả người th
 ```bash
 make -C tests test && make -C tests asan && make -C tests tsan && make -C tests apps-check
 # tất cả các grep sau phải KHÔNG ra dòng nào:
-grep -rn "TimerManagement\|ITimer\|TimerFactory\|timer_define\|CommandTimeout\|timer/" platform server m2m tests \
+grep -rn "TimerManagement\|ITimer\|TimerFactory\|timer_define\|CommandTimeout\|timer/" platform server tests \
      --include=*.cpp --include=*.h --include=Makefile | grep -v "^platform/mqtt\|^platform/rest"
 grep -rn "transport/" platform/command platform/worker
 grep -rn "command/\|worker/" platform/transport

@@ -65,7 +65,7 @@ Tài liệu này đủ để code mà không cần đọc lại lịch sử th�
   - `sendMsg(conn, port, ip, msg)`;
   - `receiveData(...)` với bảng handler rỗng (stub).
   - Nó include tầng message, trái với nguyên tắc "transport chỉ biết bytes". **Bước 3 sẽ xoá file này.**
-- `server/server.cpp` và `m2m/client.cpp` tạo một kết nối UDP và chuyển dữ liệu nhận được vào `ConnectionManagement::receiveData`.
+- `server/server.cpp` và app gửi request (`m2m/client.cpp`, đã bỏ khỏi dự án này) tạo một kết nối UDP và chuyển dữ liệu nhận được vào `ConnectionManagement::receiveData`.
 
 ### 1.4 Bộ test
 
@@ -97,7 +97,7 @@ Tài liệu này đủ để code mà không cần đọc lại lịch sử th�
    - cài đặt `ISender`;
    - helper UDP.
 6. **Xoá `ConnectionManagement`.** Sửa `transport_test`, `nemgmt.h` và hai Makefile.
-7. **Sample:** `SampleRequestCommand` và `SampleResponderCommand`. `server` trả lời, `m2m` gửi request.
+7. **Sample:** `SampleRequestCommand` và `SampleResponderCommand`. `server` trả lời, app phía client gửi request (lúc đó là `m2m`, đã bỏ khỏi dự án này).
 8. **Cập nhật tài liệu** `DESIGN-worker-event.md`.
 
 ### 2.2 Ngoài phạm vi, không làm
@@ -226,7 +226,7 @@ void     setTID(uint64_t tid) { mMsgHdr.mTidSeq = htonl((uint32_t)(tid >> 32));
 
 - Hai nửa 32 bit tránh phụ thuộc `htobe64`, vốn không có trên mọi nền tảng.
 - `mLen` vẫn là tổng độ dài bản tin, gồm cả header; `SampleMsg` không có payload nên `mLen == 12`.
-- **Không tương thích ngược** với header 8 byte cũ. Đã chốt với chủ dự án: `server` và `m2m` đổi cùng lúc, không có thiết bị ngoài nào dùng giao thức cũ.
+- **Không tương thích ngược** với header 8 byte cũ. Đã chốt với chủ dự án: `server` và app phía client đổi cùng lúc, không có thiết bị ngoài nào dùng giao thức cũ.
 - Bỏ `CHECK_MASK` và `MSG_BASE_ID` nếu không còn ai dùng. Kiểm tra bằng `grep` ngoài vùng MQTT. Nếu vùng MQTT còn dùng thì vẫn bỏ: vùng đó không cần compile được (§2.2).
 - **`IIPBaseMessage::decode`** (lỗi 8): nếu `len >= kMsgHeaderSize` thì `memcpy(&mMsgHdr, buf, kMsgHeaderSize)` và trả `kMsgHeaderSize`; nếu không thì trả `-1`. **Không** `ntoh*`, vì `mMsgHdr` luôn ở network order.
 - **`IIPBaseMessage::encode`:** điều kiện đổi thành `kMsgHeaderSize <= len` (sửa lỗi lệch-một).
@@ -610,7 +610,7 @@ registerCommand<SampleResponderCommand>(MSG_SAMPLE_ID);
 MessageRouter::openUdp("127.0.0.1", 3388); vòng lặp như cũ
 ```
 
-**`m2m/client.cpp`:**
+**App gửi request (lúc đó là `m2m/client.cpp`, đã bỏ khỏi dự án này):**
 ```text
 WorkerManagement::Init(6); MessageRouter::Init();
 registerMessage(MSG_SAMPLE_REPLY_ID, [] { return std::make_unique<SampleMsg>(); });
@@ -854,7 +854,7 @@ make -C tests test && make -C tests asan && make -C tests tsan && make -C tests 
 # chạy TSan thêm 4 lần
 for i in 1 2 3 4; do tests/build/run_tests_tsan | tail -1; done
 # các grep sau phải KHÔNG ra dòng nào:
-grep -rn "ConnectionManagement\|CHECK_MASK\|MSG_BASE_REPLY_ID" platform server m2m tests --include=*.cpp --include=*.h \
+grep -rn "ConnectionManagement\|CHECK_MASK\|MSG_BASE_REPLY_ID" platform server tests --include=*.cpp --include=*.h \
      | grep -v "^platform/mqtt\|^platform/rest"
 grep -rn "#include.*\(message\|command\|worker\|messaging\)/" platform/transport --include=*.cpp --include=*.h
 grep -rn "#include.*\(transport\|messaging\)/" platform/worker platform/command --include=*.cpp --include=*.h

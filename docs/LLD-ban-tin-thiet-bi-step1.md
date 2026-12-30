@@ -27,7 +27,7 @@
 | B9 | `RouterStats` có `droppedShort, droppedTooLong, droppedBadMessage, droppedUnknownTid, droppedNoHandler, droppedNoWorker, droppedNoChannel, routedReplies, droppedStopped`; bộ đếm là `std::atomic<uint64_t>` toàn cục, `Reset()` về 0 | `MessageRouter.h:22-32`, `MessageRouter.cpp:61-70, 104-112, 287-300` |
 | B10 | `UdpEndpoint::onReadable` có mảng stack `kMaxPayload + 1` (1 byte thừa để phát hiện datagram quá dài) và **bỏ datagram > kMaxPayload ngay ở endpoint**, nên router không bao giờ thấy chúng | `UdpEndpoint.cpp:74-93`; `sendTo` trả -1 nếu `len > kMaxPayload` `:101` |
 | B11 | `FifoEndpoint`: khung `u16 frameLen, u16 pathLen, path, payload`; `kMaxFrameLen = 2 + kMaxPathLen(255) + kMaxPayload`; `static_assert(2 + kMaxFrameLen <= PIPE_BUF)`; mảng stack `sendTo` `kHeaderLen + kMaxPathLen + kMaxPayload`; khung có payload > `kMaxPayload` bị coi là hỏng (xóa bộ đệm) | `FifoEndpoint.cpp:18-20, 247, 255, 272, 276`; `FifoEndpoint.h:26` |
-| B12 | Ba app mẫu (`server/server.cpp`, `client/client.cpp`, `m2m/client.cpp`) chỉ gọi `registerMessage`, `registerCommand`, `openUdp`; **không** chứa số 12, 1024, `kMsgHeaderSize`, `setMsgLen`. Command mẫu `SamplePeriodicRequestCommand`, `SampleResponderCommand` tạo `SampleMsg` và gọi `ctx.sendRequest/sendReply` (qua `MessageRouter::send`) | grep `server client m2m platform/command` |
+| B12 | Hai app mẫu (`server/server.cpp`, `client/client.cpp`) chỉ gọi `registerMessage`, `registerCommand`, `openUdp`; **không** chứa số 12, 1024, `kMsgHeaderSize`, `setMsgLen`. Command mẫu `SamplePeriodicRequestCommand`, `SampleResponderCommand` tạo `SampleMsg` và gọi `ctx.sendRequest/sendReply` (qua `MessageRouter::send`) | grep `server client platform/command` |
 | B13 | `PeerMonitor::answerHeartbeat` và `HeartbeatCommand` gửi `HeartbeatMsg` qua `MessageRouter::send` (nên được đóng dấu) | `PeerMonitor.cpp:54-60`, `HeartbeatCommand.cpp:45` |
 | B14 | Nhiều test dựng gói bằng `msg.encode(...)` rồi gọi thẳng `onReceive`, **không qua `send`**. `TestIpMsg` (test_helpers) và `OomIp` đặt `setMsgLen(kMsgHeaderSize)`: sau khi `kMsgHeaderSize = 14` thì Length = 14 trên gói dài 14 byte, **trái luật `len == 14 + Length`**, nên các test này sẽ bị bỏ gói (§4.8) | `tests/test_helpers.h:196`, `tests/ledger_oom_main.cpp:634` |
 | B15 | Bộ test chạy một tên mỗi lần: `./build/run_tests_plain <tên>` (khớp đúng tên, một tên) | `tests/test_main.cpp:24-37` |
@@ -49,7 +49,7 @@ flowchart LR
     udp["UdpEndpoint: mảng stack theo trần mới"]
     fifo["FifoEndpoint: kMaxFrameLen và PIPE_BUF theo trần mới; khung không đổi"]
   end
-  subgraph apps["server / client / m2m"]
+  subgraph apps["server / client"]
     app["Không đổi mã nguồn; build lại cùng bản header 14 byte"]
   end
   subgraph tst["tests (Vân)"]
@@ -92,7 +92,7 @@ flowchart LR
 | Mục 5.1: "`kMaxMsgSize` thành giá trị cấu hình trong trần", chưa nói API | Thêm `MessageRouter::setMaxMsgSize(int)` / `maxMsgSize()`; chỉ router kẹp theo giá trị chạy, **endpoint luôn dùng trần compile-time** | Endpoint không biết router; giữ `transport` không phụ thuộc `messaging` (C1). [GIẢ ĐỊNH G1] — Dũng duyệt |
 | Mục 4.1 (dòng "Giá trị chạy chỉ đặt một lần trước `openEndpoint`… kẹp về trần và ghi log") | `setMaxMsgSize` gọi được từ mọi thread (atomic); **khuyến nghị** gọi trước `openUdp/openFifo`. Đổi khi đang chạy vẫn an toàn: một gói đang xử lý dùng giá trị cũ hoặc mới, không hỏng bộ nhớ (mảng stack theo trần compile-time). Kẹp thì ghi `WARN` | Atomic rẻ hơn ràng buộc "một lần" mà không ai kiểm được; giữ ý "kẹp và ghi log" của đề xuất (Dũng, D2) |
 | Mục 4.1: `onReceive` kiểm Length (không nói thứ tự so với MsgID) | Kiểm Length **trước** `msgKindOf` và `decode` | Gói sai Length luôn đếm `droppedBadLength` dù MsgID lạ; không decode gói đã biết là hỏng. [GIẢ ĐỊNH G3] |
-| Mục 6, dòng bước 1: "app mẫu server/client đổi theo" | **Không sửa mã nguồn** `server/`, `client/`, `m2m/`; chỉ build lại (`apps-check`) | grep (B12) cho thấy app không chứa hằng header hay Length |
+| Mục 6, dòng bước 1: "app mẫu server/client đổi theo" | **Không sửa mã nguồn** `server/`, `client/`; chỉ build lại (`apps-check`) | grep (B12) cho thấy app không chứa hằng header hay Length |
 | Mục 6: "gói 2049 byte `droppedTooLong`" | Với UDP và FIFO thật, gói 2049 byte bị **endpoint** bỏ trước (B10, B11), router không đếm. `droppedTooLong` chỉ đếm gói tới router: gọi thẳng `onReceive`, kênh giả, hoặc gói trong khoảng `(maxMsgSize, 2048]` khi đã hạ giá trị chạy | Đúng với code hiện tại; test phải gọi `onReceive` trực tiếp |
 | Mục 5.1 (Test): liệt kê `message_test`, `transport_test:82-85, 366, 381`, `router_test:263` | Thêm: `transport_test.cpp:127, 223-224` (1025 → 2049), `router_test.cpp:82` (1025), `:235-236`, `:377-378` (12 → 14), `tests/test_helpers.h:196` hệ quả B14 | grep lại (§4.9) |
 
@@ -350,7 +350,7 @@ sequenceDiagram
 | `platform/messaging/MessageRouter.cpp` | `61-70, 96-112, 205-221, 233-242, 287-300` | §4.4 | Long |
 | `platform/transport/IEndpoint.h` | `9-10` | `kMaxPayload = 2048` + comment | Long |
 | `platform/transport/UdpEndpoint.cpp`, `FifoEndpoint.cpp/.h` | `75, 89-93, 101` / `19-20, 255, 272, 276` | không đổi mã (hằng); rà comment `FifoEndpoint.h:11-17`, `UdpEndpoint.h:11` | Long |
-| `server/`, `client/`, `m2m/` | — | không sửa; `apps-check` phải build | Long, Vân |
+| `server/`, `client/` | — | không sửa; `apps-check` phải build | Long, Vân |
 | `tests/message_test.cpp` | `8-24` (`== 12`, `setMsgLen(12)`, mảng 12), `26-38` (`wire[12]`, `getMsgLen() == 12`), `55-64` | §5 | Vân |
 | `tests/test_helpers.h` | `191, 196` | bỏ `setMsgLen`, sửa comment "12-byte" | Vân |
 | `tests/ledger_oom_main.cpp` | `634` | bỏ `setMsgLen` | Vân |
@@ -360,7 +360,7 @@ sequenceDiagram
 
 Lệnh grep dùng khi code và khi review:
 ```
-grep -rnE 'kMsgHeaderSize|setMsgLen|getMsgLen' platform server client m2m tests
+grep -rnE 'kMsgHeaderSize|setMsgLen|getMsgLen' platform server client tests
 grep -rnE '\b(12|1024|1025)\b' platform/message platform/messaging platform/transport tests/message_test.cpp tests/router_test.cpp tests/transport_test.cpp tests/test_helpers.h
 grep -rnE '#include .*(message|messaging|command|worker)' platform/transport      # phải rỗng (C1)
 ```
@@ -460,4 +460,4 @@ Phán quyết các giả định:
 - D4 (TB): ca 5 tách hai commit nhưng phần 2034 byte cần Length đã đóng dấu → cả ca 5 vào commit C; commit B thêm helper `PayloadMsg`, `CaptureChannel` và dựng gói ca 8, 9 với Length đúng.
 - D5 (TB): `router_test.cpp:82` (`onReceive(id, &one, 1025, 1)`) phải đổi trong commit B, nêu rõ lý do: sau trần 2048, 1025 qua kiểm quá dài và kiểm ngắn, router đọc MsgID/Length và `decode` 14 byte từ bộ đệm 1 byte (đọc quá bộ đệm). Commit A ghi `buf[12]` ở `router_test.cpp:235, 377` là tùy chọn.
 
-Chấp nhận như Lan đề xuất: ca "gói 2049 byte `droppedTooLong`" của đề xuất chỉ kiểm được bằng gọi thẳng `onReceive` (ca 8), vì UDP/FIFO thật bỏ ở endpoint (`UdpEndpoint.cpp:89`, `FifoEndpoint.cpp:255`); ca 11 kiểm phía endpoint. App `server/`, `client/`, `m2m/` không cần sửa nguồn (grep không có hằng header, Length hay 1024). `TestIpMsg`/`OomIp` phải bỏ `setMsgLen(kMsgHeaderSize)`: đúng.
+Chấp nhận như Lan đề xuất: ca "gói 2049 byte `droppedTooLong`" của đề xuất chỉ kiểm được bằng gọi thẳng `onReceive` (ca 8), vì UDP/FIFO thật bỏ ở endpoint (`UdpEndpoint.cpp:89`, `FifoEndpoint.cpp:255`); ca 11 kiểm phía endpoint. App `server/`, `client/` không cần sửa nguồn (grep không có hằng header, Length hay 1024). `TestIpMsg`/`OomIp` phải bỏ `setMsgLen(kMsgHeaderSize)`: đúng.

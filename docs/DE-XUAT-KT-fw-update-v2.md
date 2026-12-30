@@ -782,7 +782,6 @@ Chọn phương án (d), theo đúng các điểm Lang đã chốt. Lý do: đ�
 | Build | `firmwaremgmt` vào `platform/Makefile` (giữ CRLF) và `tests/Makefile`; không thêm thư viện ngoài |
 | `server` | Gọi `loadFirmware`, `stopFirmware`, `unloadFirmware`; bỏ qua tín hiệu `SIGXFSZ` khi dùng kho file; thêm file ini mẫu |
 | `client` | Tham số `--fw <file> <version>`; in notify nhận được |
-| `m2m` | Không ảnh hưởng |
 | `tests` | Các ca ở mục 10 |
 | `docs/ARCHITECTURE.md` | Sau khi Lang duyệt: viết lại §4.9; sửa §2 (cây thư mục), §3 (layer), §4.5 (dải MsgID, notify đầu tiên), §4.7 (thứ tự dừng), §6 (app mẫu) |
 | Tương thích | Không nói chuyện được với bản version 1. Trên `main` không còn version 1; [CẦN XÁC NHẬN: có thiết bị nào đang chạy version 1 ngoài thực địa không] |
