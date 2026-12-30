@@ -441,7 +441,7 @@ if ($gtop.Code -ne 0) { Fail 'Thư mục dự án không phải repo git.' }
 $curBranch = (Git-In $Root @('branch', '--show-current')).Out.Trim()
 $useWt = $false
 if (($Worktree -or ($wtField -match '^(có|co)')) -and ($kind -ne 'review')) { Policy 'không dùng worktree: từ 18/12/2026 làm thẳng trên main (QĐ-030), main không checkout được ở hai thư mục; ghi Worktree = không và chạy các phiếu tuần tự.' }
-$wtPath = Join-Path (Join-Path (Split-Path -Parent $Root) 'ccplatform-wt') $safeId
+$wtPath = Join-Path (Join-Path (Split-Path -Parent $Root) 'nemgmt-wt') $safeId
 $workDir = $Root
 if ($useWt) { $workDir = $wtPath }
 $branchExists = $false
@@ -744,7 +744,7 @@ try {
   & $setStatus $final
 
   # Mutex giữ tên cũ ('...-nhat-ky-...') để vẫn loại trừ với bản script cũ; nay chỉ bảo vệ việc ghi TRANG-THAI.md (nhat-ky.md không còn ghi, QĐ-051).
-  $mx = New-Object System.Threading.Mutex($false, ('ccplatform-nhat-ky-' + ($Root -replace '[^A-Za-z0-9]', '_')))
+  $mx = New-Object System.Threading.Mutex($false, ('nemgmt-nhat-ky-' + ($Root -replace '[^A-Za-z0-9]', '_')))
   $gotMx = $false
   try {
     try { $gotMx = $mx.WaitOne(60000) } catch [System.Threading.AbandonedMutexException] { $gotMx = $true }

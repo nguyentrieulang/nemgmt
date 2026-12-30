@@ -46,7 +46,7 @@ Một lượt chat có thể chưa chạy hết một yêu cầu lớn. Khi đó
 | Cổng | Khi nào | Ví dụ |
 |---|---|---|
 | **G1 Phạm vi / yêu cầu** | Đổi mục tiêu, thêm/bỏ tính năng, đổi tiêu chí nghiệm thu đã chốt, đổi một quyết định đã chốt (vd `DESIGN-worker-event.md` §11) | Đổi giới hạn hàng đợi 10 000 đã chốt |
-| **G2 Kiến trúc mức hệ thống hoặc API/ABI công khai** | **(a) Mọi thay đổi kiến trúc mức hệ thống (§3.4) — kể cả tương thích ngược, kể cả "nhỏ"; chưa chắc thì coi như có.** (b) Thay đổi **không tương thích ngược** ở header app dùng (`ccplatform.h`, `ICommand`, `Context`, `WorkerManagement`, `MessageRouter`, `IEndpoint`…) | Đổi chữ ký `onMessage`; thêm một luồng nền mới cho timer; đổi header 12 → 16 byte; đưa `server` vào `SUBDIRS` gốc kèm đổi cách gom thư viện |
+| **G2 Kiến trúc mức hệ thống hoặc API/ABI công khai** | **(a) Mọi thay đổi kiến trúc mức hệ thống (§3.4) — kể cả tương thích ngược, kể cả "nhỏ"; chưa chắc thì coi như có.** (b) Thay đổi **không tương thích ngược** ở header app dùng (`nemgmt.h`, `ICommand`, `Context`, `WorkerManagement`, `MessageRouter`, `IEndpoint`…) | Đổi chữ ký `onMessage`; thêm một luồng nền mới cho timer; đổi header 12 → 16 byte; đưa `server` vào `SUBDIRS` gốc kèm đổi cách gom thư viện |
 
 > G2 (a) là **quy tắc cứng** của Lang (14/12/2026): thay đổi kiến trúc mức hệ thống phải đưa Lang review, đội không được tự thay đổi. Theo quy trình §3.4.
 | **G3 Push / release** | Push, tag, release, thêm/sửa remote, mọi thao tác với remote. **Push: đội không bao giờ làm, kể cả khi được duyệt — Lang tự push.** Commit lên `main` cho việc Lang đã giao không còn là cổng (§3.7) | Push `main`, gắn tag phát hành |
@@ -72,7 +72,7 @@ Ngoài 7 cổng: **Quân tự quyết**, ghi vào `quyet-dinh.md`. Riêng G2 (a)
 - cơ chế transport/IPC/messaging (`IEndpoint` UDP/FIFO, `MessageRouter`, heartbeat, …);
 - định dạng bản tin trên dây và giao thức (header 12 byte, MsgID, khung FIFO, TID);
 - thêm, bỏ hoặc tách thành phần/module/thư viện (kể cả đưa `thirdparty` mới vào);
-- cấu trúc build: `SUBDIRS`, cách gom `libccplatform.a`, thêm/bỏ thư mục khỏi build;
+- cấu trúc build: `SUBDIRS`, cách gom `libnemgmt.a`, thêm/bỏ thư mục khỏi build;
 - các quyết định thiết kế đã ghi trong `docs/ARCHITECTURE.md` hoặc `docs/DESIGN-*.md` (kể cả § "Các quyết định đã chốt").
 
 Áp dụng **kể cả khi thay đổi vẫn tương thích ngược** và **kể cả khi trông "nhỏ"**. **Khi chưa chắc** một thay đổi có thuộc định nghĩa hay không, **coi như có** (làm theo quy trình này).

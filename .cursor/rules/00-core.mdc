@@ -20,7 +20,7 @@ alwaysApply: true
    - cơ chế transport/IPC/messaging (`IEndpoint` UDP/FIFO, `MessageRouter`, heartbeat, …);
    - định dạng bản tin trên dây và giao thức (header 12 byte, MsgID, khung FIFO, TID);
    - thêm, bỏ hoặc tách thành phần/module/thư viện (kể cả đưa `thirdparty` mới vào);
-   - cấu trúc build: `SUBDIRS`, cách gom `libccplatform.a`, thêm/bỏ thư mục khỏi build;
+   - cấu trúc build: `SUBDIRS`, cách gom `libnemgmt.a`, thêm/bỏ thư mục khỏi build;
    - các quyết định thiết kế đã ghi trong `docs/ARCHITECTURE.md` hoặc `docs/DESIGN-*.md` (kể cả § "Các quyết định đã chốt").
    Quy trình: Dũng (hoặc Lan, Dũng soát) viết `docs/DE-XUAT-KT-<chu-de>.md` (khuôn `00_quan-ly/doi-ngu/de-xuat-kt.md`: bối cảnh, phương án, khuyến nghị, ảnh hưởng, chuyển đổi) → Tú review → Quân đưa vào `00_quan-ly/CAN-PO-CHOT.md` mục A (cổng G2) → **chưa ai code phần đó và không sửa `docs/ARCHITECTURE.md` / `docs/DESIGN-*.md` theo hướng đó cho tới khi Lang duyệt**; việc không phụ thuộc vẫn làm tiếp → Lang duyệt thì Quân ghi `quyet-dinh.md` (người quyết = Lang (PO)), rồi mới triển khai.
    Reviewer (Tú, Dũng, Vân) phải phát hiện diff âm thầm đổi kiến trúc; thay đổi như vậy **không được commit lên `main`** (lỡ commit thì `git revert`) và phải quay về quy trình trên. Chi tiết: `00_quan-ly/QUY-TRINH-PO.md` §3.4.

@@ -4,11 +4,11 @@
 > Quy trình đội ngũ: `00_quan-ly/QUY-TRINH-PO.md`. Quy tắc chung của mọi thành viên: `00_quan-ly/doi-ngu/_chung.md`.
 
 ## 1. Dự án
-nemgmt là dự án xây trên **ccplatform** (thư viện `libccplatform.a`, tách từ repo `ccplatform` ngày 30/12/2026), framework **C++17 (Linux/pthread)** để xây ứng dụng **client ↔ server**: client gửi request, server thực thi lệnh và trả reply, mỗi request có timeout. Kênh giao tiếp: UDP và FIFO. Chi tiết: `docs/ARCHITECTURE.md`; thiết kế lõi mới: `docs/DESIGN-worker-event.md`.
+nemgmt là dự án tách từ repo `ccplatform` ngày 30/12/2026 (thư viện lõi `libnemgmt.a`), framework **C++17 (Linux/pthread)** để xây ứng dụng **client ↔ server**: client gửi request, server thực thi lệnh và trả reply, mỗi request có timeout. Kênh giao tiếp: UDP và FIFO. Chi tiết: `docs/ARCHITECTURE.md`; thiết kế lõi mới: `docs/DESIGN-worker-event.md`.
 
 | Thư mục | Nội dung |
 |---|---|
-| `platform/` | Thư viện lõi `libccplatform.a`: `worker/ command/ thread/ lock/ log/ utils/ ini/ state/ node/` (lõi thực thi, hạ tầng), `peermgmt/ firmwaremgmt/ performancemgmt/` (module quản lý: giữ trạng thái và luật của từng chức năng) và `transport/ messaging/ message/ json/` (giao tiếp) |
+| `platform/` | Thư viện lõi `libnemgmt.a`: `worker/ command/ thread/ lock/ log/ utils/ ini/ state/ node/` (lõi thực thi, hạ tầng), `peermgmt/ firmwaremgmt/ performancemgmt/` (module quản lý: giữ trạng thái và luật của từng chức năng) và `transport/ messaging/ message/ json/` (giao tiếp) |
 | `server/`, `client/`, `m2m/` | App mẫu UDP |
 | `tests/` | Bộ test riêng: `make -C tests test / asan / tsan / apps-check` |
 | `docs/` | `ARCHITECTURE.md`, `DESIGN-*.md` (HLD), `LLD-*-stepN.md`, `BAO-CAO-*.md` (báo cáo bước, báo cáo review) |
@@ -24,17 +24,17 @@ wsl -e bash -lc 'cd /mnt/c/Works/nemgmt && make -j$(nproc) -C tests tsan'
 wsl -e bash -lc 'cd /mnt/c/Works/nemgmt && make -C tests run CFG=plain T=<tên ca>'
 wsl -e bash -lc 'cd /mnt/c/Works/nemgmt && make -C tests apps-check'
 ```
-- Chỉ build: `plain`, `asan-bin`, `tsan-bin`, `demo`. Một ca: `make -C tests run CFG=plain|asan|tsan T=<tên ca>`. Object và binary nằm trong thư mục `BUILD` (checkout dưới `/mnt/` thì mặc định `$HOME/.cache/ccplatform/tests-build/<checkout>`, đổi bằng `BUILD=<thư mục>`), không còn ở `tests/build/`.
+- Chỉ build: `plain`, `asan-bin`, `tsan-bin`, `demo`. Một ca: `make -C tests run CFG=plain|asan|tsan T=<tên ca>`. Object và binary nằm trong thư mục `BUILD` (checkout dưới `/mnt/` thì mặc định `$HOME/.cache/nemgmt/tests-build/<checkout>`, đổi bằng `BUILD=<thư mục>`), không còn ở `tests/build/`.
 - **Chạy `test`, `asan`, `tsan` cùng lúc được (X4 xong, QĐ-056). Người hoặc checkout thứ hai trên cùng máy đặt `CCTEST_PORT_BASE` cách ít nhất 1000 (ví dụ `make -C tests test CCTEST_PORT_BASE=24000`); hai người không dùng chung cổng gốc mặc định cùng lúc. Trên cùng một checkout, không chạy hai lệnh build cùng cấu hình cùng lúc (build trước bằng `plain`, `asan-bin`, `tsan-bin`, hoặc dùng `BUILD` riêng). Cổng 3388/3399 của `demo_server`/`demo_client` vẫn cố định: mỗi lúc một cặp demo.** Mỗi cấu hình có khối 100 cổng UDP riêng tính từ cổng gốc (`make` mặc định 23000 cho `test`, 23100 cho `asan`, 23200 cho `tsan`; chạy thẳng binary không đặt biến thì 39000 như trước); FIFO và file tạm nằm trong `/tmp/cctest-XXXXXX` riêng từng tiến trình.
 - TSan: chạy lại thêm 4 lần (tổng 5/5) như các báo cáo trước: gọi lại `make -C tests tsan` (không build lại), hoặc `make -C tests run CFG=tsan T=<tên ca>` cho từng ca.
-- `make` ở thư mục gốc (không `-j`) build `libccplatform.a`, `server/server`, `client/client` ngay trong cây nguồn (kiểm 30/12/2026: exit 0). Đừng chạy `make -j` ở thư mục gốc: `server` và `client` link trước khi thư viện xong nên hỏng. Đừng tự sửa Makefile gốc nếu phiếu không giao.
+- `make` ở thư mục gốc (không `-j`) build `libnemgmt.a`, `server/server`, `client/client` ngay trong cây nguồn (kiểm 30/12/2026: exit 0). Đừng chạy `make -j` ở thư mục gốc: `server` và `client` link trước khi thư viện xong nên hỏng. Đừng tự sửa Makefile gốc nếu phiếu không giao.
 
 ## 3. Quy ước code (giữ đúng thói quen của repo)
 - C++17, `-pthread`, không thêm thư viện ngoài. Trong `platform/`, thread/lock/condition chỉ qua `IThread`/`ILock`/`ICondition` (`ThreadFactory`, `LockFactory`, `LockGuard`).
 - Layering: `platform/worker` và `platform/command` không include `transport`/`messaging`; `platform/transport` không include `message`/`command`/`worker`/`messaging`.
 - **Thiết kế theo layer (Lang 25/12/2026, QĐ-059):** ưu tiên tổ chức thiết kế thành các layer; mỗi layer phụ trách việc của mình, không làm thay chức năng của layer khác. Ví dụ: layer bản tin (`message`, `messaging`) phân tích và định tuyến; riêng `messaging` có thêm, ở file tách biệt, phần lắp ráp chức năng (load, stop, unload) và đọc cấu hình, nhưng không giữ trạng thái hay luật nghiệp vụ (Lang 25/12/2026, QĐ-066); command chỉ thực thi lệnh trên module quản lý, không giữ trạng thái nghiệp vụ và không gọi thẳng xuống kho lưu; module quản lý (như `firmwaremgmt`) giữ trạng thái, luật và tự dọn dẹp phần của mình. Tài liệu thiết kế nêu rõ từng layer làm gì và không làm gì; reviewer coi việc một layer làm thay layer khác là một phát hiện.
 - Luật thread và callback: `docs/DESIGN-worker-event.md` §3, §6, §7 (command chỉ được chạm trên thread worker sở hữu nó; callback ngắn, không chặn; việc chặn qua `runBlocking`).
-- Comment tiếng Anh, thụt lề bằng tab, header guard `NAME_H_CCPLATFORM`. File có sẵn giữ kiểu xuống dòng (đa số LF; `platform/Makefile` CRLF); file mới LF.
+- Comment tiếng Anh, thụt lề bằng tab, header guard `NAME_H_NEMGMT`. File có sẵn giữ kiểu xuống dòng (đa số LF; `platform/Makefile` CRLF); file mới LF.
 - Tài liệu (`docs/`, `00_quan-ly/`) viết tiếng Việt.
 
 ## 4. Git

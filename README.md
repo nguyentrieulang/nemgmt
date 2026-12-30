@@ -1,1 +1,1 @@
-This is the source code of nemgmt (built on the ccplatform framework)
+This is the source code of nemgmt

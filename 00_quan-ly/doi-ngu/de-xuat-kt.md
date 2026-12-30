@@ -34,7 +34,7 @@ Hình (bắt buộc, quy định `QUY-TRINH-PO.md` §3.6): mermaid trong file n�
 - [ ] Cơ chế transport/IPC/messaging
 - [ ] Định dạng bản tin trên dây và giao thức
 - [ ] Thêm/bỏ/tách thành phần hoặc thư viện
-- [ ] Cấu trúc build (SUBDIRS, thành phần \`libccplatform.a\`)
+- [ ] Cấu trúc build (SUBDIRS, thành phần \`libnemgmt.a\`)
 - [ ] Quyết định thiết kế đã ghi trong \`docs/ARCHITECTURE.md\` / \`docs/DESIGN-*.md\`
 - [ ] Chưa chắc — coi như có
 
