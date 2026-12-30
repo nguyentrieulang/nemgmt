@@ -377,7 +377,9 @@ int NEMGMT_API_init(const nemgmt_config_t* cfg);
  * Stops the library. Pending commands get their callback (usually
  * NEMGMT_ERR_CANCELLED) before this returns NEMGMT_OK; after that no callback
  * runs. A cancelled firmware update at step APPLY or later may still be applied.
- * NEMGMT_ERR_INTERNAL: a shutdown step failed; do not release "user".
+ * NEMGMT_ERR_INTERNAL: a shutdown step failed; do not release "user". If the
+ * next call then returns NEMGMT_ERR_STOPPING, the library cannot be used again
+ * in this process: end the process.
  * May take long or hang if a blocking job (reading the image, e.g. from a dead
  * network file system) or the log output does not return.
  * Do not hold a lock that a callback waits for. Not from inside a callback.
