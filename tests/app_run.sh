@@ -134,6 +134,7 @@ begin app_client_prints_perf
 check "server is listening" startServer "$D/server.out"
 startClient "$D/client.out"
 check "client sees the server online" waitFor "$D/client.out" "[client] server is online" 50
+check "server says it has no [network] section" has "$D/server.out" "[server] no [network] section, using 127.0.0.1"
 waitFor "$D/server.out" " joined" 50   # the server logs the join after the client already sees it online
 check "server saw the client join" grep -qE 'PeerMgmt: peer [0-9]+ joined' "$D/server.out"
 check "client prints the server version" waitFor "$D/client.out" "[client] server fwVersion 4.5.6" 50
@@ -233,6 +234,111 @@ interrupt $SPID
 check "server exit code 0" exitedWith 0
 check "no sanitizer report" clean "$D/client.out" "$D/client2.out" "$D/client3.out" "$D/server.out"
 end
+cp "$D/server.ini.base" "$D/server.ini"
+cp "$D/client.ini.base" "$D/client.ini"
+
+# ---- [network]: other loopback addresses stand for other boards ----
+serverNet() { # [network] lines...
+	{ cat "$D/server.ini.base"; logIni; echo '[network]'; printf '%s\n' "$@"; } > "$D/server.ini"
+}
+clientNet() { # [network] lines...
+	{ cat "$D/client.ini.base"; logIni; echo '[network]'; printf '%s\n' "$@"; } > "$D/client.ini"
+}
+startServerAt() { # output file, listen address
+	"$SERVER" "$D/server.ini" > "$1" 2>&1 &
+	SPID=$!
+	PIDS+=($SPID)
+	waitFor "$1" "listening on UDP $2:3388" 200
+}
+runServer() { # output file: a server that has to end by itself
+	"$SERVER" "$D/server.ini" > "$1" 2>&1 &
+	PIDS+=($!)
+	finish $!
+}
+
+begin app_net_allowed_ip_works
+serverNet "local_ip = 127.0.0.2" "allowed_clients = 127.0.0.3"
+clientNet "local_ip = 127.0.0.3" "server_ip = 127.0.0.2"
+check "server is listening" startServerAt "$D/server.out" 127.0.0.2
+startClient "$D/client.out"
+check "client uses the addresses" waitFor "$D/client.out" "[client] UDP 127.0.0.3:3399 -> server 127.0.0.2:3388" 100
+check "client sees the server online" waitFor "$D/client.out" "[client] server is online" 100
+check "a command is answered" waitFor "$D/client.out" "[client] SET_GPIO result: ok" 50
+check "nothing was dropped" hasNot "$D/server.out" "source not allowed"
+interrupt $CPID
+check "client exit code 0" exitedWith 0
+interrupt $SPID
+check "server exit code 0" exitedWith 0
+check "no sanitizer report" clean "$D/client.out" "$D/server.out"
+end
+
+begin app_net_other_ip_dropped
+serverNet "local_ip = 127.0.0.2" "allowed_clients = 127.0.0.3"
+clientNet "local_ip = 127.0.0.4" "server_ip = 127.0.0.2"
+check "server is listening" startServerAt "$D/server.out" 127.0.0.2
+startClient "$D/client.out"
+check "the command times out" waitFor "$D/client.out" "[client] SET_GPIO result: timeout" 100
+check "server says why" waitFor "$D/server.out" "packet from 127.0.0.4:3399" 50
+check "... source not allowed" has "$D/server.out" "dropped, source not allowed"
+check "the client is not answered" hasNot "$D/client.out" "server is online"
+interrupt $CPID
+check "client exit code 0" exitedWith 0
+interrupt $SPID
+check "server exit code 0" exitedWith 0
+check "no sanitizer report" clean "$D/client.out" "$D/server.out"
+end
+
+# The two cases below listen on 0.0.0.0 for a few seconds, with 127.0.0.3 as the only allowed
+# client. The EXIT trap above kills a server a failed case leaves behind.
+begin app_net_refuses_without_list
+serverNet "local_ip = 0.0.0.0"
+runServer "$D/server.out"
+check "server exits with 1" exitedWith 1
+check "it says why" has "$D/server.out" "[server] refusing to start: listening on 0.0.0.0 needs allowed_clients"
+check "it did not serve" hasNot "$D/server.out" "listening on UDP"
+check "no sanitizer report" clean "$D/server.out"
+end
+
+begin app_net_fw_needs_allow
+fwSetup
+printf '[network]\nlocal_ip = 0.0.0.0\nallowed_clients = 127.0.0.3\n' >> "$D/server.ini"
+check "server is listening" startServerAt "$D/server.out" 0.0.0.0
+check "firmware is off, with the reason" has "$D/server.out" "[server] firmware update: off (listening on a network address"
+check "firmware is not on" hasNot "$D/server.out" "firmware update: ON"
+interrupt $SPID
+check "server exit code 0" exitedWith 0
+fwSetup "allow_network = true"
+printf '[network]\nlocal_ip = 0.0.0.0\nallowed_clients = 127.0.0.3\n' >> "$D/server.ini"
+check "server is listening again" startServerAt "$D/server2.out" 0.0.0.0
+check "firmware is on when allowed" has "$D/server2.out" "[server] firmware update: ON, version 1.0.0"
+interrupt $SPID
+check "server exit code 0 again" exitedWith 0
+check "no sanitizer report" clean "$D/server.out" "$D/server2.out"
+end
+
+begin app_net_bad_key_exits
+serverNet "server_lp = 127.0.0.1"
+clientNet "server_lp = 127.0.0.1"
+runServer "$D/server.out"
+check "server exits with 1" exitedWith 1
+check "server names the key" has "$D/server.out" "server_lp"
+check "server did not serve" hasNot "$D/server.out" "listening on UDP"
+startClient "$D/client.out"
+finish $CPID
+check "client exits with 1" exitedWith 1
+check "client names the key" has "$D/client.out" "server_lp"
+check "no sanitizer report" clean "$D/server.out" "$D/client.out"
+end
+
+begin app_net_client_loopback_local
+clientNet "server_ip = 192.0.2.1"
+startClient "$D/client.out"
+finish $CPID
+check "client exits with 1" exitedWith 1
+check "it says what to set" has "$D/client.out" "set local_ip in [network]"
+check "no sanitizer report" clean "$D/client.out"
+end
+
 cp "$D/server.ini.base" "$D/server.ini"
 cp "$D/client.ini.base" "$D/client.ini"
 

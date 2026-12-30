@@ -13,6 +13,7 @@ namespace CCMessaging {
 		uint32_t maxImageSize     = 128u * 1024u * 1024u;    // overrides file.maxImageSize
 		uint64_t sessionTimeoutMs = 300000;
 		std::shared_ptr<CCFirmware::IFirmwareStore> store;   // optional: an app or test store; file is then ignored
+		bool allowNetwork = false;   // read by the app: may it run while listening beyond loopback?
 	};
 
 	// After WorkerManagement::Init (with a blocking pool), MessageRouter::Init and loadPeerMgmt,

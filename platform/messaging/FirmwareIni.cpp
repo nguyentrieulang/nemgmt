@@ -13,6 +13,7 @@ namespace CCMessaging {
 				[&next](const std::string& key, const std::string& value) {
 					size_t n = 0;
 					if (key == "enabled") return CCIni::parseBool(value, next.enabled);
+					if (key == "allow_network") return CCIni::parseBool(value, next.allowNetwork);
 					if (key == "dir") {
 						if (value.empty() || value[0] != '/') return false;
 						next.file.dir = value;

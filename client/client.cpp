@@ -21,6 +21,8 @@
 #include "messaging/DeviceMessages.h"
 #include "messaging/FwClientIni.h"
 #include "messaging/FwUpdateMessages.h"
+#include "messaging/MessageRouter.h"
+#include "messaging/NetworkIni.h"
 #include "messaging/PeerFeature.h"
 #include "messaging/PeerIni.h"
 #include "messaging/PerfMessages.h"
@@ -230,7 +232,7 @@ namespace {
 }
 
 // Usage: client [worker.ini] [--fw <image file> <major.minor.patch>]
-// The ini file may hold [log] [performance] [peer] and [fwupdate] sections. With --fw the client
+// The ini file may hold [log] [performance] [peer] [fwupdate] and [network] sections. With --fw the client
 // only sends heartbeats and updates the server: exit 0 success, 1 bad arguments, cannot start or
 // bad image, 2 failed, 3 cannot verify, 130 interrupted.
 int main(int argc, char** argv) {
@@ -265,6 +267,23 @@ int main(int argc, char** argv) {
 	cfg.numberWorker = 6;
 	if (iniPath != nullptr && !CCWorker::loadWorkerConfig(iniPath, cfg))
 		printf("cannot load worker config %s, using defaults\n", iniPath);
+	CCMessaging::NetworkConfig net;
+	net.localPort = 3399;
+	if (iniPath != nullptr && !CCMessaging::readNetworkIni(iniPath, net)) {
+		printf("[client] bad [network] settings, exiting\n");
+		CCLog::LogClose();
+		return 1;
+	}
+	if (iniPath != nullptr && !net.present) printf("[client] no [network] section, using 127.0.0.1\n");
+	uint32_t local = 0;
+	uint32_t remote = 0;
+	// A socket bound to loopback cannot send to another machine.
+	if (CCMessaging::parseIpv4(net.localIp.c_str(), local) && CCMessaging::isLoopbackV4(local)
+			&& CCMessaging::parseIpv4(net.serverIp.c_str(), remote) && !CCMessaging::isLoopbackV4(remote)) {
+		printf("[client] server %s is not on this machine: set local_ip in [network]\n", net.serverIp.c_str());
+		CCLog::LogClose();
+		return 1;
+	}
 	signal(SIGINT, onStopSignal);
 	signal(SIGTERM, onStopSignal);
 	CCWorker::WorkerManagement::Init(cfg);
@@ -289,13 +308,18 @@ int main(int argc, char** argv) {
 	CCMessaging::registerPerfMessages();
 	const NotifySlot notify = std::make_shared<std::atomic<uint64_t>>(0);
 	registerNotify(notify);                       // before the port is open
-	uint32_t channel = CCMessaging::MessageRouter::openUdp("127.0.0.1", 3399);
+	// Only the configured server, address and port, is listened to.
+	CCMessaging::SourceFilter filter;
+	filter.mode = CCMessaging::SourceFilterMode::kAllowList;
+	filter.allowed.push_back({net.serverIp, net.serverPort});
+	uint32_t channel = CCMessaging::MessageRouter::openUdp(net.localIp.c_str(), net.localPort, filter);
 	if (channel == 0) {
-		LogPrint(ERROR_LOG, "cannot open UDP 127.0.0.1:3399 (port busy?), exiting");
+		LogPrint(ERROR_LOG, "cannot open UDP %s:%u (port busy?), exiting", net.localIp.c_str(),
+			static_cast<unsigned>(net.localPort));
 		stopAll();
 		return 1;
 	}
-	const CCPeer::PeerPtr to = CCMessaging::MessageRouter::udpPeer(channel, "127.0.0.1", 3388);
+	const CCPeer::PeerPtr to = CCMessaging::MessageRouter::udpPeer(channel, net.serverIp.c_str(), net.serverPort);
 	// A heartbeat failure does not stop the client.
 	if (peerOn && !CCCommand::startHeartbeat(to, {heartbeatMs}).valid())
 		LogPrint(ERROR_LOG, "cannot start the heartbeat command");
@@ -326,7 +350,8 @@ int main(int argc, char** argv) {
 	};
 	sendSetGpio();
 	auto nextGpio = std::chrono::steady_clock::now() + std::chrono::seconds(5);
-	printf("[client] UDP 127.0.0.1:3399 -> server 127.0.0.1:3388\n");
+	printf("[client] UDP %s:%u -> server %s:%u\n", net.localIp.c_str(), static_cast<unsigned>(net.localPort),
+		net.serverIp.c_str(), static_cast<unsigned>(net.serverPort));
 	fflush(stdout);
 	bool online = false;
 	if (peerOn) {

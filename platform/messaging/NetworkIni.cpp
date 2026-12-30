@@ -95,6 +95,7 @@ namespace CCMessaging {
 			if (ok) cfg = std::move(next);
 			return ok;
 		} catch (...) {
+			LogPrint(ERROR_LOG, "network config: cannot read %s", path.c_str());
 			return false;
 		}
 	}

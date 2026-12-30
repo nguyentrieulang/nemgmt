@@ -39,7 +39,7 @@ namespace CCMessaging {
 					if (!CCIni::parseCount(value, CCMessage::kFwMaxBlockData, n)) return false;
 					next.blockSize = static_cast<uint32_t>(n);
 				} else if (key != "enabled" && key != "dir" && key != "version" && key != "max_image_mb"
-				           && key != "session_timeout_s") {          // the server's keys
+				           && key != "session_timeout_s" && key != "allow_network") {   // the server's keys
 					LogPrint(WARN_LOG, "firmware config: [fwupdate] unknown key %s is ignored", key.c_str());
 				}
 				return true;
