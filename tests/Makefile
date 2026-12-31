@@ -35,7 +35,7 @@ endif
 B := $(BUILD:/=)
 $(info tests: BUILD=$(B))
 
-PLATFORM_DIRS := thread lock utils log worker command message transport messaging performancemgmt peermgmt firmwaremgmt api
+PLATFORM_DIRS := thread lock utils log worker command message transport messaging performancemgmt peermgmt firmwaremgmt api shell
 SRCS := $(foreach d,$(PLATFORM_DIRS),$(wildcard ../platform/$(d)/*.cpp)) \
         $(wildcard *_test.cpp) test_main.cpp
 
@@ -92,9 +92,9 @@ DEMO_FLAGS := $(BASE)
 
 DEMO_SERVER_SRCS := ../server/server.cpp
 DEMO_CLIENT_SRCS := ../client/client.cpp
-# The menu app: the public headers only, so no -I../platform.
+# The menu app: the public headers and the menu shell only, so no -I../platform.
 CMDLINE_SRCS  := $(wildcard ../cmdline/*.cpp)
-CMDLINE_FLAGS := -std=c++17 -g -pthread -I../include
+CMDLINE_FLAGS := -std=c++17 -g -pthread -I../include -I../platform/shell
 CMDLINE_OBJS  := $(addprefix $(B)/demo/,$(foreach s,$(CMDLINE_SRCS),$(call objname,$(s))))
 $(foreach s,$(CMDLINE_SRCS),$(eval $(B)/demo/$(call objname,$(s)): $(s) | $(B)/demo ; \
 	$$(CXX) $$(CMDLINE_FLAGS) -MMD -MP -c $$< -o $$@))

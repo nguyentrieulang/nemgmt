@@ -1,6 +1,6 @@
 -include $(ROOT_DIR)/Makefile.inc
 include platform.inc
-SUBDIRS=thread utils log lock command worker message transport messaging node state performancemgmt peermgmt firmwaremgmt json ini api
+SUBDIRS=thread utils log lock command worker message transport messaging node state performancemgmt peermgmt firmwaremgmt json ini api shell
 LIB_NAME=libnemgmt.a
 RM=rm
 
