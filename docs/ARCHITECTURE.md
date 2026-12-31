@@ -811,7 +811,7 @@ sequenceDiagram
 ```
 
 - **Counter chưa có giá trị thì không nằm trong reply.** Server vẫn trả lời, reply có thể rỗng.
-- **Thêm counter:** một id ở `PerfCounterIds.h`, một nguồn, một dòng trong `PerformanceMgmt.cpp`. Không đổi định dạng bản tin.
+- **Thêm counter:** một id ở `PerfCounterIds.h`, một nguồn, một dòng trong `PerformanceMgmt.cpp`. Không đổi định dạng bản tin. Muốn app gọi được tên counter thì thêm `NEMGMT_PERF_ID_*` trong `include/nemgmt_define.h` và một dòng `static_assert` trong `platform/api/ApiQuery.cpp`; không thêm thì app vẫn nhận được id và giá trị.
 - Lịch sử 16 lượt chỉ đọc được trong tiến trình server và mất khi khởi động lại.
 - ⚠️ **Rủi ro còn mở (G5):** không xác thực, ai gửi được gói tới server đều đọc được tải của máy. Mặc định chỉ nghe `127.0.0.1`; nghe ra ngoài thì theo §4.12.
 - **Hỏi một lần:** `PerfGetCommand` gửi một `PERF_GET`, trả một kết quả rồi kết thúc; `platform/api` và `cmdline` dùng nó. Dừng hệ thống trước khi có kết quả thì báo `PerfPollResult::Cancelled`; `PerfPollCommand` không phát giá trị này.

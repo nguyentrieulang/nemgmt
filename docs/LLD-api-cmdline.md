@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Phiên bản | 1.2 (30/12/2026): khớp code đã commit (`c21699e..1407b2d`) và review code, §8. 1.1 (30/12/2026): đã sửa theo review của Dũng (D1–D9) và Tú (L1–L12), §8 |
+| Phiên bản | 1.3 (31/12/2026, QĐ-112): `nemgmt_perf_t` thêm danh sách counter, cmdline in seq, tuổi mẫu, chu kỳ. 1.2 (30/12/2026): khớp code đã commit (`c21699e..1407b2d`) và review code, §8. 1.1 (30/12/2026): đã sửa theo review của Dũng (D1–D9) và Tú (L1–L12), §8 |
 | Người viết | Lan |
 | HLD | `docs/DE-XUAT-KT-api-cmdline.md` (KT-20261230-01), Lang duyệt (QĐ-102): phương án A, sáu câu §8 chọn (a), mạng riêng, IP cố định. Dũng đang cập nhật `ARCHITECTURE.md`, `DESIGN-worker-event.md` song song |
 | Code nền | `main` `c21699e` |
@@ -138,6 +138,11 @@ flowchart TB
 #define NEMGMT_VERSION_TEXT_MAX  16   /* "255.255.65535" and the NUL */
 #define NEMGMT_GPIO_MAX_ENTRIES  100
 #define NEMGMT_MAX_PEERS         64
+/* Part of the layout of nemgmt_perf_t: never changes once released. */
+#define NEMGMT_PERF_MAX_COUNTERS 64          /* QĐ-112 */
+#define NEMGMT_PERF_ID_CPU       1
+#define NEMGMT_PERF_ID_RAM_USED  2
+#define NEMGMT_PERF_ID_RAM_TOTAL 3
 
 /*
  * Return value of every API function, and "result" of every callback.
@@ -347,7 +352,15 @@ typedef struct {
 	uint64_t ram_used_kib;
 	int      has_ram_total;
 	uint64_t ram_total_kib;
+	size_t   counter_count;       /* 0..NEMGMT_PERF_MAX_COUNTERS (64) */
+	uint16_t counter_id[NEMGMT_PERF_MAX_COUNTERS];
+	uint64_t counter_value[NEMGMT_PERF_MAX_COUNTERS];
 } nemgmt_perf_t;
+/* QĐ-112: hai mảng song song (không thêm kiểu công khai) chứa mọi counter của lượt đo, kể cả ba
+ * trường riêng ở trên. Trần là giới hạn 64 của bản tin PERF_GET_REPLY; id giữ nguyên nghĩa mãi
+ * (NEMGMT_PERF_ID_* trong nemgmt_define.h), id lạ vẫn được chuyển cho app.
+ * Ba hằng NEMGMT_PERF_ID_* là mới (QĐ-110): app không include được PerfCounterIds.h của platform mà
+ * cmdline cần biết ba id đã in ở dòng tổng hợp; static_assert trong ApiQuery.cpp giữ chúng khớp. */
 
 typedef struct {
 	size_t struct_size;
@@ -1095,7 +1108,9 @@ Notify: callback đẩy (status, version) vào vòng 8 phần tử dưới `std:
 [cmdline] the command may already have run on the server   (save, clear, reset, firmware; kết quả timeout/cancelled/send/internal/bad reply)
 [cmdline] online: yes | no
 [cmdline] device info: fwVersion 4.5.6 | unknown
-[cmdline] perf: cpu 12.34 %, ram 100/200 MiB          (thiếu giá trị: n/a)
+[cmdline] perf: cpu 12.34 %, ram 100/200 MiB, seq 7, age 10 ms, interval 1000 ms   (thiếu giá trị: n/a; QĐ-112)
+[cmdline] perf: the server has not collected a sample yet (interval 1000 ms)       (seq 0)
+[cmdline] counter <id>: <value>                       (mỗi counter ngoài CPU, RAM một dòng)
 [cmdline] gpio count: 2
 [cmdline] gpio 5: pOn=1 tOn=1 pOff=0 tOff=2
 [cmdline] flash id: mfg 0x0001 type 0x0060 capacity 0x0017
@@ -1196,7 +1211,9 @@ Sim chạy cùng tiến trình nên dùng chung `LocalPeerMgmt::peerId()` với 
 | 27 | `api_no_blocking_pool` | | | `blocking_threads = 0`: init OK, firmware `NO_BLOCKING_POOL` | |
 | 28 | `api_peer_limit_and_close` | | | 65 peer; close hai lần | |
 | 29 | `api_all_device_commands` | `api_command_test.cpp` (T) | 2b | 15 hàm: MsgID đúng, dữ liệu trả đúng | |
-| 30 | `api_info_and_perf` | | | | |
+| 30 | `api_info_and_perf` | | | thông tin thiết bị; mẫu hiệu năng gồm trường riêng và danh sách counter | |
+| 65 | `api_perf_counter_list` | `api_command_test.cpp` | QĐ-112 | 64 counter, id lạ và giá trị 64 bit tới được app | x |
+| 66 | `api_perf_implausible_dropped` | | | CPU 10001: `has_cpu` 0, id 1 không có trong danh sách | |
 | 31 | `api_firmware_e2e` | | | với module firmware trên server trong tiến trình (như `fw2_e2e_test.cpp`): success, report, notify. Test tự gọi `stopFirmware()` trước `deinit`, `unloadFirmware()` sau | |
 | 32 | `api_close_pending_still_called` | | | close khi đang chờ: callback `TIMEOUT` đúng một lần (F9) | |
 | 33 | `api_two_peers_same_addr` | | | đóng một, peer kia vẫn chạy (F22) | |
