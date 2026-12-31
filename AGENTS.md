@@ -8,9 +8,9 @@ nemgmt là dự án tách từ repo `ccplatform` ngày 30/12/2026 (thư viện l
 
 | Thư mục | Nội dung |
 |---|---|
-| `platform/` | Thư viện lõi `libnemgmt.a`: `worker/ command/ thread/ lock/ log/ utils/ ini/ state/ node/` (lõi thực thi, hạ tầng), `peermgmt/ firmwaremgmt/ performancemgmt/` (module quản lý: giữ trạng thái và luật của từng chức năng) `transport/ messaging/ message/ json/` (giao tiếp) và `api/` (API C công khai cho app client, cài đặt `include/nemgmt_api.h`; QĐ-102) |
+| `platform/` | Thư viện lõi `libnemgmt.a`: `worker/ command/ thread/ lock/ log/ utils/ ini/ state/ node/` (lõi thực thi, hạ tầng), `peermgmt/ firmwaremgmt/ performancemgmt/` (module quản lý: giữ trạng thái và luật của từng chức năng) `transport/ messaging/ message/ json/` (giao tiếp), `api/` (API C công khai cho app client, cài đặt `include/nemgmt_api.h`; QĐ-102) và `shell/` (bộ khung menu dòng lệnh cho app: bảng lệnh, prompt; không phụ thuộc module platform nào khác; QĐ-106) |
 | `server/`, `client/` | App mẫu UDP dùng thẳng platform; địa chỉ đọc từ mục `[network]` của file ini (mặc định `127.0.0.1`, cổng 3388/3399) |
-| `cmdline/` | App menu dòng lệnh chỉ dùng API công khai (`-c <ini>`, `-s <server>`, `-l <local>`; cổng mặc định 3400), chạy được trên board khác server |
+| `cmdline/` | App menu dòng lệnh, một menu cho mọi lệnh, viết theo `reference/cmdline`; chỉ dùng API công khai và `platform/shell/nemgmt_shell.h` (QĐ-106, QĐ-107) (`-c <ini>`, `-s <server>`, `-l <local>`; cổng mặc định 3400), chạy được trên board khác server |
 | `include/` | Header công khai: `nemgmt_api.h`, `nemgmt_define.h`, `nemgmt_version.h` (API C); `nemgmt.h`, `app_log_config.h` cho app dùng thẳng platform |
 | `nemgmt.bb` | Recipe PetaLinux 2022.1 / Yocto, build chính cây nguồn chứa nó bằng `externalsrc`: chép cả cây nguồn vào `project-spec/meta-user/recipes-apps/nemgmt/` rồi `petalinux-build -c nemgmt` (Lang build đạt trên server 30/12/2026, gcc 12.2, aarch64) |
 | `tests/` | Bộ test riêng: `make -C tests test / asan / tsan / apps-check` |

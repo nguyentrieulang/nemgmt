@@ -18,6 +18,14 @@
 
 ---
 
+### QĐ-107 — `cmdline` chỉ có một menu cho tất cả các lệnh — 31/12/2026
+- **Người quyết:** Lang (PO): "tôi nghĩ bạn làm một menu thôi cho tất cả các lệnh" (nói khi Long đang code theo QĐ-106).
+- **Quyết định:** `cmdline` có một bảng lệnh duy nhất: 21 lệnh theo thứ tự nhóm cũ và `Quit` là số 22; không còn menu con. `platform/shell` vẫn hỗ trợ menu con cho app khác.
+- **Quân quyết kèm theo:** chỉ `menu.cpp`, `menu.h` đổi tên thành `nemgmt_main_menu.cpp`, `nemgmt_main_menu.h` (`git mv`); bốn file `cmd_*.cpp` giữ tên và giữ handler; không tạo `nemgmt_sub_menu_*`. Mô tả từng dòng tự đủ nghĩa (`GPIO set`, `Read flash id`, `Reset device`...).
+- **Thay:** phần chia menu con và bảng đổi tên sáu file của `docs/LLD-shell-cmdline.md` bản đầu (`9930f6f`); Dũng sửa LLD cho khớp.
+- **Ảnh hưởng:** `cmdline/nemgmt_main_menu.cpp`, `tests/cmdline_run.sh` (commit `d42aac5`). Số menu đổi hết: script nào đưa lệnh qua pipe theo số cũ sẽ chạy sai lệnh (ví dụ `2` trước mở menu GPIO, nay là Close server).
+- **Đảo ngược được không:** có; shell còn hỗ trợ menu con.
+
 ### QĐ-106 — Viết lại `cmdline` theo `reference/cmdline`, bộ khung menu `shell` đặt trong `platform/shell/` — 31/12/2026
 - **Người quyết:** Lang (PO): "tôi muốn bạn code đúng cmdline trong reference", "tôi muốn bạn đặt shell trong thư mục platform để code như cmdline trong reference để cho ngắn gọn và kế thừa". Lang đưa thêm `reference/shell/` (lúc làm QĐ-102 chưa có).
 - **Quyết định:** (1) thêm module `platform/shell/` (bộ khung menu theo `reference/shell`: bảng lệnh, prompt, vòng lặp theo con trỏ prompt), gom vào `libnemgmt.a` (G2 a: Lang chốt trực tiếp, không qua đề xuất KT riêng); (2) `cmdline/` viết lại theo cấu trúc và hiển thị của `reference/cmdline`: `main` lặp theo prompt, menu chính, mỗi menu con một file với bảng lệnh và handler, tiêu đề `****`, số `01.`, dấu nhắc `Input: `, mục cuối `Back`/`Quit`; (3) giữ phần đọc an toàn hiện có (Ctrl-C, hết đầu vào, dòng quá dài, thoát sạch), không chép `fgets` chặn; (4) tên theo tiền tố `nemgmt_`, không giữ `sdk_`.
