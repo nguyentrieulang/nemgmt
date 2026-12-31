@@ -1000,6 +1000,8 @@ heartbeat_period_s = 5
 
 ### 4.9 App `cmdline/` (Long)
 
+> **Thay một phần (QĐ-106, 31/12/2026):** phần chia file, `menu.h` và cây menu có phím `0` dưới đây được thay bằng `docs/LLD-shell-cmdline.md`, C3 (§3) cũng theo đó. Các luật vào ra, số, chờ kết quả, hỏi lại, tham số và mã thoát vẫn áp dụng.
+
 | File | Nội dung |
 |---|---|
 | `Makefile` | theo `client/Makefile`, `INC += -I$(ROOT_DIR)/include` **duy nhất** |

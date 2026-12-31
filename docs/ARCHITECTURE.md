@@ -9,6 +9,7 @@
 > Cập nhật 2026-12-28 (QĐ-071, Lang duyệt `KT-20261226-01`): nâng cấp firmware version 2, thay version 1 đã gỡ (`a3c0382`). Viết lại §4.9; sửa §2, §3, §4.5, §4.7, §4.11, §5, §6, §8 cho khớp code tại `98be8dc`.
 > Cập nhật 2026-12-30: phần tích hợp MQTT/oneM2M/REST (các thư mục `mqtt*`, `rest*` của `platform/`, app `cmdline` và `mqttclient`, các thư viện ngoài đi kèm) đã bỏ khỏi dự án này. Sửa §1, §2, §3, §4.5, §5, §6, §7 cho khớp cây nguồn; số mục và số lỗi giữ nguyên.
 > Cập nhật 2026-12-30 (QĐ-102, Lang duyệt `KT-20261230-01`): API công khai `platform/api`, header trong `include/`, app `cmdline`, cấu hình mạng `[network]`. Tài liệu mô tả **code đang có trên `main`** (tới `6883e8b`). Chưa kiểm: `bitbake` với recipe mới và chạy trên hai board thật (§4.12). Thêm §4.12; sửa §2, §3, §4.5, §4.7, §4.9, §4.11, §6. Cùng lần này sửa hai chỗ sai có sẵn ở §6 (request mẫu của `client`, firmware trong `server.ini` mẫu).
+> Cập nhật 2026-12-31 (QĐ-106): module mới `platform/shell` (bộ khung menu), `cmdline` viết lại trên đó. Sửa §2, §3, §4.12, §6. ⚠️ Phần này mô tả thiết kế đã duyệt (`docs/LLD-shell-cmdline.md`), **code chưa có trên `main`** tại `175cf2c`.
 
 ## 1. Mục tiêu
 
@@ -37,17 +38,18 @@ nemgmt/
 │   ├── firmwaremgmt/                        # nâng cấp firmware: trạng thái, luật, kho lưu (§4.9)
 │   ├── performancemgmt/                     # đo CPU, RAM định kỳ, giữ các lượt gần nhất (§4.10)
 │   ├── api/                                 # API C cho app ngoài (§4.12)
+│   ├── shell/                               # bộ khung menu dòng lệnh, không phụ thuộc module nào (§4.12)
 │   └── json/                                # nlohmann/json (json.hpp) và hàm tiện ích JSON
 ├── server/      # app mẫu (mô hình mới): UDP, mặc định 127.0.0.1:3388, nhận nâng cấp firmware
 ├── client/      # app mẫu (mô hình mới): UDP, mặc định 127.0.0.1:3399, heartbeat, getdeviceinfo, hỏi CPU/RAM và SET_GPIO tới server; --fw để nâng cấp firmware
-├── cmdline/     # app menu, mặc định 127.0.0.1:3400, chỉ dùng API công khai (§4.12)
+├── cmdline/     # app menu, mặc định 127.0.0.1:3400, chỉ dùng API công khai và platform/shell (§4.12)
 ├── tests/       # bộ test: make -C tests test / asan / tsan / apps-check
 └── thirdparty/  # spdlog 1.17.0 (chỉ platform/log dùng, §4.8)
 ```
 
-`platform/timer/` (`TimerManagement`, `ITimer`, `MonoticTimer`) đã bị xoá ở bước 2; timer nay nằm trong worker (§4.4). `platform/Makefile` gom vào `libnemgmt.a` các thư mục: `thread utils log lock command worker message transport messaging node state performancemgmt peermgmt firmwaremgmt json ini api`. Phần tích hợp MQTT/oneM2M/REST (các thư mục `mqtt*`, `rest*` của `platform/`, app `cmdline` cũ và `mqttclient`) đã bỏ khỏi dự án này; `cmdline` hiện nay là app khác, viết mới.
+`platform/timer/` (`TimerManagement`, `ITimer`, `MonoticTimer`) đã bị xoá ở bước 2; timer nay nằm trong worker (§4.4). `platform/Makefile` gom vào `libnemgmt.a` các thư mục: `thread utils log lock command worker message transport messaging node state performancemgmt peermgmt firmwaremgmt json ini api shell`. Phần tích hợp MQTT/oneM2M/REST (các thư mục `mqtt*`, `rest*` của `platform/`, app `cmdline` cũ và `mqttclient`) đã bỏ khỏi dự án này; `cmdline` hiện nay là app khác, viết mới.
 
-Namespace của từng module: `CCThread`, `CCLock`, `CCWorker`, `CCCommand`, `CCMessage`, `CCTransport`, `CCMessaging`, `CCNode`, `CCState`, `CCPeer`, `CCFirmware`, `CCPerformance`, `INICfg` và `CCIni` (cùng ở `ini/`), `CCUtils`, `CCLog` (§4.8).
+Namespace của từng module: `CCThread`, `CCLock`, `CCWorker`, `CCCommand`, `CCMessage`, `CCTransport`, `CCMessaging`, `CCNode`, `CCState`, `CCPeer`, `CCFirmware`, `CCPerformance`, `INICfg` và `CCIni` (cùng ở `ini/`), `CCUtils`, `CCLog` (§4.8). Riêng `shell` không dùng namespace: tên có tiền tố `nemgmt_` như reference (QĐ-106).
 
 ## 3. Sơ đồ phân lớp
 
@@ -55,7 +57,9 @@ Hình dưới là các thành phần trên `main` và chiều phụ thuộc (mũ
 
 Thiết kế theo layer (QĐ-059): mỗi layer làm việc của mình, không làm thay layer khác. Ví dụ đầy đủ ở §4.9, §4.10, §4.11.
 
-`platform/api` là layer trên cùng của thư viện. Nó được include `messaging`, `command`, `worker`, `message`, `peermgmt`, `performancemgmt/PerfCounterIds.h`, `lock`, `log`, `ini`; không include `transport`, `firmwaremgmt`. **Không module nào trong `platform/` include `api`**, và `platform/include/nemgmt.h` cũng không. `cmdline` và app ngoài chỉ include header công khai trong `include/`.
+`platform/api` là layer trên cùng của thư viện. Nó được include `messaging`, `command`, `worker`, `message`, `peermgmt`, `performancemgmt/PerfCounterIds.h`, `lock`, `log`, `ini`; không include `transport`, `firmwaremgmt`. **Không module nào trong `platform/` include `api`**, và `platform/include/nemgmt.h` cũng không. App ngoài chỉ include header công khai trong `include/`; `cmdline` thêm đúng một header nữa là `platform/shell/nemgmt_shell.h`.
+
+`platform/shell` đứng riêng: không include module platform nào và không module nào include nó, kể cả `api` và `nemgmt.h`.
 
 **Layer `messaging` có ba phần, ở file riêng** (QĐ-066):
 
@@ -73,6 +77,7 @@ flowchart TB
     cmdl["cmdline, app ngoài<br/>mặc định 127.0.0.1:3400"]
   end
   api["api: API C công khai (§4.12)"]
+  shell["shell: bộ khung menu (§4.12)"]
   subgraph Comm["Giao tiếp"]
     router["messaging<br/>MessageRouter, PeerMessages, PerfMessages,<br/>FwUpdateMessages<br/>load chức năng, đọc cấu hình"]
     transport["transport<br/>IEndpoint, UdpEndpoint, FifoEndpoint, RxThread"]
@@ -93,6 +98,7 @@ flowchart TB
   client --> wm
   client --> router
   cmdl -->|"include/nemgmt_api.h"| api
+  cmdl -->|"nemgmt_shell.h"| shell
   api --> router
   api --> wm
   api --> cmd
@@ -933,13 +939,14 @@ sequenceDiagram
 ### 4.12 API công khai, `cmdline` và cấu hình mạng
 
 > Mô tả code trên `main` tại `6883e8b` (QĐ-102). ⚠️ Chưa kiểm: `bitbake`/`petalinux-build` với recipe mới, và chạy trên hai board thật (Lang làm).
-> Chi tiết: `docs/DE-XUAT-KT-api-cmdline.md`, `docs/LLD-api-cmdline.md`.
+> Chi tiết: `docs/DE-XUAT-KT-api-cmdline.md`, `docs/LLD-api-cmdline.md`; riêng `platform/shell` và menu của `cmdline`: `docs/LLD-shell-cmdline.md` (⚠️ chưa code, QĐ-106).
 
 `platform/api` cho app ngoài gọi các lệnh phía client qua API C (`NEMGMT_API_*`), không cần biết worker, command hay bản tin. App chỉ cần ba header trong `include/` và `libnemgmt.a`.
 
 | Layer | Làm | Không làm |
 |---|---|---|
-| `cmdline` | menu, đọc số người dùng gõ, chờ và in kết quả | không include `platform/`, không giữ luật của lệnh |
+| `cmdline` | bảng lệnh và handler của từng menu, đọc đầu vào an toàn (Ctrl-C, hết đầu vào), chờ và in kết quả, mã thoát | không include module nào của `platform/` ngoài `shell`, không giữ luật của lệnh |
+| `platform/shell` | in menu, chọn dòng, gọi handler, chuyển menu; đọc dòng qua hàm app đăng ký | không gọi API, không xử lý signal, không quyết mã thoát; chỉ dùng trên một thread |
 | `platform/api` | khởi động và dừng đúng thứ tự, đổi tay nắm sang `PeerPtr`, tạo command, đổi kết quả sang struct C, chặn exception | không gửi gói, không đặt timer, không quyết online, không áp luật firmware |
 | `messaging` | thêm: đọc `[network]`, lọc địa chỉ nguồn theo kênh | không biết có `api` |
 | `command` | thêm: `DeviceRequestCommand` cho cả 15 lệnh thiết bị, `PerfGetCommand` hỏi một lần | không biết có `api` |
@@ -1016,7 +1023,7 @@ make                   # ở thư mục gốc: platform → client, server, cmdl
 
 - Biên dịch: `g++ -std=c++17 -lpthread` (`Makefile.inc`; `tests/Makefile` dùng `-pthread`). Ứng dụng link `-lnemgmt`; `client` thêm `-lstdc++fs` (Makefile của từng app).
 - `SUBDIRS` của Makefile gốc là `platform client server cmdline`; ba app chờ `platform`. App mẫu `m2m/` đã bỏ khỏi dự án này (30/12/2026).
-- `cmdline/Makefile` chỉ thấy `include/`. `nemgmt.bb` có gói riêng `nemgmt-cmdline`, và cài ba header công khai vào gói `-dev`. ⚠️ Chưa chạy `bitbake` với recipe này.
+- `cmdline/Makefile` chỉ thấy `include/` và `platform/shell/`. `nemgmt.bb` có gói riêng `nemgmt-cmdline`, và cài ba header công khai vào gói `-dev`. ⚠️ Chưa chạy `bitbake` với recipe này.
 - `make` ở thư mục gốc (chạy được cả với `-j`) build thư viện, `server`, `client` và `cmdline` bằng Makefile riêng của từng app (Long kiểm 30/12/2026, commit `6883e8b`). `make -C tests apps-check` kiểm cú pháp `server/server.cpp`, `client/client.cpp` và các file của `cmdline/` (`-fsyntax-only`); `make -C tests demo` build ba app thành `demo_server`, `demo_client`, `demo_cmdline` trong thư mục `BUILD` mà make in ra (chạy từ `/mnt/...` thì nằm trong `~/.cache/nemgmt/tests-build/`). Hai cách này không qua Makefile của từng app.
 - `make -C tests test` chạy thêm `api-header-check` (header công khai biên dịch được bằng C99 và C++17) và `api-c-check` (chương trình C link với thư viện). `make -C tests app-run CFG=plain|asan|tsan` chạy các app thật bằng `app_run.sh` rồi `cmdline_run.sh`, trên cổng cố định 3388, 3399, 3400, 3401: mỗi lúc một lượt.
 - spdlog là header-only; đường include chỉ gắn cho `SpdLog.o` (`platform/log/Makefile`, `tests/Makefile`), nên app và module khác không thấy spdlog.
