@@ -3,21 +3,20 @@
 > Chỉ Quân cập nhật. Chi tiết: `ke-hoach.md` (việc), `quyet-dinh.md` (quyết định), `CAN-PO-CHOT.md` (cần Lang). Quy trình: `QUY-TRINH-PO.md`.
 > File này chỉ giữ **hiện trạng**, khoảng 40 dòng. Lịch sử: `git log`.
 
-**Cập nhật:** 30/12/2026. Dự án tách từ `ccplatform` tại `71a1d5f` (QĐ-101): repo git mới, đã bỏ MQTT/oneM2M/REST. Chưa có remote.
+**Cập nhật:** 31/12/2026. Dự án tách từ `ccplatform` tại `71a1d5f` (QĐ-101): repo git mới, đã bỏ MQTT/oneM2M/REST. Chưa có remote.
 
 ## Đang chạy
 | # | Việc | Người | Trạng thái |
 |---|---|---|---|
-| 1 | API thư viện, header công khai, app `cmdline` (yêu cầu của Lang 30/12/2026; M4, code ở mức M3) | Dũng, Lan, Hưng, Long, Vân, Tú | **Xong, chờ Lang duyệt cuối (G7)**: `CAN-PO-CHOT.md` mục B. Commit `53bf953..ce817c9` trên `main`; review Tú, Dũng đạt; đủ bộ test, asan, tsan 5 lượt đạt (`docs/BAO-CAO-buoc-api-cmdline.md`). Chưa kiểm: bitbake với recipe mới, hai board thật |
+| | (không có việc đang chạy) | | Việc gần nhất: API thư viện, header công khai, app `cmdline` (`53bf953..ce817c9`), **Lang duyệt cuối 31/12/2026 (QĐ-105)**. Chưa kiểm: bitbake với recipe mới, hai board thật |
 
 ## Cần Lang
 - **Q-006** (G2 a, mang sang): kênh xuống FPGA chở gì; chặn LLD bước 3a của bản tin thiết bị.
-- **Duyệt cuối (G7)** chức năng API và `cmdline`: `CAN-PO-CHOT.md` mục B.
 - `petalinux-build -c nemgmt` với recipe mới (gói `nemgmt-cmdline`), chạy thử trên hai board, hạn chờ lệnh thiết bị phía FPGA (1 s / 5 s / 15 s): mục C.
 - Thêm remote và push: Lang tự làm.
 
 ## Bước tiếp theo của Quân
-1. Chờ Lang duyệt cuối việc API và `cmdline`; "Sửa: …" thì commit sửa tiếp trên `main`.
+1. Chờ yêu cầu mới của Lang, hoặc kết quả `petalinux-build` và chạy thử hai board (có lỗi thì mở việc sửa).
 2. Trước khi nối phần cứng thật hoặc kho firmware thật: xác thực (điều kiện của QĐ-102), chưa có việc nào mở.
 
 ## Backlog mang sang từ `ccplatform` (chưa xử lý)

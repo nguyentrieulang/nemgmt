@@ -3,7 +3,7 @@
 > Chỉ Quân sửa file này (trừ ô "Quyết định của Lang" và cột "Duyệt?" do Lang điền). Quy trình: `00_quan-ly/QUY-TRINH-PO.md`. Gõ `/po-chot` để Quân tóm tắt và xử lý câu trả lời.
 
 **Cập nhật:** 30/12/2026 — dự án tách từ `ccplatform` (QĐ-101); hộp thư bắt đầu lại, câu hỏi đánh số từ Q-101.
-**Tóm tắt:** 1 câu hỏi mang sang (Q-006 của `ccplatform`, chờ thông tin FPGA) · 0 chức năng chờ duyệt · 1 việc Lang tự làm.
+**Tóm tắt (31/12/2026):** 1 câu hỏi mang sang (Q-006 của `ccplatform`, chờ thông tin FPGA) · 0 chức năng chờ duyệt · 4 việc Lang tự làm (mục C).
 
 ---
 
@@ -20,7 +20,7 @@
 ## B. Chức năng chờ duyệt cuối (G7)
 | # | Chức năng | Commit trên `main` | Báo cáo | Kiểm thử, review | Điểm cần lưu ý | Duyệt? |
 |---|---|---|---|---|---|---|
-| 1 | API thư viện `platform/api`, header công khai `include/nemgmt_*.h`, app `cmdline/`, mục `[network]` và lọc IP nguồn, gói `nemgmt-cmdline` trong `nemgmt.bb` (QĐ-102) | `53bf953..ce817c9` (20 commit; code: `0b016c2` `c874354` `4b4bc82` `4274617` `02ba4f1` `c6d1b37` `153dcec` `581c752` `c666aae` `5459eaf` `d394304` `31d04a7` `6883e8b` `ce817c9`) | `docs/BAO-CAO-buoc-api-cmdline.md`; thiết kế `docs/LLD-api-cmdline.md` 1.2 (§8: bảng phát hiện review và commit đã đóng); `docs/ARCHITECTURE.md` §4.12 | Vân: `test` 385 passed, `asan` 385, `tsan` 385 × 5 lượt, `apps-check` và `make` gốc exit 0, `app_run.sh` 12/12 và `cmdline_run.sh` 11/11 ở ba cấu hình (tsan 5 lượt). Sau đó thêm 2 ca (`ce817c9`): Long chạy `test` 386 passed, hai kịch bản 12/12 ở ba cấu hình. Review code: Tú (đồng thời, bảo mật) và Dũng (thiết kế, layering) đều đạt, không còn phát hiện Cao hay TB mở | (1) **Chưa chạy bitbake** với recipe mới; chưa rõ `DEBUG_PREFIX_MAP` của PetaLinux có `-fmacro-prefix-map` không (thiếu thì còn cảnh báo `buildpaths`). (2) **Chưa chạy trên hai board thật**; server nên đặt `local_ip` là một địa chỉ cụ thể, không phải `0.0.0.0`. (3) Lọc IP không phải xác thực: điều kiện của QĐ-102 giữ nguyên. (4) Ba hành vi của `cmdline` chỉ kiểm bằng đọc code (backlog X38). (5) Dev viết test của bước mình, Vân soát sau (QĐ-103). (6) `client --fw` thoát mã 2 thay vì 1 khi không xếp được việc đọc ảnh (QĐ-104). (7) Asan/tsan của bộ test đơn vị chạy trên `3f7d8e2`; từ đó `platform/` không đổi | chờ Lang |
+| | (không có) | | | | | |
 
 ---
 
@@ -33,6 +33,10 @@
 ---
 
 ## D. Đã chốt (mới nhất ở trên)
+
+### G7 — Chức năng API thư viện và `cmdline`: **Duyệt**, 31/12/2026 → QĐ-105
+- Lang: "duyệt chức năng API và cmdline". Commit `53bf953..ce817c9` trên `main`; báo cáo `docs/BAO-CAO-buoc-api-cmdline.md`, thiết kế `docs/LLD-api-cmdline.md` 1.2.
+- Còn mở sau khi duyệt: bitbake với recipe mới và chạy trên hai board thật (mục C); xác thực trước khi nối phần cứng thật hoặc kho firmware thật (QĐ-102); backlog X38, X39, X40.
 
 ### Q-101 — Đề xuất `platform/api`, `include/`, `cmdline/` (G2 a, G5): **Duyệt**, 30/12/2026 → QĐ-102
 - Lang: "duyệt, chọn khuyến nghị cả sáu câu, mạng riêng, IP cố định". Đề xuất: `docs/DE-XUAT-KT-api-cmdline.md` (§10).

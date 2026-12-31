@@ -18,6 +18,13 @@
 
 ---
 
+### QĐ-105 — Duyệt cuối (G7) chức năng API thư viện và `cmdline` — 31/12/2026
+- **Người quyết:** Lang (PO): "duyệt chức năng API và cmdline".
+- **Quyết định:** chức năng API thư viện `platform/api`, header công khai `include/nemgmt_*.h`, app `cmdline/`, mục `[network]` và lọc IP nguồn, gói `nemgmt-cmdline` trong `nemgmt.bb` (QĐ-102) là xong. Commit `53bf953..ce817c9` trên `main`.
+- **Lý do và căn cứ:** `CAN-PO-CHOT.md` mục B (30/12/2026); `docs/BAO-CAO-buoc-api-cmdline.md`; review Tú và Dũng đạt.
+- **Ảnh hưởng:** không đổi code. Còn mở sau khi duyệt, không thuộc phần đã duyệt: chưa chạy bitbake với recipe mới, chưa chạy trên hai board thật (việc của Lang, `CAN-PO-CHOT.md` mục C); xác thực trước khi nối phần cứng thật hoặc kho firmware thật (điều kiện của QĐ-102); backlog X38, X39, X40.
+- **Đảo ngược được không:** có; Lang yêu cầu sửa thì commit sửa tiếp trên `main` hoặc `git revert`.
+
 ### QĐ-104 — Không xếp được việc đọc ảnh firmware là `Internal`, không phải `ImageError` — 30/12/2026
 - **Người quyết:** Dũng (trọng tài kỹ thuật), theo phát hiện A1 của Tú khi review bước 2b; thay phán quyết đầu của chính Dũng (giữ việc đổi mã ở tầng `api`).
 - **Quyết định:** `FwUpdateCommand` báo `Internal` khi `runBlocking` trả 0 (pool đã dừng lúc `Shutdown()`, đầy, hoặc không có). Tầng `api` bỏ nhánh riêng "đang dừng + `ImageError`"; luật sẵn có "`Internal` khi đang dừng thành `NEMGMT_ERR_CANCELLED`" lo trường hợp hủy lúc `deinit`. Đọc lỗi và đọc quá hạn vẫn là `ImageError`.
