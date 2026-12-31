@@ -18,6 +18,16 @@
 
 ---
 
+### QĐ-115 — Q-103: làm khung kênh server xuống FPGA trước, từng lệnh bàn với đội FPGA sau — 31/12/2026
+- **Người quyết:** Lang (PO): "ban đầu chúng ta làm khung đã nhé, sau này từng lệnh cụ thể chúng ta sẽ thảo luận với đội fpga sau. Theo tôi được biết các lệnh chỉ là đơn giản ghi vào memory là trả về OK luôn".
+- **Quyết định:** duyệt hướng của `docs/DE-XUAT-KT-kenh-fpga.md` bản 2.1 để làm **khung** (bước 3a, mức M4 làm như M3): `TidTable` theo kênh, `DeviceHwMsg`, `DeviceLink`, responder gửi thật, mục `[device]` (mặc định tắt trả FAIL, `simulate`, `enabled`), test bằng `IEndpoint` giả. Không chờ trả lời của bên FPGA mới code khung (thay câu "3a chưa code cho tới khi có trả lời câu 5 và câu 4" của đề xuất).
+- **Để sau, bàn với đội FPGA từng lệnh:** dạng VALUE và dạng trả lời của từng lệnh (kể cả `TAG, LENGTH, VALUE` hay không), hạn chờ từng lệnh, kênh vật lý và khung GFP (bước 3b). Khung phải để phần đóng và mở bản tin của từng lệnh ở một chỗ thay được mà không đụng `DeviceLink`.
+- **Sự thật Lang cho biết ("theo tôi được biết", chưa có xác nhận của đội FPGA):** lệnh chỉ ghi vào bộ nhớ rồi trả OK ngay.
+- **Quân hiểu từ lời Lang [GIẢ ĐỊNH của Quân, Lang nói khác thì sửa]:** (1) FPGA bận thì FAIL ngay, không làm hàng chờ 1 s: lệnh trả OK ngay nên hiếm khi bận; (2) bỏ các phần thêm so với QĐ-032 (luồng nhận riêng, chia/ghép mảnh, heartbeat FPGA, tin FPGA tự gửi): "khung" là phần tối thiểu; (3) trong khung, trả lời của FPGA cho lệnh ghi được coi là OK khi đúng TAG, lệnh đọc trả dữ liệu thô chờ bàn từng lệnh.
+- **Chưa quyết (G5), không chặn khung:** hai rủi ro ở điểm (3) của Q-103 (gói UDP giả reset/xóa flash khi chưa xác thực client; ghép nhầm trả lời trễ). `[device]` mặc định tắt nên khung không đưa byte nào xuống phần cứng; Lang phải chốt trước khi bật `enabled = true` với phần cứng thật (Q-104).
+- **Ảnh hưởng:** `platform/command`, `messaging`, `worker/TidTable`, `server`, `cmdline`, `tests`; sau khi code: `ARCHITECTURE.md`, `DESIGN-worker-event.md`, đề xuất gốc theo §5.2 của đề xuất.
+- **Đảo ngược được không:** có, `git revert` từng commit; `[device]` tắt thì hành vi chỉ khác ở chỗ lệnh thiết bị trả FAIL thay OK giả.
+
 ### QĐ-114 — Q-006: kênh xuống FPGA chở dạng phần cứng `TAG + VALUE + 0D 0A` — 31/12/2026
 - **Người quyết:** Lang (PO): "Q-006 chỉ là binary thôi". Quân hỏi lại vì câu này khớp được nhiều phương án (bản tin nhị phân 14 byte; khối byte thô; dạng phần cứng); Lang chọn "Dạng phần cứng TAG + VALUE + 0D 0A".
 - **Quyết định:** phương án (B) của Q-006 điểm (1): trên kênh server xuống FPGA, server đóng format phần cứng `TAG + VALUE + 0D 0A`, đặt trong khung GFP. Bản tin 14 byte với trường rời chỉ dùng giữa client và server (QĐ-034 của `ccplatform`).

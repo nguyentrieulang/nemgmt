@@ -8,10 +8,11 @@
 ## Đang chạy
 | # | Việc | Người | Trạng thái |
 |---|---|---|---|
-| | (không có việc đang chạy) | | Performance: API trả danh sách counter, `cmdline` mục 19 in seq, tuổi, chu kỳ (`fbc2768`, QĐ-112, M3, Tú và Dũng review đạt); phản biện chéo yêu cầu và thiết kế (QĐ-113). Client thu thập performance: Lang chốt giữ nguyên một bản tin, server trả lượt mới nhất (QĐ-111), không code thêm. Rule kế thừa tối đa: QĐ-110. Việc gần nhất: `platform/shell` và `cmdline` một menu (`9930f6f..879f278`), **Lang duyệt cuối 31/12/2026 (QĐ-108)**, sau đó menu hai cột theo yêu cầu của Lang (`63efb42`, QĐ-109, M1); trước đó API và `cmdline` (QĐ-105). Chưa kiểm: Ctrl-C trên terminal thật, bitbake với recipe mới, hai board thật |
+| 1 | Khung kênh server xuống FPGA (bước 3a, QĐ-115, M4 làm như M3) | Lan viết LLD; Thảo, Dũng, Tú phản biện chéo; rồi Long code, Vân test | LLD đang viết. Từng lệnh cụ thể và bước 3b chờ bàn với đội FPGA |
+| | (việc đã xong gần đây) | | Performance: API trả danh sách counter, `cmdline` mục 19 in seq, tuổi, chu kỳ (`fbc2768`, QĐ-112, M3, Tú và Dũng review đạt); phản biện chéo yêu cầu và thiết kế (QĐ-113). Client thu thập performance: Lang chốt giữ nguyên một bản tin, server trả lượt mới nhất (QĐ-111), không code thêm. Rule kế thừa tối đa: QĐ-110. Việc gần nhất: `platform/shell` và `cmdline` một menu (`9930f6f..879f278`), **Lang duyệt cuối 31/12/2026 (QĐ-108)**, sau đó menu hai cột theo yêu cầu của Lang (`63efb42`, QĐ-109, M1); trước đó API và `cmdline` (QĐ-105). Chưa kiểm: Ctrl-C trên terminal thật, bitbake với recipe mới, hai board thật |
 
 ## Cần Lang
-- **Q-103** (G2 a, G5): duyệt hướng thiết kế kênh server xuống FPGA theo QĐ-114 và ba điểm (bận thì FAIL ngay; bỏ bớt so với QĐ-032; rủi ro chấp nhận); bốn câu cần bên FPGA trả lời. Đề xuất `docs/DE-XUAT-KT-kenh-fpga.md` đã qua phản biện chéo của Thảo và Tú. Bước 3a chưa code.
+- **Q-104** (G5, không chặn khung): hai rủi ro phải chốt trước khi bật `enabled = true` với phần cứng thật. Bàn với đội FPGA từng lệnh: mục C.
 - `petalinux-build -c nemgmt` với recipe mới (gói `nemgmt-cmdline`), chạy thử trên hai board, hạn chờ lệnh thiết bị phía FPGA (1 s / 5 s / 15 s): mục C.
 - Thêm remote và push: Lang tự làm.
 

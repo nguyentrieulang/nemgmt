@@ -3,22 +3,18 @@
 > Chỉ Quân sửa file này (trừ ô "Quyết định của Lang" và cột "Duyệt?" do Lang điền). Quy trình: `00_quan-ly/QUY-TRINH-PO.md`. Gõ `/po-chot` để Quân tóm tắt và xử lý câu trả lời.
 
 **Cập nhật:** 30/12/2026 — dự án tách từ `ccplatform` (QĐ-101); hộp thư bắt đầu lại, câu hỏi đánh số từ Q-101.
-**Tóm tắt (31/12/2026):** 1 câu hỏi: Q-103 (kênh xuống FPGA) · 0 chức năng chờ duyệt · 4 việc Lang tự làm (mục C).
+**Tóm tắt (31/12/2026):** 1 câu hỏi: Q-104 (rủi ro trước khi bật phần cứng thật, không chặn) · 0 chức năng chờ duyệt · 5 việc Lang tự làm (mục C).
 
 ---
 
 ## A. Câu hỏi chờ Lang chốt
 *(Chỉ các điểm thuộc cổng G1–G7. Việc không bị chặn vẫn chạy tiếp.)*
 
-### Q-103 — Kênh server xuống FPGA: duyệt hướng thiết kế và ba điểm (G2 a, G5, G1)
-- Đề xuất: `docs/DE-XUAT-KT-kenh-fpga.md` bản 2.1 (Dũng viết; Thảo và Tú phản biện chéo, cả hai đạt, không còn bất đồng; QĐ-113). Theo QĐ-114.
-- Hướng: mỗi lúc một lệnh xuống FPGA; lớp mới `DeviceLink` (một `IEndpoint` bọc endpoint FPGA) giữ TID của lệnh đang chờ, bỏ header 14 byte khi gửi và gắn lại khi FPGA trả lời; dùng lại `sendRequest`, `TidTable`, timer của worker; không thêm luồng. FPGA không trả lời thì client nhận Timeout.
-- **(1) FPGA đang bận:** **FAIL ngay, người dùng gửi lại (đề xuất)** · chờ tối đa 1 s rồi FAIL (thêm hàng chờ, biến đếm, luật chia lượt).
-- **(2) Bỏ bớt so với QĐ-032:** không luồng nhận riêng, không chia/ghép mảnh, không heartbeat với FPGA, không nhận tin FPGA tự gửi, trần khung theo FPGA thay cho 2048 byte. **Đề xuất: bỏ.**
-- **(3) An toàn và rủi ro chấp nhận:** (a) lệnh thiết bị mặc định tắt (trả FAIL), mở ra mạng cần `allow_network`, chưa xác thực client: một gói UDP giả là đủ để reset FPGA hoặc xóa flash; **đề xuất: chấp nhận trên mạng riêng.** (b) FPGA trả lời trễ quá hạn chờ cộng 1 s thì một lệnh có thể nhận nhầm OK của lệnh trước, có thể lặp lại; **đề xuất: chấp nhận sau khi bên FPGA xác nhận độ trễ xấu nhất.**
-- **Cần bên FPGA trả lời (nhờ Lang chuyển), danh sách đủ ở §6 của đề xuất:** (4) nối bằng gì, ai đóng SOF/checksum/CRC, khung tối đa 1200 hay 2048 byte, callback chạy trên thread nào, gửi có chặn không; (5) FPGA đọc được `TAG + VALUE + 0D 0A` không hay cần `TAG, LENGTH, VALUE` như tài liệu Aurora, lấy VALUE theo TAG hay dò `0D 0A`, trả nhị phân hay dòng chữ, TAG trả lời có giống TAG gửi không, có chép lại VALUE được không; (6) mỗi loại lệnh mất tối đa bao lâu, sau `RESET_SYSTEM` link rớt bao lâu; (7) bao giờ có board hoặc mô phỏng để chạy thử, ai xác nhận kết quả.
-- Lang duyệt hướng được ngay; bước 3a chưa code cho tới khi có trả lời câu (5) và phần callback/gửi có chặn của câu (4). Trả lời (5) là TLV thì phải đổi QĐ-114.
-- Đổi hành vi cần biết: `[device]` tắt hoặc thiếu sẽ trả FAIL thay cho OK giả hôm nay; demo và test bật `simulate = true`.
+### Q-104 — Trước khi bật lệnh thiết bị với phần cứng thật: hai rủi ro (G5)
+- Không chặn việc làm khung (QĐ-115): `[device]` mặc định tắt, không byte nào xuống phần cứng. Phải chốt trước khi đặt `enabled = true` trên board.
+- **(a)** Server chưa xác thực client: một gói UDP giả là đủ để reset FPGA hoặc xóa flash. **Đề xuất: chấp nhận trên mạng riêng**, mở ra mạng phải bật `allow_network`.
+- **(b)** FPGA trả lời trễ quá hạn chờ cộng 1 s thì một lệnh có thể nhận nhầm OK của lệnh trước, có thể lặp lại. **Đề xuất: chấp nhận sau khi đội FPGA xác nhận độ trễ xấu nhất.**
+- Căn cứ: `docs/DE-XUAT-KT-kenh-fpga.md` §5.3, §3.3.
 - **Quyết định của Lang:**
 
 ---
@@ -35,10 +31,15 @@
 - Build lại trên server: chép cây nguồn rồi `petalinux-build -c nemgmt -x cleansstate` và `petalinux-build -c nemgmt`; thêm `IMAGE_INSTALL:append = " nemgmt-cmdline"` nếu muốn app menu trong image. Báo lại nếu còn cảnh báo `buildpaths`.
 - Chạy thử trên hai board: `server.ini` với `[network] local_ip`, `allowed_clients`; board kia `nemgmt-cmdline -c /etc/nemgmt/cmdline.ini` với `local_ip`, `server_ip`.
 - Hạn chờ lệnh thiết bị phía FPGA (1 s thường, 5 s ghi flash và đọc GPIO, 15 s reset): xác nhận hoặc cho số đúng.
+- Bàn với đội FPGA từng lệnh (QĐ-115), danh sách câu hỏi ở §6 của `docs/DE-XUAT-KT-kenh-fpga.md`: (4) nối bằng gì, ai đóng SOF/checksum/CRC, khung tối đa, callback trên thread nào, gửi có chặn không; (5) `TAG + VALUE + 0D 0A` hay `TAG, LENGTH, VALUE`, dạng trả lời của từng lệnh; (6) mỗi lệnh mất tối đa bao lâu, sau reset link rớt bao lâu; (7) bao giờ có board hoặc mô phỏng.
 
 ---
 
 ## D. Đã chốt (mới nhất ở trên)
+
+### Q-103 — Kênh server xuống FPGA (G2 a): **làm khung trước, từng lệnh bàn với đội FPGA sau**, 31/12/2026 → QĐ-115
+- Lang: "ban đầu chúng ta làm khung đã nhé, sau này từng lệnh cụ thể chúng ta sẽ thảo luận với đội fpga sau. Theo tôi được biết các lệnh chỉ là đơn giản ghi vào memory là trả về OK luôn".
+- Quân hiểu [GIẢ ĐỊNH, Lang nói khác thì sửa]: bận thì FAIL ngay; bỏ các phần thêm so với QĐ-032; trong khung, lệnh ghi coi là OK khi FPGA trả đúng TAG. Hai rủi ro bảo mật tách sang Q-104.
 
 ### Q-006 (mang sang) — Kênh xuống FPGA chở gì (G2 a): **(B) dạng phần cứng `TAG + VALUE + 0D 0A`**, 31/12/2026 → QĐ-114
 - Lang: "Q-006 chỉ là binary thôi"; Quân hỏi lại ba dạng, Lang chọn "Dạng phần cứng TAG + VALUE + 0D 0A".
