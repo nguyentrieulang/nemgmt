@@ -6,7 +6,7 @@
 | Người viết | Dũng |
 | Ngày | 31/12/2026 |
 | Liên quan | QĐ-114 (Lang chốt Q-006: `TAG + VALUE + 0D 0A` trong khung GFP). Sửa bước 3a, 3b của `docs/DE-XUAT-KT-ban-tin-thiet-bi.md` (gọi tắt "đề xuất gốc", QĐ-032). Code nền `b587e1b` |
-| Trạng thái | Bản 2.1: đã qua phản biện chéo, chờ Lang (Thảo đạt, Tú đạt; mục 7). Chưa được viết LLD, chưa được code |
+| Trạng thái | Bản 2.1: đã qua phản biện chéo (Thảo đạt, Tú đạt; mục 7). **Lang duyệt làm khung (bước 3a) 31/12/2026, QĐ-115**; từng lệnh và bước 3b bàn với đội FPGA sau (mục 8) |
 
 Quy ước: **[CẦN XÁC NHẬN]** là sự thật phải hỏi, tài liệu này không giả định. **[GIẢ ĐỊNH]** là lựa chọn thiết kế của Dũng, Lang sửa được.
 
@@ -377,4 +377,8 @@ Vòng 1, 31/12/2026. Thảo (góc nghiệp vụ) và Tú (góc kỹ thuật) k�
 
 ## 8. Quyết định của Lang (PO)
 
-_(Quân ghi sau khi Lang trả lời; `00_quan-ly/quyet-dinh.md` QĐ-xxx.)_
+**31/12/2026, QĐ-115.** Lang: "ban đầu chúng ta làm khung đã nhé, sau này từng lệnh cụ thể chúng ta sẽ thảo luận với đội fpga sau. Theo tôi được biết các lệnh chỉ là đơn giản ghi vào memory là trả về OK luôn".
+
+- Duyệt hướng để làm **khung** (bước 3a) ngay, không chờ trả lời của bên FPGA. Câu "3a chưa code cho tới khi bên FPGA trả lời câu 5 và câu 4" ở mục 6 không còn hiệu lực.
+- Dạng VALUE và dạng trả lời của từng lệnh, hạn chờ từng lệnh, kênh vật lý (bước 3b): bàn với đội FPGA sau. Khung để phần đóng và mở bản tin của từng lệnh ở một chỗ thay được.
+- Câu 1, 2: Quân hiểu theo khuyến nghị (FAIL ngay; bỏ bớt) [GIẢ ĐỊNH của Quân]. Câu 3 (G5) chưa quyết, tách thành Q-104, phải chốt trước khi bật `enabled = true` với phần cứng thật.
