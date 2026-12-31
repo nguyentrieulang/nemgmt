@@ -8,9 +8,10 @@
 ## Đang chạy
 | # | Việc | Người | Trạng thái |
 |---|---|---|---|
-| | (không có việc đang chạy) | | Việc gần nhất: `platform/shell` và `cmdline` một menu (`9930f6f..879f278`), **Lang duyệt cuối 31/12/2026 (QĐ-108)**, sau đó menu hai cột theo yêu cầu của Lang (`63efb42`, QĐ-109, M1); trước đó API và `cmdline` (QĐ-105). Chưa kiểm: Ctrl-C trên terminal thật, bitbake với recipe mới, hai board thật |
+| 1 | Client thu thập performance (yêu cầu của Lang 31/12/2026) | Dũng, Tú | Đề xuất `docs/DE-XUAT-KT-client-perf.md` đã review, **chờ Lang chọn phương án (Q-102)**; chưa code. Rule kế thừa tối đa: QĐ-110. Việc gần nhất đã xong: `platform/shell` và `cmdline` một menu (`9930f6f..879f278`), **Lang duyệt cuối 31/12/2026 (QĐ-108)**, sau đó menu hai cột theo yêu cầu của Lang (`63efb42`, QĐ-109, M1); trước đó API và `cmdline` (QĐ-105). Chưa kiểm: Ctrl-C trên terminal thật, bitbake với recipe mới, hai board thật |
 
 ## Cần Lang
+- **Q-102**: client thu thập performance, chọn phương án (đề xuất: `cmdline` mục 19 lấy N mẫu theo chu kỳ, thư viện không đổi).
 - **Q-006** (G2 a, mang sang): kênh xuống FPGA chở gì; chặn LLD bước 3a của bản tin thiết bị.
 - `petalinux-build -c nemgmt` với recipe mới (gói `nemgmt-cmdline`), chạy thử trên hai board, hạn chờ lệnh thiết bị phía FPGA (1 s / 5 s / 15 s): mục C.
 - Thêm remote và push: Lang tự làm.

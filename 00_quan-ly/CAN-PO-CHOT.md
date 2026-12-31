@@ -3,12 +3,21 @@
 > Chỉ Quân sửa file này (trừ ô "Quyết định của Lang" và cột "Duyệt?" do Lang điền). Quy trình: `00_quan-ly/QUY-TRINH-PO.md`. Gõ `/po-chot` để Quân tóm tắt và xử lý câu trả lời.
 
 **Cập nhật:** 30/12/2026 — dự án tách từ `ccplatform` (QĐ-101); hộp thư bắt đầu lại, câu hỏi đánh số từ Q-101.
-**Tóm tắt (31/12/2026):** 1 câu hỏi mang sang (Q-006 của `ccplatform`, chờ thông tin FPGA) · 0 chức năng chờ duyệt · 4 việc Lang tự làm (mục C).
+**Tóm tắt (31/12/2026):** 2 câu hỏi: Q-102 (client thu thập performance) và Q-006 mang sang (chờ thông tin FPGA) · 0 chức năng chờ duyệt · 4 việc Lang tự làm (mục C).
 
 ---
 
 ## A. Câu hỏi chờ Lang chốt
 *(Chỉ các điểm thuộc cổng G1–G7. Việc không bị chặn vẫn chạy tiếp.)*
+
+### Q-102 — Client thu thập performance: chọn phương án (G1; G2 a nếu chọn c hoặc d)
+- Đề xuất: `docs/DE-XUAT-KT-client-perf.md` (Dũng viết, Tú review đạt, không có phát hiện mức Cao). Áp dụng rule QĐ-110.
+- Hiện trạng: client đã hỏi server lấy counter theo ba đường (app `client` mỗi 60 s chỉ in log; `NEMGMT_API_getPerformance` hỏi một lần; `cmdline` mục 19). Chưa có: lấy nhiều mẫu theo chu kỳ qua API hay `cmdline`, giữ lịch sử ở client, danh sách counter tổng quát.
+- **(1) Thu thập tới mức nào?** (a) giữ nguyên · **(b) `cmdline` mục 19 lấy N mẫu theo chu kỳ bằng API có sẵn, thư viện không đổi, khoảng 35 dòng, M1 (đề xuất)** · (c) thêm hàm API hỏi định kỳ cho app ngoài, khoảng 150 dòng, M3, G2 a · (d) như (c), thư viện giữ N mẫu gần nhất, G2 a.
+- **(2) Đặt ở đâu trong menu?** **Ngay mục 19; script đưa lệnh qua pipe dùng mục 19 phải thêm một dòng số mẫu (đề xuất)** · mục menu riêng, số của Quit đổi.
+- **(3) API trả danh sách counter tổng quát ngay?** **Chưa, thêm trường khi có counter thứ tư (đề xuất)** · có, nếu Lang đã có danh sách counter sắp thêm.
+- [CẦN XÁC NHẬN: Lang có sắp có app riêng, ngoài `cmdline`, cần theo dõi performance liên tục không? Có thì nên chọn (c).]
+- **Quyết định của Lang:**
 
 ### Q-006 (mang sang từ `ccplatform`) — Kênh xuống FPGA chở gì (G2 a)
 - Điểm (1) chặn LLD bước 3a của chức năng bản tin thiết bị. Lang 28/12/2026: chưa có thông tin phía FPGA.
