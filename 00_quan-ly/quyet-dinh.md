@@ -18,6 +18,13 @@
 
 ---
 
+### QĐ-109 — Menu dài in thành hai cột — 31/12/2026
+- **Người quyết:** Lang (PO): "in menu thành hai cột cho vừa terminal 24 dòng" (sau khi duyệt QĐ-108; đóng phát hiện D1 của Dũng).
+- **Quyết định:** `nemgmt_shell_dump` in hai cột, xếp theo cột, khi có hơn 10 dòng được hiện. **Quân quyết kèm theo:** ngưỡng 10 và giữ một cột cho menu ngắn như reference [GIẢ ĐỊNH, đã báo Lang]. Mức M1: Long code và chạy các ca của chức năng, Quân đọc diff.
+- **Ảnh hưởng:** `platform/shell/nemgmt_shell.cpp` (commit `63efb42`); menu `cmdline` còn 14 dòng. Số lệnh không đổi. Bề rộng cột tính theo byte: mô tả có dấu tiếng Việt sẽ lệch cột.
+- **Kiểm chứng:** Long, plain: 11 ca `shell_*` đạt, `cmdline_run.sh` 17/17. Asan, tsan, đủ bộ chưa chạy lại sau thay đổi này.
+- **Đảo ngược được không:** có.
+
 ### QĐ-108 — Duyệt cuối (G7) `platform/shell` và `cmdline` một menu — 31/12/2026
 - **Người quyết:** Lang (PO): "duyệt chức năng shell và cmdline".
 - **Quyết định:** module `platform/shell` và `cmdline` viết lại theo `reference/cmdline` với một menu (QĐ-106, QĐ-107) là xong. Commit `9930f6f..879f278` trên `main`.

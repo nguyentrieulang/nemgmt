@@ -8,7 +8,7 @@
 ## Đang chạy
 | # | Việc | Người | Trạng thái |
 |---|---|---|---|
-| | (không có việc đang chạy) | | Việc gần nhất: `platform/shell` và `cmdline` một menu (`9930f6f..879f278`), **Lang duyệt cuối 31/12/2026 (QĐ-108)**; trước đó API và `cmdline` (QĐ-105). Chưa kiểm: Ctrl-C trên terminal thật, bitbake với recipe mới, hai board thật |
+| | (không có việc đang chạy) | | Việc gần nhất: `platform/shell` và `cmdline` một menu (`9930f6f..879f278`), **Lang duyệt cuối 31/12/2026 (QĐ-108)**, sau đó menu hai cột theo yêu cầu của Lang (`63efb42`, QĐ-109, M1); trước đó API và `cmdline` (QĐ-105). Chưa kiểm: Ctrl-C trên terminal thật, bitbake với recipe mới, hai board thật |
 
 ## Cần Lang
 - **Q-006** (G2 a, mang sang): kênh xuống FPGA chở gì; chặn LLD bước 3a của bản tin thiết bị.
