@@ -14,7 +14,7 @@
 #include <string>
 
 #include "app.h"
-#include "menu.h"
+#include "nemgmt_main_menu.h"
 
 using namespace Cmdline;
 
@@ -70,6 +70,35 @@ namespace {
 		return true;
 	}
 
+	// The line reader of the shell: the Console, so a signal and the end of input are seen at the menu.
+	// A line the shell buffer cannot hold as a string is refused, never cut.
+	int readShellLine(char* buf, size_t size, void* user_data) {
+		App& app = appOf(user_data);
+		std::string line;
+		switch (app.console.readLine(line)) {
+			case Console::Input::kLine:
+				if (line.size() >= size || line.find('\0') != std::string::npos) return NEMGMT_SHELL_INVALID;
+				memcpy(buf, line.c_str(), line.size() + 1);
+				return NEMGMT_SHELL_LINE;
+			case Console::Input::kTooLong:
+				lineTooLong(app);
+				return NEMGMT_SHELL_INVALID;
+			case Console::Input::kSignal:
+				interrupted(app);
+				return NEMGMT_SHELL_END;
+			case Console::Input::kEnd:
+				printf("\n");
+				return NEMGMT_SHELL_END;
+		}
+		return NEMGMT_SHELL_END;
+	}
+
+	// From a pipe the lines after a bad one may belong to a command: they must not be read as keys.
+	void shellInputInvalid(void* user_data) {
+		App& app = appOf(user_data);
+		if (!app.console.terminal()) stopApp(app, kExitError);
+	}
+
 	int usage(const char* program) {
 		printf("usage: %s [-c file.ini] [-s ip[:port]] [-l ip[:port]]\n", program);
 		return kExitError;
@@ -117,6 +146,7 @@ int main(int argc, char** argv) {
 			printf("[cmdline] check the ini file; for a server on another board set local_ip in [network]\n");
 		return kExitError;
 	}
+	printf("[cmdline] version %s\n", NEMGMT_API_getVersion());
 
 	Console console(signalPipe[0], wakePipe[0]);
 	App app(console);
@@ -137,7 +167,13 @@ int main(int argc, char** argv) {
 		stopApp(app, kExitError);
 	}
 
-	runMenu(app, mainMenu());
+	const nemgmt_shell_config_t shell = {readShellLine, shellInputInvalid, &app};
+	nemgmt_shell_set_config(&shell);
+	nemgmt_prompt_t* prompt = nemgmt_main_menu_shell_get_global_prompt();
+	while (prompt != NULL && !app.stop) {
+		printNotifies();
+		prompt = nemgmt_prompt_dump("   ", prompt);
+	}
 
 	rc = NEMGMT_API_deinit();
 	if (rc != NEMGMT_OK) printf("[cmdline] error deinit: %s\n", NEMGMT_API_resultName(rc));

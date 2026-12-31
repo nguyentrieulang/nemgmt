@@ -24,6 +24,9 @@ namespace Cmdline {
 		explicit App(Console& c) : console(c) {}
 	};
 
+	// user_data of the menu handlers: the App.
+	inline App& appOf(void* user_data) { return *static_cast<App*>(user_data); }
+
 	void stopApp(App& app, int exitCode);
 	// A line that cannot be used. Without a terminal the app stops (exit 1): the lines that follow
 	// belong to the command and must not be read as menu keys.
@@ -56,28 +59,5 @@ namespace Cmdline {
 	bool run(App& app, const char* name, const std::function<int()>& call);
 	// For the commands that change the device: after these results it may still have run.
 	void printMayHaveRun(int result);
-
-	// Menu actions.
-	void openServerAction(App& app);
-	void closeServerAction(App& app);
-	void onlineAction(App& app);
-	void deviceInfoAction(App& app);
-	void setGpioAction(App& app);
-	void saveGpioAction(App& app);
-	void readGpioAction(App& app);
-	void clearGpioAction(App& app);
-	void reloadGpioAction(App& app);
-	void manualTestGpioAction(App& app);
-	void manualGpioMaskAction(App& app);
-	void setGpioCmdAction(App& app);
-	void readFlashIdAction(App& app);
-	void readRdacAction(App& app);
-	void readMax2871Action(App& app);
-	void setDacFreqAction(App& app);
-	void setDac61416Action(App& app);
-	void setAdl4355Action(App& app);
-	void performanceAction(App& app);
-	void firmwareAction(App& app);
-	void resetAction(App& app);
 }
 #endif

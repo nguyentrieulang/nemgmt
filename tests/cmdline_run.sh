@@ -134,15 +134,15 @@ startCmd "$D/c.out" -c "$D/cmd.ini"
 check "local address is printed" waitFor "$D/c.out" "[cmdline] local 127.0.0.1:3400" 100
 check "server address is printed" waitFor "$D/c.out" "[cmdline] server 127.0.0.1:3388" 50
 check "loopback is warned about with -c" waitFor "$D/c.out" "[cmdline] warning: server address is loopback; check [network] in $D/cmd.ini" 50
-printf '2\n1\n3\n1\n2\n0\n2\n0\n' >&7        # GPIO: set 3, back
+printf '5\n3\n1\n2\n0\n2\n' >&7               # GPIO set 3
 check "set GPIO is ok" waitFor "$D/c.out" "[cmdline] result setGpio: ok" 100
-printf '3\n2\n0\n' >&7                        # chip read: RDAC
+printf '14\n' >&7                             # read RDAC
 check "RDAC: no hardware" waitFor "$D/c.out" "[cmdline] result readRdac: device fail" 100
-printf '1\n4\n3\n0\n' >&7                     # connection: device info, online
+printf '4\n3\n' >&7                           # device info, online
 check "device info" waitFor "$D/c.out" "[cmdline] device info: fwVersion 4.5.6" 100
 check "online is asked" waitFor "$D/c.out" "[cmdline] online: " 100
 sleep 1.5                                     # the first performance sample
-printf '5\n1\n0\n0\n' >&7
+printf '19\n22\n' >&7                         # performance, quit
 check "performance" waitFor "$D/c.out" "[cmdline] perf: cpu " 100
 finish $CPID
 check "exit code 0" exitedWith 0
@@ -156,7 +156,7 @@ end
 begin cmdline_two_lines_one_write
 check "server is listening" startServer
 startCmd "$D/c.out"
-printf '1\n4\n' >&7                           # one write, the pipe stays open
+printf '3\n4\n' >&7                           # one write, the pipe stays open
 check "both lines are used" waitFor "$D/c.out" "[cmdline] device info: fwVersion 4.5.6" 100
 check "the app is still there" kill -0 $CPID
 check "no ini file: says where the server is" has "$D/c.out" "[cmdline] no ini file, server is this machine; use -c or -s"
@@ -171,15 +171,24 @@ end
 begin cmdline_long_line_and_eof
 check "server is listening" startServer
 LONG=$(head -c 5000 /dev/zero | tr '\0' 1)
-runCmd "$D/long.out" "$LONG\n7\n1\nyes\n"
+runCmd "$D/long.out" "$LONG\n21\nyes\n"
 check "a long line: exit 1" exitedWith 1
 check "it says so" has "$D/long.out" "[cmdline] line too long, ignored"
-runCmd "$D/menu.out" "2\n"
+check "the menu refuses it too" has "$D/long.out" "ERROR: Invalid input data"
+# A menu line with a NUL byte, or longer than the line buffer of the shell, is never cut to "21".
+runCmd "$D/menunul.out" "21\000x\nyes\n"
+check "NUL byte at the menu: exit 1" exitedWith 1
+check "NUL byte at the menu: refused" has "$D/menunul.out" "ERROR: Invalid input data"
+SPACES=$(printf '%1500s' '')
+runCmd "$D/menulong.out" "21${SPACES}x\nyes\n"
+check "1500 spaces at the menu: exit 1" exitedWith 1
+check "1500 spaces at the menu: refused" has "$D/menulong.out" "ERROR: Invalid input data"
+runCmd "$D/menu.out" "3\n"
 check "end of input at a menu: exit 0" exitedWith 0
-runCmd "$D/mid.out" "2\n1\n5\n1\n"
+runCmd "$D/mid.out" "5\n5\n1\n"
 check "end of input inside a command: exit 1" exitedWith 1
 check "it says so (command)" has "$D/mid.out" "[cmdline] end of input inside a command"
-runCmd "$D/partial.out" "7\n1\nyes"           # the answer has no end of line
+runCmd "$D/partial.out" "21\nyes"           # the answer has no end of line
 check "an unfinished line is not used: exit 1" exitedWith 1
 check "no reset result" hasNot "$D/partial.out" "result resetSystem"
 stopServer
@@ -193,17 +202,18 @@ check "server is listening" startServer
 n=0
 for value in 261 -1 '' abc 0x '1 2'; do
 	n=$((n + 1))
-	runCmd "$D/bad$n.out" "2\n1\n$value\n1\n1\n0\n2\n7\n1\nyes\n"
+	runCmd "$D/bad$n.out" "5\n$value\n1\n1\n0\n2\n21\nyes\n"
 	check "'$value': exit 1" exitedWith 1
 	check "'$value': invalid input" has "$D/bad$n.out" "[cmdline] invalid input: index must be a number from 0 to 255"
 done
-runCmd "$D/nul.out" "2\n1\n5\000x\n1\n1\n0\n2\n"
+runCmd "$D/nul.out" "5\n5\000x\n1\n1\n0\n2\n"
 check "NUL byte: exit 1" exitedWith 1
 check "NUL byte: invalid input" has "$D/nul.out" "[cmdline] invalid input: the line contains a NUL byte"
-runCmd "$D/key.out" "9\n7\n1\nyes\n"
+runCmd "$D/key.out" "99\n21\nyes\n"
 check "unknown menu key: exit 1" exitedWith 1
+check "unknown menu key: refused" has "$D/key.out" "ERROR: Invalid input data"
 # In range for the type, refused by the API: the app goes on.
-runCmd "$D/api.out" "2\n1\n100\n1\n1\n0\n2\n0\n0\n"
+runCmd "$D/api.out" "5\n100\n1\n1\n0\n2\n22\n"
 check "refused by the API: exit 0" exitedWith 0
 check "the error is printed" has "$D/api.out" "[cmdline] error setGpio: invalid argument"
 stopServer
@@ -214,7 +224,7 @@ end
 # B2: from a pipe, no command may follow a server that could not be opened
 begin cmdline_open_failed_from_pipe
 check "server is listening" startServer
-runCmd "$D/c.out" "1\n1\nnot-an-ip\n\n0\n2\n1\n7\n1\n1\n0\n2\n"
+runCmd "$D/c.out" "1\nnot-an-ip\n\n5\n7\n1\n1\n0\n2\n"
 check "exit code 1" exitedWith 1
 check "the open is refused" has "$D/c.out" "[cmdline] error openPeer: "
 check "no server" has "$D/c.out" "[cmdline] no server open"
@@ -227,10 +237,10 @@ end
 # The questions are answered "yes"; the server answers the reset at once.
 begin cmdline_all_device_commands
 check "server is listening" startServer
-input='2\n1\n3\n1\n2\n0\n2\n2\nyes\n3\n4\nyes\n5\n6\n1\n7\n1\n2\n3\n8\n1\n2\n0\n'   # GPIO 1-8
-input+='3\n1\n2\n3\n0\n'                                          # chip read 1-3
-input+='4\n1\n100\n2\n0\n0\n0\n100\n3\n0\n0\n0\n0\n'                  # RF / DAC 1-3
-input+='7\n1\nyes\n0\n0\n'                                          # system reset, quit
+input='5\n3\n1\n2\n0\n2\n6\nyes\n7\n8\nyes\n9\n10\n1\n11\n1\n2\n3\n12\n1\n2\n'   # GPIO 05-12
+input+='13\n14\n15\n'                                             # chip read 13-15
+input+='16\n100\n17\n0\n0\n0\n100\n18\n0\n0\n0\n'                     # RF / DAC 16-18
+input+='21\nyes\n22\n'                                            # reset device, quit
 runCmd "$D/c.out" "$input"
 check "exit code 0" exitedWith 0
 for name in setGpio saveGpio readGpio clearGpio reloadGpio manualTestGpio manualGpioMask setGpioCmd \
@@ -246,11 +256,11 @@ end
 # 54
 begin cmdline_confirm
 check "server is listening" startServer
-runCmd "$D/no.out" "7\n1\nno\n0\n0\n"
+runCmd "$D/no.out" "21\nno\n22\n"
 check "exit code 0" exitedWith 0
 check "it asks" has "$D/no.out" "Send resetSystem to 127.0.0.1:3388? type yes: "
 check "not sent" has "$D/no.out" "[cmdline] not sent"
-runCmd "$D/yes.out" "7\n1\nyes\n0\n0\n"
+runCmd "$D/yes.out" "21\nyes\n22\n"
 check "exit code 0 (yes)" exitedWith 0
 check "sent" has "$D/yes.out" "[cmdline] result resetSystem: "
 stopServer
@@ -261,7 +271,7 @@ end
 # 55
 begin cmdline_sigint_while_waiting
 startCmd "$D/c.out"                           # no server: the reset waits 15 s
-printf '7\n1\nyes\n' >&7
+printf '21\nyes\n' >&7
 check "the question is asked" waitFor "$D/c.out" "type yes: " 100
 sleep 0.5
 kill -INT $CPID
@@ -277,7 +287,7 @@ end
 begin cmdline_args_beat_ini
 printf '[network]\nlocal_port = 3405\nserver_ip = 127.0.0.9\nserver_port = 4000\n' >> "$D/cmd.ini"
 check "server is listening" startServer
-runCmd "$D/c.out" "1\n4\n0\n0\n" -c "$D/cmd.ini" -s 127.0.0.1:3388 -l 127.0.0.1:3401
+runCmd "$D/c.out" "4\n22\n" -c "$D/cmd.ini" -s 127.0.0.1:3388 -l 127.0.0.1:3401
 check "exit code 0" exitedWith 0
 check "-l wins" has "$D/c.out" "[cmdline] local 127.0.0.1:3401"
 check "-s wins" has "$D/c.out" "[cmdline] server 127.0.0.1:3388"
@@ -315,7 +325,7 @@ check "firmware update is on" has "$D/server.out" "[server] firmware update: ON,
 startCmd "$D/c.out"
 check "started" waitFor "$D/c.out" "[cmdline] server 127.0.0.1:3388" 100
 sleep 1                                       # the server notifies the clients whose heartbeat it got
-printf '6\n1\n%s\n1.1.0\nyes\n' "$D/fw.img" >&7
+printf '20\n%s\n1.1.0\nyes\n' "$D/fw.img" >&7
 check "success" waitFor "$D/c.out" "[cmdline] firmware result: success (target 1.1.0, server 1.1.0, step verify" 600
 check "notify" waitFor "$D/c.out" "[cmdline] firmware notify: status 0, version 1.1.0" 100
 exec 7>&-
@@ -331,7 +341,7 @@ begin cmdline_net_two_ips
 printf '[network]\nlocal_ip = 127.0.0.2\nallowed_clients = 127.0.0.3\n' >> "$D/server.ini"
 printf '[network]\nlocal_ip = 127.0.0.3\nserver_ip = 127.0.0.2\n' >> "$D/cmd.ini"
 check "server is listening" startServer 127.0.0.2
-runCmd "$D/c.out" "1\n4\n0\n2\n1\n1\n1\n1\n0\n2\n0\n0\n" -c "$D/cmd.ini"
+runCmd "$D/c.out" "4\n5\n1\n1\n1\n0\n2\n22\n" -c "$D/cmd.ini"
 check "exit code 0" exitedWith 0
 check "local address" has "$D/c.out" "[cmdline] local 127.0.0.3:3400"
 check "server address" has "$D/c.out" "[cmdline] server 127.0.0.2:3388"
@@ -341,6 +351,64 @@ stopServer
 check "nothing was dropped" hasNot "$D/server.out" "source not allowed"
 check "no sanitizer report" clean "$D/c.out" "$D/server.out"
 end
+
+# The menu, row by row
+begin cmdline_menu_display
+runCmd "$D/c.out" "22\n"
+check "exit code 0" exitedWith 0
+check "version" grep -q '^\[cmdline\] version .' "$D/c.out"
+check "title" grep -qxF '********************Main menu********************' "$D/c.out"
+n=0
+for row in 'Open server' 'Close server' 'Server online?' 'Device info' 'GPIO set' 'GPIO save' 'GPIO read' \
+		'GPIO clear' 'GPIO reload' 'GPIO manual test' 'GPIO manual mask' 'GPIO set cmd' 'Read flash id' \
+		'Read RDAC' 'Read MAX2871' 'Set DAC freq' 'Set DAC61416' 'Set ADL4355' 'Performance (CPU, RAM)' \
+		'Firmware update' 'Reset device' 'Quit'; do
+	n=$((n + 1))
+	line=$(printf '   %02d. %s' $n "$row")
+	check "row '$line'" grep -qxF -- "$line" "$D/c.out"
+done
+check "no row 23" hasNot "$D/c.out" "   23. "
+check "the prompt" has "$D/c.out" "Input: "
+check "no sanitizer report" clean "$D/c.out"
+end
+
+# 0 is not a row: from a pipe nothing after it is read
+begin cmdline_key_zero_is_invalid
+check "server is listening" startServer
+runCmd "$D/c.out" "0\n21\nyes\n"
+check "exit code 1" exitedWith 1
+check "it says so" has "$D/c.out" "ERROR: Invalid input data"
+stopServer
+check "the server got no request" [ "$(requests)" = 0 ]
+check "no sanitizer report" clean "$D"/*.out
+end
+
+begin cmdline_sigint_at_menu
+startCmd "$D/c.out"
+check "the menu is shown" waitFor "$D/c.out" "Input: " 100
+sleep 0.3
+kill -INT $CPID
+finish $CPID 30
+check "exit code 130 within 3 s" exitedWith 130
+check "it says so" has "$D/c.out" "[cmdline] interrupted"
+check "says bye" has "$D/c.out" "[cmdline] bye"
+check "no sanitizer report" clean "$D/c.out"
+end
+
+# At a terminal a bad key is not the end: the menu comes back
+if command -v script > /dev/null; then
+	begin cmdline_terminal_bad_key_goes_on
+	printf '99\n22\n' | timeout 30 script -qec "'$CMDLINE'" /dev/null > "$D/c.out" 2>&1
+	RC=$?
+	check "exit code 0" exitedWith 0
+	check "it says so" has "$D/c.out" "ERROR: Invalid input data"
+	check "the menu is shown again" [ "$(grep -cF '********************Main menu' "$D/c.out")" = 2 ]
+	check "says bye" has "$D/c.out" "[cmdline] bye"
+	check "no sanitizer report" clean "$D/c.out"
+	end
+else
+	echo "[SKIP] cmdline_terminal_bad_key_goes_on: no 'script' program"
+fi
 
 echo "cmdline-run: $passed passed, $failed failed"
 [ $failed = 0 ]

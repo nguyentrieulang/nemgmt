@@ -1,6 +1,7 @@
 -include $(ROOT_DIR)/Makefile.inc
 
-# The menu app over the client API. It includes the public headers only (include/).
+# The menu app over the client API. It includes the public headers (include/) and the menu shell
+# (platform/shell/), nothing else of platform/.
 
 DEPFLAGS = -MT $@ -MMD -MP -MF $(DEPDIR)/$*.d
 
@@ -14,7 +15,7 @@ OBJDIR   = .
 CURDIR_  = $(shell basename $(CURDIR))
 PROTARGET = $(CURDIR_)
 
-INC	+=-I$(ROOT_DIR)/include/
+INC	+=-I$(ROOT_DIR)/include/ -I$(ROOT_DIR)/platform/shell/
 
 SOURCES  := $(wildcard $(SRCDIR)/*.cpp)
 OBJECTS  := $(SOURCES:$(SRCDIR)/%.cpp=$(OBJDIR)/%.o)

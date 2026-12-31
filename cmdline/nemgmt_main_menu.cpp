@@ -1,111 +1,77 @@
-#include "menu.h"
+#include "nemgmt_main_menu.h"
 
-#include <stdio.h>
-
-#include <string>
+#define NEMGMT_MAIN_MENU_PROMPT_MSG "Input: "
+#define NEMGMT_MAIN_MENU_TITLE_MSG  "Main menu"
 
 namespace Cmdline {
 	namespace {
-		template <size_t N>
-		constexpr Menu menuOf(const char* title, const MenuItem (&items)[N]) { return Menu{title, items, N}; }
+		enum {
+			NEMGMT_MAIN_MENU_OPEN_SERVER_ID = 1,
+			NEMGMT_MAIN_MENU_CLOSE_SERVER_ID,
+			NEMGMT_MAIN_MENU_ONLINE_ID,
+			NEMGMT_MAIN_MENU_DEVICE_INFO_ID,
+			NEMGMT_MAIN_MENU_GPIO_SET_ID,
+			NEMGMT_MAIN_MENU_GPIO_SAVE_ID,
+			NEMGMT_MAIN_MENU_GPIO_READ_ID,
+			NEMGMT_MAIN_MENU_GPIO_CLEAR_ID,
+			NEMGMT_MAIN_MENU_GPIO_RELOAD_ID,
+			NEMGMT_MAIN_MENU_GPIO_MANUAL_TEST_ID,
+			NEMGMT_MAIN_MENU_GPIO_MANUAL_MASK_ID,
+			NEMGMT_MAIN_MENU_GPIO_SET_CMD_ID,
+			NEMGMT_MAIN_MENU_READ_FLASH_ID_ID,
+			NEMGMT_MAIN_MENU_READ_RDAC_ID,
+			NEMGMT_MAIN_MENU_READ_MAX2871_ID,
+			NEMGMT_MAIN_MENU_SET_DAC_FREQ_ID,
+			NEMGMT_MAIN_MENU_SET_DAC61416_ID,
+			NEMGMT_MAIN_MENU_SET_ADL4355_ID,
+			NEMGMT_MAIN_MENU_PERFORMANCE_ID,
+			NEMGMT_MAIN_MENU_FIRMWARE_UPDATE_ID,
+			NEMGMT_MAIN_MENU_RESET_DEVICE_ID,
+			NEMGMT_MAIN_MENU_QUIT_ID
+		};
 
-		const MenuItem kConnectionItems[] = {
-			{1, "Open server", openServerAction, nullptr},
-			{2, "Close", closeServerAction, nullptr},
-			{3, "Online?", onlineAction, nullptr},
-			{4, "Device info", deviceInfoAction, nullptr},
+		const nemgmt_shell_t g_main_menu_shell_tbl[] = {
+			{NEMGMT_MAIN_MENU_OPEN_SERVER_ID, "Open server", nemgmt_open_server_request_handler},
+			{NEMGMT_MAIN_MENU_CLOSE_SERVER_ID, "Close server", nemgmt_close_server_request_handler},
+			{NEMGMT_MAIN_MENU_ONLINE_ID, "Server online?", nemgmt_online_request_handler},
+			{NEMGMT_MAIN_MENU_DEVICE_INFO_ID, "Device info", nemgmt_device_info_request_handler},
+			{NEMGMT_MAIN_MENU_GPIO_SET_ID, "GPIO set", nemgmt_set_gpio_request_handler},
+			{NEMGMT_MAIN_MENU_GPIO_SAVE_ID, "GPIO save", nemgmt_save_gpio_request_handler},
+			{NEMGMT_MAIN_MENU_GPIO_READ_ID, "GPIO read", nemgmt_read_gpio_request_handler},
+			{NEMGMT_MAIN_MENU_GPIO_CLEAR_ID, "GPIO clear", nemgmt_clear_gpio_request_handler},
+			{NEMGMT_MAIN_MENU_GPIO_RELOAD_ID, "GPIO reload", nemgmt_reload_gpio_request_handler},
+			{NEMGMT_MAIN_MENU_GPIO_MANUAL_TEST_ID, "GPIO manual test", nemgmt_manual_test_gpio_request_handler},
+			{NEMGMT_MAIN_MENU_GPIO_MANUAL_MASK_ID, "GPIO manual mask", nemgmt_manual_gpio_mask_request_handler},
+			{NEMGMT_MAIN_MENU_GPIO_SET_CMD_ID, "GPIO set cmd", nemgmt_set_gpio_cmd_request_handler},
+			{NEMGMT_MAIN_MENU_READ_FLASH_ID_ID, "Read flash id", nemgmt_read_flash_id_request_handler},
+			{NEMGMT_MAIN_MENU_READ_RDAC_ID, "Read RDAC", nemgmt_read_rdac_request_handler},
+			{NEMGMT_MAIN_MENU_READ_MAX2871_ID, "Read MAX2871", nemgmt_read_max2871_request_handler},
+			{NEMGMT_MAIN_MENU_SET_DAC_FREQ_ID, "Set DAC freq", nemgmt_set_dac_freq_request_handler},
+			{NEMGMT_MAIN_MENU_SET_DAC61416_ID, "Set DAC61416", nemgmt_set_dac61416_request_handler},
+			{NEMGMT_MAIN_MENU_SET_ADL4355_ID, "Set ADL4355", nemgmt_set_adl4355_request_handler},
+			{NEMGMT_MAIN_MENU_PERFORMANCE_ID, "Performance (CPU, RAM)", nemgmt_performance_request_handler},
+			{NEMGMT_MAIN_MENU_FIRMWARE_UPDATE_ID, "Firmware update", nemgmt_firmware_request_handler},
+			{NEMGMT_MAIN_MENU_RESET_DEVICE_ID, "Reset device", nemgmt_reset_device_request_handler},
+			{NEMGMT_MAIN_MENU_QUIT_ID, "Quit", NULL},
+			{0, NULL, NULL}  // Finish
 		};
-		const MenuItem kGpioItems[] = {
-			{1, "Set", setGpioAction, nullptr},
-			{2, "Save", saveGpioAction, nullptr},
-			{3, "Read", readGpioAction, nullptr},
-			{4, "Clear", clearGpioAction, nullptr},
-			{5, "Reload", reloadGpioAction, nullptr},
-			{6, "Manual test", manualTestGpioAction, nullptr},
-			{7, "Manual mask", manualGpioMaskAction, nullptr},
-			{8, "Set cmd", setGpioCmdAction, nullptr},
-		};
-		const MenuItem kChipItems[] = {
-			{1, "Flash id", readFlashIdAction, nullptr},
-			{2, "RDAC", readRdacAction, nullptr},
-			{3, "MAX2871", readMax2871Action, nullptr},
-		};
-		const MenuItem kRfItems[] = {
-			{1, "DAC freq", setDacFreqAction, nullptr},
-			{2, "DAC61416", setDac61416Action, nullptr},
-			{3, "ADL4355", setAdl4355Action, nullptr},
-		};
-		const MenuItem kPerformanceItems[] = {{1, "CPU, RAM", performanceAction, nullptr}};
-		const MenuItem kFirmwareItems[] = {{1, "Update", firmwareAction, nullptr}};
-		const MenuItem kSystemItems[] = {{1, "Reset", resetAction, nullptr}};
 
-		const Menu kConnection = menuOf("Connection", kConnectionItems);
-		const Menu kGpio = menuOf("GPIO", kGpioItems);
-		const Menu kChip = menuOf("Chip read", kChipItems);
-		const Menu kRf = menuOf("RF / DAC", kRfItems);
-		const Menu kPerformance = menuOf("Performance", kPerformanceItems);
-		const Menu kFirmware = menuOf("Firmware", kFirmwareItems);
-		const Menu kSystem = menuOf("System", kSystemItems);
+		nemgmt_prompt_t* nemgmt_main_menu_shell_global_dump(const char* start_space);
 
-		const MenuItem kMainItems[] = {
-			{1, "Connection", nullptr, &kConnection},
-			{2, "GPIO", nullptr, &kGpio},
-			{3, "Chip read", nullptr, &kChip},
-			{4, "RF / DAC", nullptr, &kRf},
-			{5, "Performance", nullptr, &kPerformance},
-			{6, "Firmware", nullptr, &kFirmware},
-			{7, "System", nullptr, &kSystem},
+		nemgmt_prompt_t g_main_menu_prompt_global = {
+			NEMGMT_MAIN_MENU_TITLE_MSG, NEMGMT_MAIN_MENU_PROMPT_MSG,
+			nemgmt_main_menu_shell_global_dump, NULL
 		};
-		const Menu kMain = menuOf("Main menu", kMainItems);
 
-		void show(const Menu& menu) {
-			printf("\n== %s ==\n", menu.title);
-			for (size_t i = 0; i < menu.count; ++i) printf("  %d %s\n", menu.items[i].key, menu.items[i].title);
-			printf("  0 %s\n> ", &menu == &kMain ? "Quit" : "Back");
-			fflush(stdout);
+		nemgmt_prompt_t* nemgmt_main_menu_shell_global_dump(const char* start_space) {
+			const int number_command = sizeof(g_main_menu_shell_tbl) / sizeof(nemgmt_shell_t);
+			nemgmt_shell_dump(start_space, g_main_menu_prompt_global.title, g_main_menu_prompt_global.gtm,
+				g_main_menu_shell_tbl, number_command);
+			return nemgmt_shell_prompt(&g_main_menu_prompt_global, g_main_menu_shell_tbl, number_command);
 		}
 	}
 
-	const Menu& mainMenu() { return kMain; }
-
-	bool runMenu(App& app, const Menu& menu) {
-		while (!app.stop) {
-			printNotifies();
-			show(menu);
-			std::string line;
-			const Console::Input input = app.console.readLine(line);
-			if (input == Console::Input::kSignal) {
-				interrupted(app);
-				break;
-			}
-			if (input == Console::Input::kEnd) {
-				printf("\n");
-				stopApp(app, kExitOk);
-				break;
-			}
-			if (input == Console::Input::kTooLong) {
-				lineTooLong(app);
-				continue;
-			}
-			long long key = 0;
-			const MenuItem* chosen = nullptr;
-			// c_str() would cut the line at a NUL byte.
-			if (line.find('\0') == std::string::npos && parseInteger(line.c_str(), 0, 1000, key)) {
-				if (key == 0) {
-					if (&menu == &kMain) stopApp(app, kExitOk);
-					return !app.stop;
-				}
-				for (size_t i = 0; i < menu.count; ++i)
-					if (menu.items[i].key == key) chosen = &menu.items[i];
-			}
-			if (chosen == nullptr) {
-				badInput(app, "no such menu entry");
-			} else if (chosen->action != nullptr) {
-				chosen->action(app);
-			} else {
-				runMenu(app, *chosen->sub);
-			}
-		}
-		return false;
+	nemgmt_prompt_t* nemgmt_main_menu_shell_get_global_prompt(void) {
+		return &g_main_menu_prompt_global;
 	}
 }

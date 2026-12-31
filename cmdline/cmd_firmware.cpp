@@ -3,7 +3,7 @@
 #include <chrono>
 #include <string>
 
-#include "app.h"
+#include "nemgmt_main_menu.h"
 
 namespace Cmdline {
 	namespace {
@@ -35,22 +35,23 @@ namespace Cmdline {
 		}
 	}
 
-	void firmwareAction(App& app) {
-		if (!needPeer(app)) return;
+	nemgmt_prompt_t* nemgmt_firmware_request_handler(uint32_t, void* user_data) {
+		App& app = appOf(user_data);
+		if (!needPeer(app)) return NULL;
 		std::string path, version;
-		if (!askText(app, "image file", path) || !askText(app, "version (major.minor.patch)", version)) return;
-		if (!askConfirm(app, "updateFirmware")) return;
+		if (!askText(app, "image file", path) || !askText(app, "version (major.minor.patch)", version)) return NULL;
+		if (!askConfirm(app, "updateFirmware")) return NULL;
 		printNotifies();     // older ones do not answer this update
 		if (!sendAndWait(app, "updateFirmware", [&app, &path, &version] {
 				return NEMGMT_API_updateFirmware(app.peer, path.c_str(), version.c_str(), onFirmware, nullptr);
 			})) {
 			app.firmwarePending = app.stop;
-			return;
+			return NULL;
 		}
 		const ResultSlot& slot = resultSlot();
 		if (!slot.hasData) {
 			printf("[cmdline] firmware result: %s\n", NEMGMT_API_resultName(slot.result));
-			return;
+			return NULL;
 		}
 		printReport(slot.result, slot.data.fw);
 		printMayHaveRun(slot.result);
@@ -59,5 +60,6 @@ namespace Cmdline {
 				&& (slot.result == NEMGMT_ERR_FW_RESULT_TIMEOUT || slot.result == NEMGMT_ERR_FW_NO_REPLY))
 			printf("[cmdline] the server may still apply the image; check its version\n");
 		if (slot.result == NEMGMT_OK || slot.result == NEMGMT_ERR_FW_VERSION_MISMATCH) waitNotify(app);
+		return NULL;
 	}
 }
