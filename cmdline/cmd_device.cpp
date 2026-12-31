@@ -70,6 +70,11 @@ namespace Cmdline {
 		if (!needPeer(app)) return NULL;
 		if (!run(app, "getPerformance", [&app] { return NEMGMT_API_getPerformance(app.peer, onPerf, nullptr); })) return NULL;
 		const nemgmt_perf_t& p = resultSlot().data.perf;
+		if (p.seq == 0) {
+			printf("[cmdline] perf: the server has not collected a sample yet (interval %" PRIu32 " ms)\n",
+				p.interval_ms);
+			return NULL;
+		}
 		char cpu[32] = "n/a";
 		if (p.has_cpu != 0)
 			snprintf(cpu, sizeof(cpu), "%u.%02u %%", p.cpu_centi_percent / 100, p.cpu_centi_percent % 100);
@@ -77,7 +82,14 @@ namespace Cmdline {
 		if (p.has_ram_used != 0) snprintf(used, sizeof(used), "%" PRIu64, p.ram_used_kib / 1024);
 		char total[32] = "n/a";
 		if (p.has_ram_total != 0) snprintf(total, sizeof(total), "%" PRIu64, p.ram_total_kib / 1024);
-		printf("[cmdline] perf: cpu %s, ram %s/%s MiB\n", cpu, used, total);
+		printf("[cmdline] perf: cpu %s, ram %s/%s MiB, seq %" PRIu32 ", age %" PRIu32 " ms, interval %" PRIu32 " ms\n",
+			cpu, used, total, p.seq, p.age_ms, p.interval_ms);
+		for (size_t i = 0; i < p.counter_count; ++i) {
+			const uint16_t id = p.counter_id[i];
+			if (id == NEMGMT_PERF_ID_CPU || id == NEMGMT_PERF_ID_RAM_USED || id == NEMGMT_PERF_ID_RAM_TOTAL)
+				continue;   // on the line above
+			printf("[cmdline] counter %u: %" PRIu64 "\n", id, p.counter_value[i]);
+		}
 		return NULL;
 	}
 }

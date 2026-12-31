@@ -145,6 +145,7 @@ check "online is asked" waitFor "$D/c.out" "[cmdline] online: " 100
 sleep 1.5                                     # the first performance sample
 printf '19\n22\n' >&7                         # performance, quit
 check "performance" waitFor "$D/c.out" "[cmdline] perf: cpu " 100
+check "performance says which sample" grep -qE '\[cmdline\] perf: cpu .*, seq [1-9][0-9]*, age [0-9]+ ms, interval 1000 ms$' "$D/c.out"
 finish $CPID
 check "exit code 0" exitedWith 0
 check "says bye" has "$D/c.out" "[cmdline] bye"

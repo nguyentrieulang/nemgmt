@@ -141,6 +141,70 @@ TEST(api_info_and_perf) {
 	CHECK(r.perf.has_cpu == 1 && r.perf.cpu_centi_percent == 2500);
 	CHECK(r.perf.has_ram_used == 1 && r.perf.ram_used_kib == 1111);
 	CHECK(r.perf.has_ram_total == 1 && r.perf.ram_total_kib == 2222);
+	REQUIRE(r.perf.counter_count == 3);
+	CHECK(r.perf.counter_id[0] == NEMGMT_PERF_ID_CPU && r.perf.counter_value[0] == 2500);
+	CHECK(r.perf.counter_id[1] == NEMGMT_PERF_ID_RAM_USED && r.perf.counter_value[1] == 1111);
+	CHECK(r.perf.counter_id[2] == NEMGMT_PERF_ID_RAM_TOTAL && r.perf.counter_value[2] == 2222);
+}
+
+// A counter the public header cannot name reaches the application, and a full sample fits.
+TEST(api_perf_counter_list) {
+	Results r;
+	ApiSession session(config());
+	REQUIRE(session.rc == NEMGMT_OK);
+	Sim sim;
+	using CCMessaging::MessageRouter;
+	MessageRouter::registerHandler(MSG_PERF_GET_ID,
+		[](std::unique_ptr<CCMessage::IMessage> msg, CCPeer::PeerPtr from) {
+			auto* in = dynamic_cast<CCMessage::IIPBaseMessage*>(msg.get());
+			if (in == nullptr) return;
+			CCMessage::PerfGetReply out;
+			out.setSample(8, 0, 1000);
+			out.add(NEMGMT_PERF_ID_CPU, 100);
+			for (uint16_t i = 1; i < NEMGMT_PERF_MAX_COUNTERS; ++i) out.add(900 + i, (1ull << 40) + i);
+			out.setTID(in->getTID());
+			MessageRouter::send(*from, out);
+		});
+	nemgmt_peer_t p = 0;
+	REQUIRE(NEMGMT_API_openPeer(nullptr, 0, &p) == NEMGMT_OK);
+	REQUIRE(NEMGMT_API_getPerformance(p, onData<nemgmt_perf_t, &Results::perf>, &r) == NEMGMT_OK);
+	REQUIRE(r.wait(1));
+	std::lock_guard<std::mutex> g(r.m);
+	REQUIRE(r.codes[0] == NEMGMT_OK && r.withData == 1);
+	CHECK(r.perf.has_cpu == 1 && r.perf.has_ram_used == 0 && r.perf.has_ram_total == 0);
+	REQUIRE(r.perf.counter_count == NEMGMT_PERF_MAX_COUNTERS);
+	CHECK(r.perf.counter_id[0] == NEMGMT_PERF_ID_CPU && r.perf.counter_value[0] == 100);
+	CHECK(r.perf.counter_id[1] == 901 && r.perf.counter_value[1] == (1ull << 40) + 1);
+	CHECK(r.perf.counter_id[63] == 963 && r.perf.counter_value[63] == (1ull << 40) + 63);
+}
+
+// A value that cannot be true is neither in its own field nor in the list.
+TEST(api_perf_implausible_dropped) {
+	Results r;
+	ApiSession session(config());
+	REQUIRE(session.rc == NEMGMT_OK);
+	Sim sim;
+	using CCMessaging::MessageRouter;
+	MessageRouter::registerHandler(MSG_PERF_GET_ID,
+		[](std::unique_ptr<CCMessage::IMessage> msg, CCPeer::PeerPtr from) {
+			auto* in = dynamic_cast<CCMessage::IIPBaseMessage*>(msg.get());
+			if (in == nullptr) return;
+			CCMessage::PerfGetReply out;
+			out.setSample(9, 0, 1000);
+			out.add(NEMGMT_PERF_ID_CPU, 10001);
+			out.add(NEMGMT_PERF_ID_RAM_USED, 1111);
+			out.setTID(in->getTID());
+			MessageRouter::send(*from, out);
+		});
+	nemgmt_peer_t p = 0;
+	REQUIRE(NEMGMT_API_openPeer(nullptr, 0, &p) == NEMGMT_OK);
+	REQUIRE(NEMGMT_API_getPerformance(p, onData<nemgmt_perf_t, &Results::perf>, &r) == NEMGMT_OK);
+	REQUIRE(r.wait(1));
+	std::lock_guard<std::mutex> g(r.m);
+	REQUIRE(r.codes[0] == NEMGMT_OK && r.withData == 1);
+	CHECK(r.perf.has_cpu == 0 && r.perf.has_ram_used == 1);
+	REQUIRE(r.perf.counter_count == 1);
+	CHECK(r.perf.counter_id[0] == NEMGMT_PERF_ID_RAM_USED && r.perf.counter_value[0] == 1111);
 }
 
 TEST(api_firmware_e2e) {

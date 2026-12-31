@@ -12,10 +12,17 @@
 #include "../command/GetDeviceInfoCommand.h"
 #include "../command/PerfGetCommand.h"
 #include "../message/FwVersion.h"
+#include "../message/PerfGetReply.h"
 #include "../performancemgmt/PerfCounterIds.h"
 
 namespace CCApi {
 	namespace {
+		static_assert(NEMGMT_PERF_MAX_COUNTERS >= CCMessage::kPerfReplyMaxEntries,
+			"never raise NEMGMT_PERF_MAX_COUNTERS: it is ABI");
+		static_assert(NEMGMT_PERF_ID_CPU == CCPerformance::kPerfCpuUsage
+			&& NEMGMT_PERF_ID_RAM_USED == CCPerformance::kPerfRamUsed
+			&& NEMGMT_PERF_ID_RAM_TOTAL == CCPerformance::kPerfRamTotal, "counter ids");
+
 		using VersionText = std::array<char, NEMGMT_VERSION_TEXT_MAX>;
 
 		// The report of a command that never ran.
@@ -76,6 +83,11 @@ extern "C" int NEMGMT_API_getPerformance(nemgmt_peer_t peer, nemgmt_perf_cb cb, 
 			out.age_ms = sample.ageMs;
 			out.interval_ms = sample.intervalMs;
 			for (const CCMessage::PerfEntry& e : sample.values) {
+				if (out.counter_count < NEMGMT_PERF_MAX_COUNTERS) {
+					out.counter_id[out.counter_count] = e.id;
+					out.counter_value[out.counter_count] = e.value;
+					++out.counter_count;
+				}
 				if (e.id == CCPerformance::kPerfCpuUsage) {
 					out.has_cpu = 1;
 					out.cpu_centi_percent = static_cast<uint32_t>(e.value);   // the command keeps 0..10000

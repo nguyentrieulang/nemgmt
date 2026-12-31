@@ -142,6 +142,14 @@ typedef struct {
 	uint64_t ram_used_kib;
 	int      has_ram_total;
 	uint64_t ram_total_kib;
+	/*
+	 * Every counter that has a usable value, the ones above included; may be 0.
+	 * counter_id[i] has counter_value[i] for i < counter_count. An id keeps its meaning for good
+	 * (NEMGMT_PERF_ID_*); an unknown id is a counter this header cannot name yet.
+	 */
+	size_t   counter_count;       /* 0..NEMGMT_PERF_MAX_COUNTERS */
+	uint16_t counter_id[NEMGMT_PERF_MAX_COUNTERS];
+	uint64_t counter_value[NEMGMT_PERF_MAX_COUNTERS];
 } nemgmt_perf_t;
 
 typedef struct {

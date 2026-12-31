@@ -7,6 +7,16 @@
 #define NEMGMT_VERSION_TEXT_MAX  16   /* "255.255.65535" and the NUL */
 #define NEMGMT_GPIO_MAX_ENTRIES  100
 #define NEMGMT_MAX_PEERS         64
+/* Part of the layout of nemgmt_perf_t: never changes once released. */
+#define NEMGMT_PERF_MAX_COUNTERS 64
+
+/*
+ * Ids of the performance counters this header can name. An id keeps its meaning
+ * for good; a server may send ids that are not listed here.
+ */
+#define NEMGMT_PERF_ID_CPU       1    /* whole machine, 0.01 % */
+#define NEMGMT_PERF_ID_RAM_USED  2    /* KiB */
+#define NEMGMT_PERF_ID_RAM_TOTAL 3    /* KiB */
 
 /*
  * Return value of every API function, and "result" of every callback.
