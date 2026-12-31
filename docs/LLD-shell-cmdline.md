@@ -326,6 +326,8 @@ Close server và Server online? không có callback: API trả kết quả ngay.
 
 ### 4.4 Hiển thị
 
+> **Từ `63efb42` (QĐ-109, Lang 31/12/2026):** menu có hơn 10 dòng được hiện thì `nemgmt_shell_dump` in hai cột, xếp theo cột (nửa đầu bên trái, nửa sau bên phải); từ 10 dòng trở xuống vẫn một cột như reference. Số vẫn là vị trí trong bảng. Menu `cmdline` thành 11 hàng (`01`–`11` trái, `12`–`22` phải), cả khối 14 dòng, vừa terminal 24 dòng. Khối một cột bên dưới là bản trước đó. Ca: `shell_two_columns`, `cmdline_menu_display`. Phát hiện D1 (§7) đóng bằng thay đổi này.
+
 ```text
 
 ********************Main menu********************
