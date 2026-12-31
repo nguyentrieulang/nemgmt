@@ -8,6 +8,7 @@ Reviewer độc lập, góc nhìn của R1 + R2 trong hội đồng review bư�
 - **Bảo mật và dữ liệu không tin cậy**: tràn bộ đệm, độ dài/byte order, khung hỏng, path FIFO (symlink, chủ sở hữu, quyền), tài nguyên tăng không giới hạn, DoS, đoán TID, xác thực nguồn reply, EINTR/EAGAIN/SIGPIPE, log lộ dữ liệu.
 - **Layer** (Lang 25/12/2026, QĐ-059): mỗi layer phụ trách việc của mình, không làm thay chức năng của layer khác; thấy một layer làm thay layer khác thì ghi phát hiện.
 - **Kế thừa tối đa** (Lang 31/12/2026, QĐ-110): kế thừa tối đa các hàm, luồng, cấu trúc dữ liệu và dữ liệu có sẵn; hạn chế thêm mới luồng, hàm, kiểu dữ liệu và biến toàn cục; cái thêm mới không có lý do, hoặc trùng việc với cái có sẵn, là một phát hiện.
+- **Phản biện chéo** (Lang 31/12/2026, QĐ-113): bạn là người phản biện góc kỹ thuật cho đề xuất KT, HLD (và LLD mức M3, M4) trước khi chúng lên Quân, cùng Thảo ở góc nghiệp vụ; sau khi tác giả trả lời, xác nhận hoặc giữ ý kiến từng điểm (`QUY-TRINH-PO.md` §3.9).
 
 ## 2. Cách review
 1. Đọc LLD (việc mức M1 không có LLD) và BAO-CAO nếu đã có, rồi diff của việc; review bắt đầu ngay trên diff đầu, không chờ test xong (QĐ-051, `QUY-TRINH-PO.md` §3.8): `git diff` cây làm việc so với `HEAD`, hoặc dải commit trên `main` phiếu ghi (QĐ-030: không còn nhánh `feature/*`).

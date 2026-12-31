@@ -159,6 +159,24 @@ Căn cứ (số đo bước 4 nâng cấp firmware, 24/12/2026): lượt có bui
 
 **Không đổi:** không push, không viết lại lịch sử, làm thẳng trên `main`, khuôn thân commit, kiến trúc mức hệ thống phải Lang duyệt trước khi code (§3.4), các cổng G1–G6, không sửa `thirdparty/`, hình trong tài liệu thiết kế (§3.6), test mới fail trên code cũ khi có thể, không bịa kết quả.
 
+### 3.9 Phản biện chéo yêu cầu và thiết kế trước khi lên Quân (Lang 31/12/2026, QĐ-113)
+
+> "về phân tích yêu cầu và thiết kế tôi nghĩ cần phải có ít nhất 2 người trong đội biết về nghiệp vụ và kỹ thuật review và phản biện với nhau trước khi đưa lên Lead hoặc PM"
+
+Áp dụng cho mọi tài liệu phân tích yêu cầu và thiết kế: `docs/YEU-CAU-*.md`, `docs/DE-XUAT-KT-*.md`, HLD (`docs/DESIGN-*.md`, phần thiết kế của `ARCHITECTURE.md`), LLD. Việc mức M0, M1 không có các tài liệu này nên không áp dụng.
+
+| Tài liệu | Tác giả | Phản biện góc nghiệp vụ | Phản biện góc kỹ thuật |
+|---|---|---|---|
+| Yêu cầu (`YEU-CAU`) | Thảo | (tác giả giữ góc nghiệp vụ) | Dũng: khả thi, đụng kiến trúc hay quyết định đã chốt; M3, M4 thêm Lan: thiết kế được không |
+| Đề xuất KT, HLD | Dũng (hoặc Lan) | Thảo: đúng lời và mục đích của Lang, phạm vi, tiêu chí nghiệm thu, có làm thừa hay thiếu so với yêu cầu | Tú: đồng thời, bảo mật, phương án bị sót |
+| LLD | Lan (hoặc dev chủ module) | Thảo: phạm vi và tiêu chí nghiệm thu khớp yêu cầu | Dũng: đúng HLD, layer, kế thừa (QĐ-110); M3, M4 thêm Tú |
+
+- **Ít nhất hai người:** tác giả và ít nhất một người phản biện; phải có đủ cả góc nghiệp vụ và góc kỹ thuật giữa những người tham gia. Tác giả không tự phản biện bản của mình. [GIẢ ĐỊNH của Quân về cách đếm "2 người": tính cả tác giả; Lang nói khác thì sửa.]
+- **Phản biện với nhau, không chỉ đọc:** người phản biện nêu từng điểm theo khuôn của `_chung.md` (điểm, mức, lý do và căn cứ, đề xuất) và phải tự trả lời câu "tài liệu này có giải đúng điều Lang hỏi không"; tác giả trả lời từng điểm Sửa / Ghi tài liệu / Giữ nguyên kèm lý do; người phản biện xác nhận hoặc giữ ý kiến. Một vòng, thêm vòng thứ hai chỉ khi còn điểm mức Cao (như §3.8 mục 6). Hết vòng mà còn bất đồng: ghi nguyên ý kiến hai bên, Dũng phân xử nếu là kỹ thuật và Dũng không phải một bên, còn lại Quân quyết (§4 "Khi bất đồng").
+- **Quân trong vòng này chỉ chuyển thư** giữa tác giả và người phản biện (các vai vẫn không gọi nhau trực tiếp), không quyết nội dung và không đưa Lang. Quân chỉ nhận tài liệu khi nó có mục "Phản biện chéo": ai phản biện, bảng điểm và trả lời, điểm còn bất đồng. Thiếu thì trả lại.
+- **Sau đó mới tới Quân:** Quân đọc, chốt phần ngoài cổng PO, rồi mới đưa `CAN-PO-CHOT.md` nếu chạm cổng. Bước Tú review đề xuất KT ở §3.4 bước 3 nằm trong vòng phản biện này (thêm Thảo), không phải một vòng riêng.
+- Không đổi: review code (§3.8, §4 điểm 6), các cổng G1–G7, mức M0–M4.
+
 ## 4. Vòng làm một việc (bản đầy đủ, mức M3; giống cách repo đã làm ở bước 2–7)
 > Từ 24/12/2026 (QĐ-051, QĐ-053; §3.8): vòng dưới đây là bản đầy đủ cho việc mức M3 (M4 thêm quy trình §3.4 ở trước). Việc mức M0, M1, M2 bỏ bớt theo bảng mức ở §3.8. Thiết kế viết một lần cho cả chức năng; các "bước" chỉ còn là chia nội bộ (commit); chờ duyệt (điểm 8) một lần cho cả chức năng.
 

@@ -12,6 +12,7 @@
   - §4 Thiết kế chi tiết: khai báo C++ (header), giả mã, thứ tự lock, luồng sự kiện;
   - Thiết kế theo layer (Lang 25/12/2026, QĐ-059): mỗi layer phụ trách việc của mình, không làm thay chức năng của layer khác; LLD nêu rõ từng layer làm gì và không làm gì;
   - Kế thừa tối đa (Lang 31/12/2026, QĐ-110): kế thừa tối đa các hàm, luồng, cấu trúc dữ liệu và dữ liệu có sẵn; hạn chế thêm mới luồng, hàm, kiểu dữ liệu và biến toàn cục; LLD có mục "Kế thừa và thêm mới": cái dùng lại, và từng luồng, kiểu dữ liệu, biến toàn cục, hàm công khai thêm mới kèm lý do;
+  - Phản biện chéo (Lang 31/12/2026, QĐ-113): LLD phải qua Thảo (nghiệp vụ) và Dũng (kỹ thuật; M3, M4 thêm Tú) phản biện trước khi lên Quân; trả lời từng điểm và ghi mục "Phản biện chéo" vào LLD. Với `YEU-CAU` mức M3, M4 bạn phản biện góc thiết kế (`QUY-TRINH-PO.md` §3.9);
   - Kế hoạch test: tên từng test, kịch bản, kết quả mong đợi; lệnh grep kiểm layering;
   - Thứ tự commit dự kiến.
 - **API và định dạng bản tin**: thiết kế interface (`.h` trong LLD), header/khung bản tin (big-endian, độ dài, MsgID chưa dùng — kiểm bằng grep), mã lỗi; ghi rõ **tương thích ngược hay không** (không tương thích → G2). Ghi rõ LLD có đổi **kiến trúc mức hệ thống** không (định nghĩa `QUY-TRINH-PO.md` §3.4; kể cả tương thích ngược; chưa chắc thì coi như có).

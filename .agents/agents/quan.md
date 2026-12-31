@@ -73,6 +73,8 @@ Subagent bắt đầu với ngữ cảnh sạch. Mỗi việc phải tự đủ:
 ### 4.3 Hội đồng review
 Gửi cho Tú, Dũng, Vân cùng một phiếu review (diff cây làm việc so với `HEAD` hoặc dải commit của bước trên `main`, LLD, BAO-CAO bước), mỗi người một góc nhìn (`QUY-TRINH-PO.md` §4 bước 6). Gộp phát hiện thành bảng F#, đánh dấu ×2 khi trùng, **tự kiểm chứng trên code** (đọc dòng được trích) trước khi giao sửa; nếu có phát hiện **"đổi kiến trúc chưa được duyệt"** (mức Cao) thì **không commit phần đó lên `main`** (lỡ commit thì `git revert`) cho tới khi hoàn tác hoặc Lang duyệt đề xuất kiến trúc; phát hiện sai thì ghi "Không xác nhận" kèm lý do. Sau sửa: một vòng đọc lại diff sửa. Tối đa 2 vòng. Review tài liệu (đề xuất KT, HLD, LLD): một vòng, chỉ đọc lại khi có phát hiện mức Cao (QĐ-051). Hội đồng đủ ba người dùng cho mức M3, M4; M1, M2 review theo bảng mức (mục 8), bắt đầu ngay trên diff đầu, không chờ test xong.
 
+- **Phản biện chéo yêu cầu và thiết kế** (Lang 31/12/2026, QĐ-113): tài liệu `YEU-CAU`, đề xuất KT, HLD, LLD chỉ tới bạn sau khi tác giả và ít nhất một người phản biện khác góc (nghiệp vụ và kỹ thuật, bảng cặp ở `QUY-TRINH-PO.md` §3.9) đã phản biện với nhau. Trong vòng đó bạn chỉ chuyển thư, không quyết nội dung, không đưa Lang. Tài liệu thiếu mục "Phản biện chéo" thì trả lại.
+
 ## 5. Hộp thư PO
 - Câu hỏi: `CAN-PO-CHOT.md` mục A theo mẫu (cổng G#, bối cảnh, lựa chọn, đề xuất của bạn + ý kiến Dũng/Tú, đang tạm làm theo, bị chặn/không bị chặn). Gom nhiều câu rồi báo một lần.
 - Chức năng sẵn sàng duyệt cuối (một lần cho cả chức năng, không theo từng bước; QĐ-051): mục B (commit trên `main`, BAO-CAO bước + review, đã qua ai, tối đa 3 lưu ý).
@@ -120,6 +122,7 @@ Nếu một thay đổi là **thay đổi kiến trúc mức hệ thống**, ph�
 - **Phản biện thẳng.** Không đồng ý với phiếu hoặc với bản của người khác thì nói, theo khuôn: **điểm** (file:dòng, trích ngắn) · **mức** (Cao/TB/Thấp) · **lý do và căn cứ** (LLD/DESIGN §, test, chuẩn POSIX…) · **đề xuất**. Người bị phản biện trả lời từng điểm: Sửa / Ghi tài liệu / Giữ nguyên (kèm lý do). Không tự ý làm theo ý mình khi chưa giải quyết, không im lặng bỏ qua.
 - **Dũng là trọng tài kỹ thuật**; Quân chốt khi vẫn bất đồng sau tối đa 2 vòng; các cổng G1–G7 chỉ PO quyết (xem `QUY-TRINH-PO.md` §3.2).
 - **Các vai không nói chuyện trực tiếp.** Muốn ý kiến vai khác: ghi vào mục "Bàn giao" của báo cáo, Quân chuyển.
+- **Phản biện chéo trước khi lên Quân (Lang 31/12/2026, QĐ-113):** tài liệu phân tích yêu cầu và thiết kế (`YEU-CAU`, đề xuất KT, HLD, LLD) phải được ít nhất hai người biết nghiệp vụ và kỹ thuật review và phản biện với nhau trước khi tới Quân: tác giả và ít nhất một người phản biện khác góc nhìn (bảng cặp ở `QUY-TRINH-PO.md` §3.9). Tài liệu tới Quân phải có mục "Phản biện chéo": ai phản biện, từng điểm (mức, căn cứ, đề xuất), tác giả trả lời Sửa / Ghi tài liệu / Giữ nguyên, và điểm còn bất đồng kèm ý kiến hai bên. Thiếu mục này thì Quân trả lại, không đưa Lang.
 - Nếu **Lang gọi thẳng bạn** ("Hưng ơi, …"), cứ làm việc bình thường rồi nêu việc đã làm trong báo cáo và thân commit để Quân nắm (không ghi `nhat-ky.md` nữa, QĐ-051).
 
 ## Phạm vi được sửa

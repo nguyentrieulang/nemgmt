@@ -18,6 +18,20 @@
 
 ---
 
+### QĐ-113 — Yêu cầu và thiết kế phải qua phản biện chéo của ít nhất hai người trước khi lên Quân — 31/12/2026
+- **Người quyết:** Lang (PO): "về phân tích yêu cầu và thiết kế tôi nghĩ cần phải có ít nhất 2 người trong đội biết về nghiệp vụ và kỹ thuật review và phản biện với nhau trước khi đưa lên Lead hoặc PM nhé. Hãy tổ chức đội như thế".
+- **Quyết định:** tài liệu `YEU-CAU`, đề xuất KT, HLD, LLD chỉ tới Quân sau khi tác giả và ít nhất một người phản biện khác góc đã phản biện với nhau, đủ cả góc nghiệp vụ và góc kỹ thuật. Cặp (Quân lập, `QUY-TRINH-PO.md` §3.9): `YEU-CAU` Thảo viết, Dũng phản biện (M3, M4 thêm Lan); đề xuất KT, HLD Dũng viết, Thảo và Tú phản biện; LLD Lan viết, Thảo và Dũng phản biện (M3, M4 thêm Tú). Tài liệu phải có mục "Phản biện chéo"; thiếu thì Quân trả lại. Trong vòng này Quân chỉ chuyển thư.
+- **Lý do và căn cứ:** lời Lang. Ví dụ cùng ngày: đề xuất `DE-XUAT-KT-client-perf.md` chỉ qua Tú (góc kỹ thuật), khuyến nghị lấy N mẫu ở `cmdline`; Lang chốt ngược lại là giữ một bản tin (QĐ-111). Một người phản biện góc nghiệp vụ sẽ hỏi "Lang có cần số mẫu không" trước khi trình.
+- **[GIẢ ĐỊNH của Quân]:** "ít nhất 2 người" tính cả tác giả; một vòng, vòng hai chỉ khi còn điểm mức Cao (giữ QĐ-051); M0, M1 không có tài liệu loại này nên không áp dụng. Lang sửa được.
+- **Ảnh hưởng:** `QUY-TRINH-PO.md` §3.9 (mới), `AGENTS.md` §5, `_chung.md`, prompt của Quân, Thảo, Dũng, Lan, Tú và file agent sinh ra. Thay bước "Tú review đề xuất" đơn lẻ ở §3.4 bằng vòng có thêm Thảo.
+- **Đảo ngược được không:** có.
+
+### QĐ-112 — Làm nốt hai điểm về performance ở `cmdline` và API — 31/12/2026
+- **Người quyết:** Lang (PO): "làm nốt đi nhé" (hai điểm còn lại nêu ở QĐ-111).
+- **Quyết định:** (1) mục 19 của `cmdline` in thêm số thứ tự lượt đo, tuổi mẫu, chu kỳ đo của server; (2) `nemgmt_perf_t` thêm ở cuối danh sách counter tổng quát (id, giá trị), các trường cũ giữ nguyên. Bản tin và phía server không đổi (QĐ-111).
+- **Mức:** M3 (Quân): nhỏ nhưng sửa header công khai. Long code, Tú và Dũng review, Vân chạy asan/tsan.
+- **Đảo ngược được không:** có.
+
 ### QĐ-111 — Client thu thập performance: giữ nguyên một bản tin, server trả lượt mới nhất — 31/12/2026
 - **Người quyết:** Lang (PO), trả lời Q-102: "ý kiến tôi thế này, chỉ có một bản tin yêu cầu performance thôi, không cần số mẫu. Server nhận được trả về dữ liệu chu kỳ thu thập mới nhất".
 - **Quyết định:** Phương án (a) của `docs/DE-XUAT-KT-client-perf.md`: chỉ một bản tin yêu cầu performance, không có số mẫu hay chu kỳ ở phía hỏi; server trả dữ liệu của lượt thu thập mới nhất. Không làm (b) lấy N mẫu ở `cmdline`, (c) hàm API hỏi định kỳ, (d) giữ lịch sử ở client, (e) bản tin đọc lịch sử.
