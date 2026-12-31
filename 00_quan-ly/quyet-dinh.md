@@ -18,6 +18,13 @@
 
 ---
 
+### QĐ-114 — Q-006: kênh xuống FPGA chở dạng phần cứng `TAG + VALUE + 0D 0A` — 31/12/2026
+- **Người quyết:** Lang (PO): "Q-006 chỉ là binary thôi". Quân hỏi lại vì câu này khớp được nhiều phương án (bản tin nhị phân 14 byte; khối byte thô; dạng phần cứng); Lang chọn "Dạng phần cứng TAG + VALUE + 0D 0A".
+- **Quyết định:** phương án (B) của Q-006 điểm (1): trên kênh server xuống FPGA, server đóng format phần cứng `TAG + VALUE + 0D 0A`, đặt trong khung GFP. Bản tin 14 byte với trường rời chỉ dùng giữa client và server (QĐ-034 của `ccplatform`).
+- **Hệ quả:** TID không tới FPGA; `TidTable` và luật "reply đúng kênh" nằm ở server. Bước 3a, 3b của bản tin thiết bị phải có đề xuất sửa `docs/DE-XUAT-KT-ban-tin-thiet-bi.md` (G2 a, qua phản biện chéo QĐ-113) trước khi viết LLD.
+- **Còn mở:** hạn chờ lệnh thiết bị phía FPGA (1 s / 5 s / 15 s), mục C của hộp thư. Các điểm (2)–(5) của Q-006 là giả định của code bước 2 đã có, Lang chưa nói khác.
+- **Đảo ngược được không:** có, trước khi bước 3a được code.
+
 ### QĐ-113 — Yêu cầu và thiết kế phải qua phản biện chéo của ít nhất hai người trước khi lên Quân — 31/12/2026
 - **Người quyết:** Lang (PO): "về phân tích yêu cầu và thiết kế tôi nghĩ cần phải có ít nhất 2 người trong đội biết về nghiệp vụ và kỹ thuật review và phản biện với nhau trước khi đưa lên Lead hoặc PM nhé. Hãy tổ chức đội như thế".
 - **Quyết định:** tài liệu `YEU-CAU`, đề xuất KT, HLD, LLD chỉ tới Quân sau khi tác giả và ít nhất một người phản biện khác góc đã phản biện với nhau, đủ cả góc nghiệp vụ và góc kỹ thuật. Cặp (Quân lập, `QUY-TRINH-PO.md` §3.9): `YEU-CAU` Thảo viết, Dũng phản biện (M3, M4 thêm Lan); đề xuất KT, HLD Dũng viết, Thảo và Tú phản biện; LLD Lan viết, Thảo và Dũng phản biện (M3, M4 thêm Tú). Tài liệu phải có mục "Phản biện chéo"; thiếu thì Quân trả lại. Trong vòng này Quân chỉ chuyển thư.

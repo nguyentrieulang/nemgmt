@@ -3,17 +3,14 @@
 > Chỉ Quân sửa file này (trừ ô "Quyết định của Lang" và cột "Duyệt?" do Lang điền). Quy trình: `00_quan-ly/QUY-TRINH-PO.md`. Gõ `/po-chot` để Quân tóm tắt và xử lý câu trả lời.
 
 **Cập nhật:** 30/12/2026 — dự án tách từ `ccplatform` (QĐ-101); hộp thư bắt đầu lại, câu hỏi đánh số từ Q-101.
-**Tóm tắt (31/12/2026):** 1 câu hỏi mang sang (Q-006 của `ccplatform`, chờ thông tin FPGA) · 0 chức năng chờ duyệt · 4 việc Lang tự làm (mục C).
+**Tóm tắt (31/12/2026):** 0 câu hỏi mở · 0 chức năng chờ duyệt · 4 việc Lang tự làm (mục C).
 
 ---
 
 ## A. Câu hỏi chờ Lang chốt
 *(Chỉ các điểm thuộc cổng G1–G7. Việc không bị chặn vẫn chạy tiếp.)*
 
-### Q-006 (mang sang từ `ccplatform`) — Kênh xuống FPGA chở gì (G2 a)
-- Điểm (1) chặn LLD bước 3a của chức năng bản tin thiết bị. Lang 28/12/2026: chưa có thông tin phía FPGA.
-- Nội dung đầy đủ của câu hỏi: `00_quan-ly/CAN-PO-CHOT.md` của repo `ccplatform`.
-- **Quyết định của Lang:**
+*(không có câu hỏi mở)*
 
 ---
 
@@ -33,6 +30,10 @@
 ---
 
 ## D. Đã chốt (mới nhất ở trên)
+
+### Q-006 (mang sang) — Kênh xuống FPGA chở gì (G2 a): **(B) dạng phần cứng `TAG + VALUE + 0D 0A`**, 31/12/2026 → QĐ-114
+- Lang: "Q-006 chỉ là binary thôi"; Quân hỏi lại ba dạng, Lang chọn "Dạng phần cứng TAG + VALUE + 0D 0A".
+- Hệ quả: server đóng format phần cứng, đặt trong khung GFP; TID không tới FPGA. Bước 3a, 3b cần đề xuất sửa `docs/DE-XUAT-KT-ban-tin-thiet-bi.md` trước khi viết LLD.
 
 ### Q-102 — Client thu thập performance: **giữ nguyên (phương án a)**, 31/12/2026 → QĐ-111
 - Lang: "ý kiến tôi thế này, chỉ có một bản tin yêu cầu performance thôi, không cần số mẫu. Server nhận được trả về dữ liệu chu kỳ thu thập mới nhất".

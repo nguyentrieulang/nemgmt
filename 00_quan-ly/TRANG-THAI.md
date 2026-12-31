@@ -8,10 +8,10 @@
 ## Đang chạy
 | # | Việc | Người | Trạng thái |
 |---|---|---|---|
-| | (không có việc đang chạy) | | Client thu thập performance: Lang chốt giữ nguyên một bản tin, server trả lượt mới nhất (QĐ-111), không code thêm. Rule kế thừa tối đa: QĐ-110. Việc gần nhất: `platform/shell` và `cmdline` một menu (`9930f6f..879f278`), **Lang duyệt cuối 31/12/2026 (QĐ-108)**, sau đó menu hai cột theo yêu cầu của Lang (`63efb42`, QĐ-109, M1); trước đó API và `cmdline` (QĐ-105). Chưa kiểm: Ctrl-C trên terminal thật, bitbake với recipe mới, hai board thật |
+| | (không có việc đang chạy) | | Performance: API trả danh sách counter, `cmdline` mục 19 in seq, tuổi, chu kỳ (`fbc2768`, QĐ-112, M3, Tú và Dũng review đạt); phản biện chéo yêu cầu và thiết kế (QĐ-113). Client thu thập performance: Lang chốt giữ nguyên một bản tin, server trả lượt mới nhất (QĐ-111), không code thêm. Rule kế thừa tối đa: QĐ-110. Việc gần nhất: `platform/shell` và `cmdline` một menu (`9930f6f..879f278`), **Lang duyệt cuối 31/12/2026 (QĐ-108)**, sau đó menu hai cột theo yêu cầu của Lang (`63efb42`, QĐ-109, M1); trước đó API và `cmdline` (QĐ-105). Chưa kiểm: Ctrl-C trên terminal thật, bitbake với recipe mới, hai board thật |
 
 ## Cần Lang
-- **Q-006** (G2 a, mang sang): kênh xuống FPGA chở gì; chặn LLD bước 3a của bản tin thiết bị.
+- Q-006 đã chốt (QĐ-114): kênh xuống FPGA chở dạng phần cứng `TAG + VALUE + 0D 0A` do server đóng. Việc tiếp: đề xuất sửa cho bước 3a, 3b của bản tin thiết bị (chưa giao, chờ Lang bảo làm).
 - `petalinux-build -c nemgmt` với recipe mới (gói `nemgmt-cmdline`), chạy thử trên hai board, hạn chờ lệnh thiết bị phía FPGA (1 s / 5 s / 15 s): mục C.
 - Thêm remote và push: Lang tự làm.
 
