@@ -53,6 +53,7 @@ typedef struct {
 void nemgmt_shell_set_config(const nemgmt_shell_config_t* config);
 
 // Prints the title, the rows of the table (numbered by position) and the prompt text.
+// More than 10 shown rows are printed in two columns, filled column by column.
 void nemgmt_shell_dump(const char* start_space, const char* title, const char* prompt_msg,
 	const nemgmt_shell_t* shells, int number_command);
 // Reads a choice and runs it. parent: the prompt of this table, not NULL.

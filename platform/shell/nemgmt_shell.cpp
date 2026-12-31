@@ -5,6 +5,7 @@
 #include <limits.h>
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 
 namespace {
 	nemgmt_shell_config_t gConfig = {NULL, NULL, NULL};
@@ -40,6 +41,16 @@ namespace {
 		while (isspace(static_cast<unsigned char>(*end))) ++end;
 		return *end == '\0' ? static_cast<int>(value) : 0;
 	}
+
+	// A menu with more rows than this is printed in two columns, to fit a terminal of 24 lines.
+	const int kOneColumnRows = 10;
+	const int kColumnGap = 4;
+
+	// The first shown row at or after i; number_command when there is none.
+	int shownFrom(const nemgmt_shell_t* shells, int number_command, int i) {
+		while (i < number_command && shells[i].msg_id == 0) ++i;
+		return i;
+	}
 }
 
 void nemgmt_shell_set_config(const nemgmt_shell_config_t* config) {
@@ -50,8 +61,33 @@ void nemgmt_shell_set_config(const nemgmt_shell_config_t* config) {
 void nemgmt_shell_dump(const char* start_space, const char* title, const char* prompt_msg,
 		const nemgmt_shell_t* shells, int number_command) {
 	printf("\n********************%s********************\n", title);
+	int shown = 0;
 	for (int i = 0; i < number_command; ++i)
-		if (shells[i].msg_id != 0) printf("%s%02d. %s\n", start_space, i + 1, shells[i].description);
+		if (shells[i].msg_id != 0) ++shown;
+	// Rows of the left column: every shown row, or the first half of them.
+	const int rows = shown > kOneColumnRows ? (shown + 1) / 2 : shown;
+
+	// right: the first row after the left column. width: the longest text of the left column.
+	int right = shownFrom(shells, number_command, 0);
+	size_t width = 0;
+	for (int k = 0; k < rows; ++k) {
+		const size_t length = strlen(shells[right].description);
+		if (length > width) width = length;
+		right = shownFrom(shells, number_command, right + 1);
+	}
+
+	int left = shownFrom(shells, number_command, 0);
+	for (int k = 0; k < rows; ++k) {
+		printf("%s%02d. ", start_space, left + 1);
+		if (right < number_command) {
+			printf("%-*s%02d. %s\n", static_cast<int>(width) + kColumnGap, shells[left].description,
+				right + 1, shells[right].description);
+			right = shownFrom(shells, number_command, right + 1);
+		} else {
+			printf("%s\n", shells[left].description);
+		}
+		left = shownFrom(shells, number_command, left + 1);
+	}
 	printf("\n%s", prompt_msg);
 	fflush(stdout);   // the prompt has no end of line
 }

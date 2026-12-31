@@ -361,22 +361,24 @@ check "nothing was dropped" hasNot "$D/server.out" "source not allowed"
 check "no sanitizer report" clean "$D/c.out" "$D/server.out"
 end
 
-# The menu, row by row
+# The menu: two columns, filled column by column, within 80 columns and a 24 line terminal
 begin cmdline_menu_display
 runCmd "$D/c.out" "22\n"
 check "exit code 0" exitedWith 0
 check "version" grep -q '^\[cmdline\] version .' "$D/c.out"
 check "title" grep -qxF '********************Main menu********************' "$D/c.out"
-n=0
-for row in 'Open server' 'Close server' 'Server online?' 'Device info' 'GPIO set' 'GPIO save' 'GPIO read' \
-		'GPIO clear' 'GPIO reload' 'GPIO manual test' 'GPIO manual mask' 'GPIO set cmd' 'Read flash id' \
-		'Read RDAC' 'Read MAX2871' 'Set DAC freq' 'Set DAC61416' 'Set ADL4355' 'Performance (CPU, RAM)' \
-		'Firmware update' 'Reset device' 'Quit'; do
-	n=$((n + 1))
-	line=$(printf '   %02d. %s' $n "$row")
+rows=('Open server' 'Close server' 'Server online?' 'Device info' 'GPIO set' 'GPIO save' 'GPIO read'
+	'GPIO clear' 'GPIO reload' 'GPIO manual test' 'GPIO manual mask' 'GPIO set cmd' 'Read flash id'
+	'Read RDAC' 'Read MAX2871' 'Set DAC freq' 'Set DAC61416' 'Set ADL4355' 'Performance (CPU, RAM)'
+	'Firmware update' 'Reset device' 'Quit')
+for ((n = 0; n < 11; n++)); do          # 01 beside 12 ... 11 beside 22
+	line=$(printf '   %02d. %-20s%02d. %s' $((n + 1)) "${rows[n]}" $((n + 12)) "${rows[n + 11]}")
 	check "row '$line'" grep -qxF -- "$line" "$D/c.out"
 done
-check "no row 23" hasNot "$D/c.out" "   23. "
+awk '/^\*+Main menu\*+$/ { on = 1 } on { print } on && /^Input: / { exit }' "$D/c.out" > "$D/menu.txt"
+check "22 entries" [ "$(grep -oE '[0-9][0-9]\. ' "$D/menu.txt" | wc -l)" = 22 ]
+check "no line over 80 characters" [ "$(awk 'length($0) > 80' "$D/menu.txt" | wc -l)" = 0 ]
+check "the menu is at most 16 lines" [ "$(wc -l < "$D/menu.txt")" -le 16 ]
 check "the prompt" has "$D/c.out" "Input: "
 check "no sanitizer report" clean "$D/c.out"
 end

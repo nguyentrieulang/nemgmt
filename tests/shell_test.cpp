@@ -299,3 +299,28 @@ TEST(shell_hole_row_keeps_numbers) {
 	CHECK(in.invalid == 1);
 	CHECK((in.tids == std::vector<uint32_t>{2}));
 }
+
+// More than 10 shown rows: two columns, filled column by column. A hole keeps its number.
+TEST(shell_two_columns) {
+	const nemgmt_shell_t table[] = {{1, "a", stay}, {2, "bb", stay}, {3, "cccccc", stay}, {4, "d", stay},
+		{5, "e", stay}, {0, "Hidden", stay}, {7, "g", stay}, {8, "h", stay}, {9, "i", stay}, {10, "j", stay},
+		{11, "k", stay}, {12, "Quit", NULL}, {0, NULL, NULL}};
+	StdoutCapture out;
+	nemgmt_shell_dump(" ", "T", "> ", table, 13);                  // 11 shown rows
+	const std::string two = out.stop();
+	CHECK(two == "\n********************T********************\n"
+		" 01. a         08. h\n"
+		" 02. bb        09. i\n"
+		" 03. cccccc    10. j\n"
+		" 04. d         11. k\n"
+		" 05. e         12. Quit\n"
+		" 07. g\n"
+		"\n> ");
+
+	StdoutCapture again;
+	nemgmt_shell_dump("", "T", "> ", table, 11);                   // 10 shown rows: one column
+	const std::string one = again.stop();
+	CHECK(one == "\n********************T********************\n"
+		"01. a\n02. bb\n03. cccccc\n04. d\n05. e\n07. g\n08. h\n09. i\n10. j\n11. k\n"
+		"\n> ");
+}
