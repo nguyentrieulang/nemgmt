@@ -18,6 +18,15 @@
 
 ---
 
+### QĐ-106 — Viết lại `cmdline` theo `reference/cmdline`, bộ khung menu `shell` đặt trong `platform/shell/` — 31/12/2026
+- **Người quyết:** Lang (PO): "tôi muốn bạn code đúng cmdline trong reference", "tôi muốn bạn đặt shell trong thư mục platform để code như cmdline trong reference để cho ngắn gọn và kế thừa". Lang đưa thêm `reference/shell/` (lúc làm QĐ-102 chưa có).
+- **Quyết định:** (1) thêm module `platform/shell/` (bộ khung menu theo `reference/shell`: bảng lệnh, prompt, vòng lặp theo con trỏ prompt), gom vào `libnemgmt.a` (G2 a: Lang chốt trực tiếp, không qua đề xuất KT riêng); (2) `cmdline/` viết lại theo cấu trúc và hiển thị của `reference/cmdline`: `main` lặp theo prompt, menu chính, mỗi menu con một file với bảng lệnh và handler, tiêu đề `****`, số `01.`, dấu nhắc `Input: `, mục cuối `Back`/`Quit`; (3) giữ phần đọc an toàn hiện có (Ctrl-C, hết đầu vào, dòng quá dài, thoát sạch), không chép `fgets` chặn; (4) tên theo tiền tố `nemgmt_`, không giữ `sdk_`.
+- **Thay:** câu "chỉ lấy ý tưởng cấu trúc, không chép code hay tên" ở `docs/DE-XUAT-KT-api-cmdline.md` §1 (phần về `cmdline`) và phần menu tự viết của `cmdline/` đã duyệt ở QĐ-105. API `platform/api` và header `include/nemgmt_*.h` không đổi.
+- **Đã cân nhắc:** shell trong `cmdline/` (khuyến nghị của Quân: giữ `cmdline` chỉ phụ thuộc API công khai); giống hẳn kể cả `fgets`; giữ tên `sdk_`.
+- **Ảnh hưởng:** `platform/shell/` mới, `platform/Makefile`, `cmdline/` viết lại, `tests/cmdline_run.sh`, ca test mới cho shell, `docs/ARCHITECTURE.md` §4.12 và `docs/LLD-api-cmdline.md`. Mức: M4 (Lang đã chốt điểm kiến trúc), phần code làm như M3.
+- **Reference còn thiếu (không chặn):** `sdk_platform.h` (sáu file của `reference/` include), `platform.inc` và `Makefile.inc` của SDK mẫu, các thư mục `command/ session/ codec/ json/ log/ utils/ jni/` mà `reference/api` include.
+- **Đảo ngược được không:** có; `git revert` các commit của việc này.
+
 ### QĐ-105 — Duyệt cuối (G7) chức năng API thư viện và `cmdline` — 31/12/2026
 - **Người quyết:** Lang (PO): "duyệt chức năng API và cmdline".
 - **Quyết định:** chức năng API thư viện `platform/api`, header công khai `include/nemgmt_*.h`, app `cmdline/`, mục `[network]` và lọc IP nguồn, gói `nemgmt-cmdline` trong `nemgmt.bb` (QĐ-102) là xong. Commit `53bf953..ce817c9` trên `main`.

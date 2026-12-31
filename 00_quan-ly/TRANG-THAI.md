@@ -8,7 +8,7 @@
 ## Đang chạy
 | # | Việc | Người | Trạng thái |
 |---|---|---|---|
-| | (không có việc đang chạy) | | Việc gần nhất: API thư viện, header công khai, app `cmdline` (`53bf953..ce817c9`), **Lang duyệt cuối 31/12/2026 (QĐ-105)**. Chưa kiểm: bitbake với recipe mới, hai board thật |
+| 1 | Viết lại `cmdline` theo `reference/cmdline`, thêm `platform/shell/` (yêu cầu của Lang 31/12/2026, QĐ-106; M4 đã chốt, code ở mức M3) | Dũng, Long, Vân, Tú | Đang thiết kế. Việc trước: API và `cmdline` (`53bf953..ce817c9`), Lang duyệt cuối 31/12/2026 (QĐ-105); chưa kiểm bitbake với recipe mới, hai board thật |
 
 ## Cần Lang
 - **Q-006** (G2 a, mang sang): kênh xuống FPGA chở gì; chặn LLD bước 3a của bản tin thiết bị.
