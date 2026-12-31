@@ -9,7 +9,7 @@
 > Cập nhật 2026-12-28 (QĐ-071, Lang duyệt `KT-20261226-01`): nâng cấp firmware version 2, thay version 1 đã gỡ (`a3c0382`). Viết lại §4.9; sửa §2, §3, §4.5, §4.7, §4.11, §5, §6, §8 cho khớp code tại `98be8dc`.
 > Cập nhật 2026-12-30: phần tích hợp MQTT/oneM2M/REST (các thư mục `mqtt*`, `rest*` của `platform/`, app `cmdline` và `mqttclient`, các thư viện ngoài đi kèm) đã bỏ khỏi dự án này. Sửa §1, §2, §3, §4.5, §5, §6, §7 cho khớp cây nguồn; số mục và số lỗi giữ nguyên.
 > Cập nhật 2026-12-30 (QĐ-102, Lang duyệt `KT-20261230-01`): API công khai `platform/api`, header trong `include/`, app `cmdline`, cấu hình mạng `[network]`. Tài liệu mô tả **code đang có trên `main`** (tới `6883e8b`). Chưa kiểm: `bitbake` với recipe mới và chạy trên hai board thật (§4.12). Thêm §4.12; sửa §2, §3, §4.5, §4.7, §4.9, §4.11, §6. Cùng lần này sửa hai chỗ sai có sẵn ở §6 (request mẫu của `client`, firmware trong `server.ini` mẫu).
-> Cập nhật 2026-12-31 (QĐ-106): module mới `platform/shell` (bộ khung menu), `cmdline` viết lại trên đó. Sửa §2, §3, §4.12, §6. ⚠️ Phần này mô tả thiết kế đã duyệt (`docs/LLD-shell-cmdline.md`), **code chưa có trên `main`** tại `175cf2c`.
+> Cập nhật 2026-12-31 (QĐ-106, QĐ-107): module mới `platform/shell` (bộ khung menu), `cmdline` viết lại trên đó với một menu cho mọi lệnh. Sửa §2, §3, §4.12, §6 cho khớp code tại `d42aac5`. Chi tiết: `docs/LLD-shell-cmdline.md`.
 
 ## 1. Mục tiêu
 
@@ -938,15 +938,15 @@ sequenceDiagram
 
 ### 4.12 API công khai, `cmdline` và cấu hình mạng
 
-> Mô tả code trên `main` tại `6883e8b` (QĐ-102). ⚠️ Chưa kiểm: `bitbake`/`petalinux-build` với recipe mới, và chạy trên hai board thật (Lang làm).
-> Chi tiết: `docs/DE-XUAT-KT-api-cmdline.md`, `docs/LLD-api-cmdline.md`; riêng `platform/shell` và menu của `cmdline`: `docs/LLD-shell-cmdline.md` (⚠️ chưa code, QĐ-106).
+> Mô tả code trên `main` tại `6883e8b` (QĐ-102); riêng `platform/shell` và menu của `cmdline` tại `d42aac5` (QĐ-106, QĐ-107). ⚠️ Chưa kiểm: `bitbake`/`petalinux-build` với recipe mới, và chạy trên hai board thật (Lang làm).
+> Chi tiết: `docs/DE-XUAT-KT-api-cmdline.md`, `docs/LLD-api-cmdline.md`; riêng `platform/shell` và menu của `cmdline`: `docs/LLD-shell-cmdline.md`.
 
 `platform/api` cho app ngoài gọi các lệnh phía client qua API C (`NEMGMT_API_*`), không cần biết worker, command hay bản tin. App chỉ cần ba header trong `include/` và `libnemgmt.a`.
 
 | Layer | Làm | Không làm |
 |---|---|---|
-| `cmdline` | bảng lệnh và handler của từng menu, đọc đầu vào an toàn (Ctrl-C, hết đầu vào), chờ và in kết quả, mã thoát | không include module nào của `platform/` ngoài `shell`, không giữ luật của lệnh |
-| `platform/shell` | in menu, chọn dòng, gọi handler, chuyển menu; đọc dòng qua hàm app đăng ký | không gọi API, không xử lý signal, không quyết mã thoát; chỉ dùng trên một thread |
+| `cmdline` | một menu duy nhất (21 lệnh và Quit), handler của từng lệnh, đọc đầu vào an toàn (Ctrl-C, hết đầu vào), chờ và in kết quả, mã thoát | không include module nào của `platform/` ngoài `shell`, không giữ luật của lệnh |
+| `platform/shell` | in menu, chọn dòng, gọi handler, chuyển menu (có hỗ trợ menu con, `cmdline` không dùng); đọc dòng qua hàm app đăng ký | không gọi API, không xử lý signal, không quyết mã thoát; chỉ dùng trên một thread |
 | `platform/api` | khởi động và dừng đúng thứ tự, đổi tay nắm sang `PeerPtr`, tạo command, đổi kết quả sang struct C, chặn exception | không gửi gói, không đặt timer, không quyết online, không áp luật firmware |
 | `messaging` | thêm: đọc `[network]`, lọc địa chỉ nguồn theo kênh | không biết có `api` |
 | `command` | thêm: `DeviceRequestCommand` cho cả 15 lệnh thiết bị, `PerfGetCommand` hỏi một lần | không biết có `api` |
@@ -1032,7 +1032,7 @@ make                   # ở thư mục gốc: platform → client, server, cmdl
 |---|---|
 | `server` | `WorkerManagement::Init(cfg)` (6 worker, hoặc file ini ở đối số 1), `MessageRouter::Init()`, `loadPeerMgmt` (trả lời heartbeat và `getdeviceinfo`, giữ danh sách client online, §4.11); `registerCommand<SampleResponderCommand>(MSG_SAMPLE_ID)`, `registerDeviceResponders()` (mọi request đều được trả lời, nhưng chỉ in tối đa 20 request mỗi giây, phần còn lại báo bằng một dòng đếm); nghe UDP, mặc định 127.0.0.1:3388 (`[network]`, §4.12). Nâng cấp firmware: `loadFirmware`, chỉ bật khi cấu hình có `dir` (§4.9). Đo CPU, RAM: `loadPerformance`, mặc định bật (§4.10) |
 | `client` | Khởi tạo như `server` (không có `registerCommand`), nghe UDP, mặc định 127.0.0.1:3399 (`[network]`, §4.12); gửi heartbeat tới `server` và in ra khi trạng thái đổi; mỗi lần server online thì hỏi `getdeviceinfo` và in firmware version (§4.11); gửi `SET_GPIO` (`SetGpioCommand`) lúc khởi động rồi mỗi 5 s. Hỏi CPU, RAM của `server` mỗi 60 s bằng `PerfPollCommand` và in log (§4.10). In notify firmware nhận được. Có `--fw` thì chỉ gửi heartbeat và nâng cấp firmware cho `server` rồi thoát (§4.9) |
-| `cmdline` | Menu tương tác gửi các lệnh ở §4.12 tới `server`, thường ở board khác; nghe UDP, mặc định 127.0.0.1:3400. `cmdline [-c file.ini] [-s ip[:port]] [-l ip[:port]]`. Hỏi lại trước khi save, clear, nâng cấp firmware và reset. Đọc được lệnh từ pipe: gặp dòng sai thì dừng, thoát mã 1. Ctrl-C thoát mã 130 |
+| `cmdline` | Một menu tương tác, 21 lệnh và Quit (số 22), gửi các lệnh ở §4.12 tới `server`, thường ở board khác; nghe UDP, mặc định 127.0.0.1:3400. `cmdline [-c file.ini] [-s ip[:port]] [-l ip[:port]]`. Hỏi lại trước khi save, clear, nâng cấp firmware và reset. Đọc được lệnh từ pipe: gặp dòng sai thì dừng, thoát mã 1. Ctrl-C thoát mã 130 |
 
 `server` và `client` nhận một file ini ở đối số 1, `cmdline` nhận bằng `-c`: mục `[log]` cho ghi log (§4.8, mẫu ở `server/log.example.ini`), `[network]` cho địa chỉ (§4.12), các mục của từng chức năng ở dưới, phần còn lại cho worker. Không có mục `[log]` thì log ra stdout; riêng `cmdline` chỉ in lỗi.
 

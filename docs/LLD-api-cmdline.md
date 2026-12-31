@@ -58,7 +58,7 @@ Không đổi kiến trúc. Các điểm chi tiết khác hoặc thêm, cần D�
 |---|---|---|
 | C1 | `platform/api` chỉ include: `messaging`, `command`, `worker`, `message`, `peermgmt`, `performancemgmt/PerfCounterIds.h`, `lock`, `log`, `ini`, ba header công khai. Không include trực tiếp `transport`, `firmwaremgmt` | `grep -rnE '#include.*(transport|firmwaremgmt)/' platform/api` rỗng |
 | C2 | Không module nào trong `platform/` include `platform/api` hay `nemgmt_api.h` | `grep -rnE '#include.*(api/|nemgmt_api)' platform --include=*.h --include=*.cpp` chỉ ra file trong `platform/api` |
-| C3 | `cmdline/` chỉ include `include/nemgmt_*.h` và header hệ thống | build với duy nhất `-I include`; `grep -rn 'platform' cmdline/*.cpp cmdline/*.h` rỗng |
+| C3 | `cmdline/` chỉ include `include/nemgmt_*.h` và header hệ thống | build với duy nhất `-I include`; `grep -rn 'platform' cmdline/*.cpp cmdline/*.h` rỗng. **Từ QĐ-106:** thêm `nemgmt_shell.h` và `-I platform/shell`, xem C3 của `docs/LLD-shell-cmdline.md` |
 | C4 | Ba header biên dịch được bằng `gcc -std=c99 -Wall -Wextra -Werror` và bằng C++17 | ca `api_header_c` |
 | C5 | Không thêm thread. `api` chỉ dùng `ILock`/`ICondition`; `cmdline` được dùng `std::mutex`, `std::atomic` (là app) | review |
 | C6 | Không giữ khóa của `api` khi gọi `create`, `Shutdown`, `Close`, `stopHeartbeat`, callback của app, hay `LogPrint` | review |
