@@ -8,7 +8,7 @@
 ## Đang chạy
 | # | Việc | Người | Trạng thái |
 |---|---|---|---|
-| 1 | `platform/shell` và `cmdline` một menu theo `reference/` (yêu cầu của Lang 31/12/2026, QĐ-106, QĐ-107; M4 đã chốt, code ở mức M3) | Dũng, Long, Vân, Tú | **Xong, chờ Lang duyệt cuối (G7)**: `CAN-PO-CHOT.md` mục B. Commit `9930f6f..879f278`; review Tú, Dũng đạt; `test` 396 passed, asan/tsan các ca của chức năng đạt (`docs/BAO-CAO-buoc-shell-cmdline.md`). Chưa kiểm: Ctrl-C trên terminal thật, bitbake, hai board |
+| | (không có việc đang chạy) | | Việc gần nhất: `platform/shell` và `cmdline` một menu (`9930f6f..879f278`), **Lang duyệt cuối 31/12/2026 (QĐ-108)**; trước đó API và `cmdline` (QĐ-105). Chưa kiểm: Ctrl-C trên terminal thật, bitbake với recipe mới, hai board thật |
 
 ## Cần Lang
 - **Q-006** (G2 a, mang sang): kênh xuống FPGA chở gì; chặn LLD bước 3a của bản tin thiết bị.

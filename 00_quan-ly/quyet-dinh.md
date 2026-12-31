@@ -18,6 +18,13 @@
 
 ---
 
+### QĐ-108 — Duyệt cuối (G7) `platform/shell` và `cmdline` một menu — 31/12/2026
+- **Người quyết:** Lang (PO): "duyệt chức năng shell và cmdline".
+- **Quyết định:** module `platform/shell` và `cmdline` viết lại theo `reference/cmdline` với một menu (QĐ-106, QĐ-107) là xong. Commit `9930f6f..879f278` trên `main`.
+- **Lý do và căn cứ:** `CAN-PO-CHOT.md` mục B (31/12/2026); `docs/BAO-CAO-buoc-shell-cmdline.md`; review Tú và Dũng đạt.
+- **Ảnh hưởng:** không đổi code. Còn mở, không thuộc phần đã duyệt: Ctrl-C trên terminal thật, bitbake, hai board (việc của Lang); D1 menu 26 dòng trên terminal 24 dòng (giữ nguyên, Lang chưa yêu cầu sửa); header shell chưa cài qua `nemgmt.bb`.
+- **Đảo ngược được không:** có; commit sửa tiếp trên `main` hoặc `git revert`.
+
 ### QĐ-107 — `cmdline` chỉ có một menu cho tất cả các lệnh — 31/12/2026
 - **Người quyết:** Lang (PO): "tôi nghĩ bạn làm một menu thôi cho tất cả các lệnh" (nói khi Long đang code theo QĐ-106).
 - **Quyết định:** `cmdline` có một bảng lệnh duy nhất: 21 lệnh theo thứ tự nhóm cũ và `Quit` là số 22; không còn menu con. `platform/shell` vẫn hỗ trợ menu con cho app khác.
