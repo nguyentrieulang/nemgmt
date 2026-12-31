@@ -101,6 +101,7 @@ Khi token model mạnh trong Cursor hết, hoặc Lang muốn xem kế hoạch t
 Tài liệu thiết kế phải có hình vẽ trong chính file, để người review nhìn lớp và luồng trước khi đọc chi tiết. Áp dụng cho đề xuất kiến trúc `docs/DE-XUAT-KT-*.md`, HLD `docs/DESIGN-*.md` và `docs/ARCHITECTURE.md` khi viết hoặc sửa phần thiết kế, và LLD `docs/LLD-*-stepN.md`.
 
 - **Thiết kế theo layer (Lang 25/12/2026, QĐ-059):** ưu tiên tổ chức thiết kế thành các layer; mỗi layer phụ trách việc của mình, không làm thay chức năng của layer khác. Hình đích vẽ theo layer; phần chữ nêu rõ từng layer làm gì và không làm gì. Reviewer coi việc một layer làm thay layer khác là một phát hiện (`AGENTS.md` §3).
+- **Kế thừa tối đa (Lang 31/12/2026, QĐ-110):** kế thừa tối đa các hàm, luồng, cấu trúc dữ liệu và dữ liệu có sẵn; hạn chế thêm mới luồng, hàm, kiểu dữ liệu và biến toàn cục. Trước khi thêm, tìm trong repo cái đã làm việc đó. Tài liệu thiết kế (đề xuất KT, HLD, LLD) có mục "Kế thừa và thêm mới": liệt kê cái dùng lại, và từng luồng, kiểu dữ liệu, biến toàn cục, hàm công khai thêm mới kèm lý do không dùng lại được cái có sẵn. Reviewer coi cái thêm mới không có lý do, hoặc trùng việc với cái có sẵn, là một phát hiện.
 - Hình dùng khối mermaid (flowchart hoặc sequence), nhãn tiếng Việt, đặt ngay cạnh đoạn chữ nó minh họa.
 - Mỗi tài liệu có ít nhất một hình các lớp hoặc thành phần, và một hình luồng chính.
 - Đề xuất đổi cấu trúc thì có một hình hiện trạng và một hình đích.

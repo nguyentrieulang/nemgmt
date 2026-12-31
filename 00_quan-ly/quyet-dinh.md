@@ -18,6 +18,13 @@
 
 ---
 
+### QĐ-110 — Rule thiết kế và code: kế thừa tối đa; `cmdline` giữ như hiện tại — 31/12/2026
+- **Người quyết:** Lang (PO): "Bạn nên thêm một rule trong thiết kế và code để dùng từ nay về sau nhé: Kế thừa tối đa các hàm, luồng và các cấu trúc dữ liệu, các dữ liệu có sẵn, hạn chế thêm mới luồng, hàm và kiểu dữ liệu mới, biến toàn cục mới". Về `cmdline` dài hơn reference: "để thế cũng được nhé".
+- **Quyết định:** (1) Rule "Kế thừa tối đa" áp dụng cho mọi thiết kế và code từ nay: dùng lại hàm, luồng, cấu trúc dữ liệu và dữ liệu có sẵn; hạn chế thêm luồng, hàm, kiểu dữ liệu, biến toàn cục mới. (2) `cmdline` giữ nguyên như QĐ-108, không viết lại cho giống hẳn reference.
+- **Cách áp dụng (Quân lập, Lang sửa được):** [GIẢ ĐỊNH của Quân] tài liệu thiết kế có mục "Kế thừa và thêm mới" (cái dùng lại; từng luồng, kiểu dữ liệu, biến toàn cục, hàm công khai thêm mới kèm lý do); reviewer coi cái thêm mới không có lý do hoặc trùng việc với cái có sẵn là một phát hiện.
+- **Ảnh hưởng:** `AGENTS.md` §3, `00_quan-ly/doi-ngu/_chung.md`, `QUY-TRINH-PO.md` §3.6, prompt của Dũng, Lan, Tú (và file agent sinh ra). Tài liệu đầu tiên áp dụng: `docs/DE-XUAT-KT-client-perf.md` (thu thập performance phía client, Dũng đang viết).
+- **Đảo ngược được không:** có.
+
 ### QĐ-109 — Menu dài in thành hai cột — 31/12/2026
 - **Người quyết:** Lang (PO): "in menu thành hai cột cho vừa terminal 24 dòng" (sau khi duyệt QĐ-108; đóng phát hiện D1 của Dũng).
 - **Quyết định:** `nemgmt_shell_dump` in hai cột, xếp theo cột, khi có hơn 10 dòng được hiện. **Quân quyết kèm theo:** ngưỡng 10 và giữ một cột cho menu ngắn như reference [GIẢ ĐỊNH, đã báo Lang]. Mức M1: Long code và chạy các ca của chức năng, Quân đọc diff.

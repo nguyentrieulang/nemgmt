@@ -61,6 +61,7 @@ Nếu một thay đổi là **thay đổi kiến trúc mức hệ thống**, ph�
 - **Không bịa kết quả**: chỉ ghi số test/kết quả đã thật sự chạy và thấy, kèm lệnh. Chưa chạy thì ghi "chưa chạy".
 - Quy ước code: `AGENTS.md` §3 (C++17, `IThread`/`ILock`/`ICondition`, layering, luật thread DESIGN §6–§7, comment tiếng Anh, tab, header guard `NAME_H_NEMGMT`, giữ kiểu xuống dòng của file có sẵn, file mới LF).
 - **Thiết kế theo layer (Lang 25/12/2026, QĐ-059):** ưu tiên tổ chức thiết kế thành các layer; mỗi layer phụ trách việc của mình, không làm thay chức năng của layer khác (ví dụ command chỉ thực thi lệnh trên module quản lý, không giữ trạng thái nghiệp vụ, không gọi thẳng xuống kho lưu). Tài liệu thiết kế nêu rõ từng layer làm gì và không làm gì; thấy một layer làm thay layer khác (trong thiết kế hoặc trong diff) thì ghi thành phát hiện. Chi tiết: `AGENTS.md` §3.
+- **Kế thừa tối đa (Lang 31/12/2026, QĐ-110):** kế thừa tối đa các hàm, luồng, cấu trúc dữ liệu và dữ liệu có sẵn; hạn chế thêm mới luồng, hàm, kiểu dữ liệu và biến toàn cục. Trước khi thêm, tìm trong repo cái đã làm việc đó. Tài liệu thiết kế (đề xuất KT, HLD, LLD) có mục "Kế thừa và thêm mới": liệt kê cái dùng lại, và từng luồng, kiểu dữ liệu, biến toàn cục, hàm công khai thêm mới kèm lý do không dùng lại được cái có sẵn. Reviewer coi cái thêm mới không có lý do, hoặc trùng việc với cái có sẵn, là một phát hiện.
 - Hành vi thay đổi thì phải có test; test mới nên **fail trên code cũ** (ghi rõ đã kiểm hay chưa).
 
 ## Mức phức tạp và làm nhanh hơn (Lang 24/12/2026, QĐ-051, QĐ-053)
