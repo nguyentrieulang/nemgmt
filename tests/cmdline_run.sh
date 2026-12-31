@@ -2,6 +2,7 @@
 # Runs the cmdline app against the demo server as real processes (LLD docs/LLD-api-cmdline.md,
 # cases 50-59): make -C tests app-run [CFG=plain|asan|tsan], or
 #   bash cmdline_run.sh <server binary> <cmdline binary>
+# The menu cases: docs/LLD-shell-cmdline.md section 6.
 # It uses the fixed ports 3388, 3400 and 3401. When another program holds them (a server that is
 # running), run it in a network namespace of its own:
 #   unshare -rn sh -c 'ip link set lo up && exec bash cmdline_run.sh "$0" "$1"' <server> <cmdline>
@@ -183,6 +184,14 @@ SPACES=$(printf '%1500s' '')
 runCmd "$D/menulong.out" "21${SPACES}x\nyes\n"
 check "1500 spaces at the menu: exit 1" exitedWith 1
 check "1500 spaces at the menu: refused" has "$D/menulong.out" "ERROR: Invalid input data"
+# The longest line of the menu is 1023 characters (NEMGMT_SHELL_MAX_LINE - 1); 22 is Quit.
+PAD=$(printf '%1021s' '')
+runCmd "$D/fit.out" "22${PAD}\n"
+check "1023 characters at the menu: exit 0" exitedWith 0
+check "1023 characters at the menu: used" hasNot "$D/fit.out" "ERROR: Invalid input data"
+runCmd "$D/over.out" "22${PAD} \n"
+check "1024 characters at the menu: exit 1" exitedWith 1
+check "1024 characters at the menu: refused" has "$D/over.out" "ERROR: Invalid input data"
 runCmd "$D/menu.out" "3\n"
 check "end of input at a menu: exit 0" exitedWith 0
 runCmd "$D/mid.out" "5\n5\n1\n"
@@ -393,6 +402,21 @@ check "exit code 130 within 3 s" exitedWith 130
 check "it says so" has "$D/c.out" "[cmdline] interrupted"
 check "says bye" has "$D/c.out" "[cmdline] bye"
 check "no sanitizer report" clean "$D/c.out"
+end
+
+# Close server, then open the configured one again (both questions left empty)
+begin cmdline_close_and_open
+check "server is listening" startServer
+runCmd "$D/c.out" "2\n1\n\n\n4\n22\n" -c "$D/cmd.ini"
+check "exit code 0" exitedWith 0
+check "closed" has "$D/c.out" "[cmdline] server closed"
+check "opened again" [ "$(grep -cF '[cmdline] server 127.0.0.1:3388' "$D/c.out")" = 2 ]
+check "answered after the open" has "$D/c.out" "[cmdline] device info: fwVersion 4.5.6"
+runCmd "$D/twice.out" "2\n2\n22\n"
+check "close twice: exit 1" exitedWith 1
+check "no server" has "$D/twice.out" "[cmdline] no server open"
+stopServer
+check "no sanitizer report" clean "$D"/*.out
 end
 
 # At a terminal a bad key is not the end: the menu comes back

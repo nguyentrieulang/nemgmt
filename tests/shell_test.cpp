@@ -144,11 +144,20 @@ TEST(shell_sub_menu_back_quit) {
 	CHECK(third == NULL);
 	CHECK(in.next == 3);
 	CHECK(nemgmt_prompt_dump("", NULL) == NULL);
+	nemgmt_prompt_t noDump = {"None", "Input: ", NULL, NULL};
+	CHECK(nemgmt_prompt_dump("", &noDump) == NULL);
+	// Back with no prompt at all (the header asks for one): ends, no crash.
+	in.line("3");
+	StdoutCapture again;
+	nemgmt_prompt_t* noParent = nemgmt_shell_prompt(NULL, kSub, 4);
+	again.stop();
+	CHECK(noParent == NULL);
+	CHECK(in.next == 4);
 }
 
 TEST(shell_invalid_choice) {
 	// 4: the row that ends the table.
-	const char* const bad[] = {"0", "-1", "abc", "2abc", "", "99999999999999999999", "5", "4", "1 2"};
+	const char* const bad[] = {"0", "-1", "abc", "2abc", "", "99999999999999999999", "4294967297", "5", "4", "1 2"};
 	for (const char* value : bad) {
 		Input in;
 		in.line(value);
@@ -243,6 +252,9 @@ TEST(shell_returning_open_menu_keeps_parent) {
 TEST(shell_default_reader) {
 	std::string data = "2\n1\r\n";
 	data += std::string(5000, '1') + "\n1\n";
+	// NEMGMT_SHELL_MAX_LINE counts the final NUL: 1023 characters are used, 1024 are refused, not cut.
+	const std::string longest = "1" + std::string(NEMGMT_SHELL_MAX_LINE - 2, ' ');
+	data += longest + "\n" + longest + " \n";
 	data += std::string("1\0x\n", 4) + "2\r\n1";      // the last line has no end
 	nemgmt_shell_set_config(NULL);
 	StdinFrom input(data);
@@ -256,14 +268,34 @@ TEST(shell_default_reader) {
 		{0, NULL, NULL}};
 	gMain.parent = NULL;
 	StdoutCapture out;
-	nemgmt_prompt_t* results[8];
+	nemgmt_prompt_t* results[10];
 	for (nemgmt_prompt_t*& r : results) r = nemgmt_shell_prompt(&gMain, table, 3);
 	const std::string text = out.stop();
 	input.restore();
-	for (int i = 0; i < 6; ++i) CHECK(results[i] == &gMain);
-	CHECK(results[6] == NULL);
-	CHECK(results[7] == NULL);
-	CHECK((tids == std::vector<uint32_t>{1, 0, 0, 1}));
-	// The long line and the one with a NUL byte, one error each; the next line is whole.
-	CHECK(text == "ERROR: Invalid input data\nERROR: Invalid input data\n");
+	for (int i = 0; i < 8; ++i) CHECK(results[i] == &gMain);
+	CHECK(results[8] == NULL);
+	CHECK(results[9] == NULL);
+	CHECK((tids == std::vector<uint32_t>{1, 0, 0, 0, 1}));
+	// The two long lines and the one with a NUL byte, one error each; the next line is whole.
+	CHECK(text == "ERROR: Invalid input data\nERROR: Invalid input data\nERROR: Invalid input data\n");
+}
+
+// A row with msg_id 0 is a hole wherever it is: not shown, not chosen, the others keep their number.
+TEST(shell_hole_row_keeps_numbers) {
+	const nemgmt_shell_t table[] = {{1, "First", stay}, {0, "Hidden", stay}, {3, "Third", stay}};
+	Input in;
+	in.line("2");
+	in.line("3");
+	Config config(in);
+	gMain.parent = NULL;
+	StdoutCapture out;
+	nemgmt_shell_dump("", "T", "", table, 3);
+	nemgmt_prompt_t* hole = nemgmt_shell_prompt(&gMain, table, 3);
+	nemgmt_prompt_t* third = nemgmt_shell_prompt(&gMain, table, 3);
+	const std::string text = out.stop();
+	CHECK(hole == &gMain);
+	CHECK(third == &gMain);
+	CHECK(text == "\n********************T********************\n01. First\n03. Third\n\nERROR: Invalid input data\n");
+	CHECK(in.invalid == 1);
+	CHECK((in.tids == std::vector<uint32_t>{2}));
 }
