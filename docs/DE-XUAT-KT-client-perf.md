@@ -6,7 +6,7 @@
 | Người viết | Dũng |
 | Ngày | 31/12/2026 |
 | Liên quan | Yêu cầu của Lang 31/12/2026; QĐ-110 (kế thừa tối đa); `docs/ARCHITECTURE.md` §4.10, §4.12; code nền `main` `90e3048` |
-| Trạng thái | đã qua Tú review (đạt có điều kiện) và đã sửa theo F1–F9 (§7); chờ Lang |
+| Trạng thái | **Lang chốt 31/12/2026 (QĐ-111): phương án (a), giữ nguyên.** Một bản tin yêu cầu, không có số mẫu; server trả lượt thu thập mới nhất. Các phương án (b)–(e) không làm |
 
 **Lang 31/12/2026:** "tôi chưa thấy phía client thu thập performance, bạn hãy thảo luận và đưa phương án triển khai nhé. Mô hình sẽ là client query server để lấy counter."
 
