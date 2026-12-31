@@ -18,6 +18,13 @@
 
 ---
 
+### QĐ-111 — Client thu thập performance: giữ nguyên một bản tin, server trả lượt mới nhất — 31/12/2026
+- **Người quyết:** Lang (PO), trả lời Q-102: "ý kiến tôi thế này, chỉ có một bản tin yêu cầu performance thôi, không cần số mẫu. Server nhận được trả về dữ liệu chu kỳ thu thập mới nhất".
+- **Quyết định:** Phương án (a) của `docs/DE-XUAT-KT-client-perf.md`: chỉ một bản tin yêu cầu performance, không có số mẫu hay chu kỳ ở phía hỏi; server trả dữ liệu của lượt thu thập mới nhất. Không làm (b) lấy N mẫu ở `cmdline`, (c) hàm API hỏi định kỳ, (d) giữ lịch sử ở client, (e) bản tin đọc lịch sử.
+- **Lý do và căn cứ:** đây là cách đang chạy: `PERF_GET` 0x1301/0x2301, `PerfQueryCommand` lấy `latest()` của `PerformanceMgmt` (`docs/ARCHITECTURE.md` §4.10); app `client`, `NEMGMT_API_getPerformance` và `cmdline` mục 19 đều dùng bản tin này. Không đổi code.
+- **Ảnh hưởng:** không có thay đổi code. Hai điểm Dũng và Tú thấy khi đọc code, chưa làm, chờ Lang nếu muốn: dòng in của `cmdline` mục 19 bỏ mất số thứ tự lượt và tuổi mẫu dù API đã trả; API chỉ nhận ba counter cố định.
+- **Đảo ngược được không:** có.
+
 ### QĐ-110 — Rule thiết kế và code: kế thừa tối đa; `cmdline` giữ như hiện tại — 31/12/2026
 - **Người quyết:** Lang (PO): "Bạn nên thêm một rule trong thiết kế và code để dùng từ nay về sau nhé: Kế thừa tối đa các hàm, luồng và các cấu trúc dữ liệu, các dữ liệu có sẵn, hạn chế thêm mới luồng, hàm và kiểu dữ liệu mới, biến toàn cục mới". Về `cmdline` dài hơn reference: "để thế cũng được nhé".
 - **Quyết định:** (1) Rule "Kế thừa tối đa" áp dụng cho mọi thiết kế và code từ nay: dùng lại hàm, luồng, cấu trúc dữ liệu và dữ liệu có sẵn; hạn chế thêm luồng, hàm, kiểu dữ liệu, biến toàn cục mới. (2) `cmdline` giữ nguyên như QĐ-108, không viết lại cho giống hẳn reference.
